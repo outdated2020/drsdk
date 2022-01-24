@@ -35,12 +35,15 @@ namespace drsdk
 	{
 		return DRResult();
 	}
-	DRResult DRFFmpegDemuxer::getNextPacket(DRPacketType type, std::shared_ptr<DRAVPacket>& packet)
+
+	DRResult DRFFmpegDemuxer::getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<DRAVPacket>& packet)
 	{
 		return DRResult();
 	}
-	DRResult DRFFmpegDemuxer::getSeekPacket(DRPacketType type, int64_t timeStamp, std::shared_ptr<DRAVPacket>& packet)
+
+	DRResult DRFFmpegDemuxer::getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, std::shared_ptr<DRAVPacket>& packet)
 	{
 		return DRResult();
 	}
+
 }

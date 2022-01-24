@@ -20,9 +20,9 @@ namespace drsdk {
 
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) override;
 
-		virtual DRResult getNextPacket(DRPacketType type, std::shared_ptr<DRAVPacket>& packet) override;
+		virtual DRResult getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<DRAVPacket>& packet) override;
 
-		virtual DRResult getSeekPacket(DRPacketType type, int64_t timeStamp, std::shared_ptr<DRAVPacket>& packet) override;
+		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, std::shared_ptr<DRAVPacket>& packet) override;
 
 	private:
 
