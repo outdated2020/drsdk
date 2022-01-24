@@ -1,0 +1,62 @@
+#ifndef DRSDK_MEDIA_DEF_H
+#define DRSDK_MEDIA_DEF_H
+
+namespace drsdk
+{
+	enum DRResult {
+		DRR_OK = 0,
+		DRR_FAIL = -1,
+		DRR_INVALID_PARAM = -2,
+		DRR_FILES_NO_EXIST = -3,
+	};
+
+	struct DRSizei {
+		int nWidth;
+		int nHeight;
+	};
+	
+	template<class T>
+	struct DRBoundingBox {
+		T centerX;
+		T centerY;
+		T width;
+		T height;
+		float angle;
+	};
+
+	enum DRPixelFormat {
+		DRPIXFMT_YUV420P,	
+		DRPIXFMT_NV12,		
+		DRPIXFMT_NV21,
+		DRPIXFMT_RGB,
+		DRPIXFMT_RGBA,
+		DRPIXFMT_BGRA,
+	};
+
+	enum DRCodecId {
+		DRCODEC_VIDEO_H264,
+		DRCODEC_VIDEO_HEEVC,
+		DRCODEC_VIDEO_MPEG,
+		
+		DRCODEC_AUDIO_PCM,
+		DRCODEC_AUDIO_G711A,
+		DRCODEC_AUDIO_G711U,
+		DRCODEC_AUDIO_AAC,
+	};
+
+	enum DRAudioSampleFormat {
+		DRAUDIO_SAMPLE_U8,
+		DRAUDIO_SAMPLE_S16,
+		DRAUDIO_SAMPLE_S32,
+		DRAUDIO_SAMPLE_S64,
+		DRAUDIO_SAMPLE_FLT,
+		DRAUDIO_SAMPLE_DBL,
+		DRAUDIO_SAMPLE_U8P,
+		DRAUDIO_SAMPLE_S16P,
+		DRAUDIO_SAMPLE_S32P,
+		DRAUDIO_SAMPLE_DBLP,
+		DRAUDIO_SAMPLE_S64P
+	};
+}
+
+#endif // !DRSDK_MEDIA_DEF_H
