@@ -3,8 +3,10 @@
 
 #include <map>
 #include <memory>
+#include <string>
 #include "DRBasicDef.h"
 #include "DRBasePipeline.h"
+#include "DRMessage.h"
 
 
 namespace drsdk {
@@ -14,9 +16,14 @@ namespace drsdk {
 		DRBaseUnit();
 		~DRBaseUnit();
 
-		DRResult processInputFrame();
-	private:
+		DRResult init();
 
+		DRResult processInputFrame();
+
+		DRResult postMessage();
+
+	private:
+		std::map<std::string, std::shared_ptr<DRBaseUnit>> m_downUnit;
 	};
 }
 

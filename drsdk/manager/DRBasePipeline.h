@@ -9,6 +9,7 @@ namespace drsdk {
 	public:
 		DRBasePipeline() {};
 		virtual ~DRBasePipeline() {};
+
 		int64_t getMediaTime();
 
 	public:
