@@ -7,26 +7,40 @@ extern "C" {
 
 #include <memory>
 #include "DRBasicDef.h"
+#include "DRBaseAllocater.h"
+#include "DRDecoderBasicDef.h"
 
 namespace drsdk {
 
-	struct DRImageBuffer : AVFrame{
-		void* deviceHandle;
+	struct DRImageBuffer{
+		uint8_t* data[4] = {nullptr, nullptr, nullptr, nullptr};
+		int pitch[4] = {0,0,0,0};
 	};
 
-	class DRVideoFrame
+	class IDRVideoFrame;
+	class IDRVideoFrame
 	{
 	public:
-		DRVideoFrame() {};
-		virtual ~DRVideoFrame() {};
+		IDRVideoFrame() {};
+		virtual ~IDRVideoFrame() {};
 
-		virtual DRResult getImageBuffer(std::shared_ptr<DRImageBuffer>& buf) = 0;
+		virtual DRResult getImageBuffer(DRImageBuffer &buf) = 0;
 
 		virtual int64_t getDecodeTime() = 0;
 
 		virtual int64_t getPresentTime() = 0;
-	private:
 
+		virtual DRPixelFormat getPixelFormat() const = 0;
+
+		//从GPU纹理下行到内存
+		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>& frame) = 0;
+	private:
+		DRPixelFormat m_pixFmt = DRPIXFMT_NONE;
+		DRSizei m_frameSize;
+		int64_t m_dts;
+		int64_t m_pts;
+
+		std::shared_ptr<IDRBaseAllocater> m_pAllocator = nullptr;
 	};
 }
 

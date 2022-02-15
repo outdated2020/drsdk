@@ -29,7 +29,7 @@ namespace drsdk
 			return DRR_FAIL;
 		}
 
-		return DRResult();
+		return DRR_OK;
 	}
 	DRResult DRFFmpegDemuxer::getMediaInfo(DRAVMediaInfo& mediaInfo)
 	{
@@ -38,6 +38,7 @@ namespace drsdk
 
 	DRResult DRFFmpegDemuxer::getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<DRAVPacket>& packet)
 	{
+
 		return DRResult();
 	}
 

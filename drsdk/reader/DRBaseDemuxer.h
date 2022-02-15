@@ -12,6 +12,10 @@ namespace drsdk
 		DRPACKET_AUDIO,
 	};
 
+	struct DRAVPacket : AVPacket {
+
+	};
+
 	class DRBaseDemuxer
 	{
 	public:

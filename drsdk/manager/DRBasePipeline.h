@@ -4,16 +4,16 @@
 #include "DRVideoFrame.h"
 
 namespace drsdk {
-	class DRBasePipeline
+	class IDRBasePipeline
 	{
 	public:
-		DRBasePipeline() {};
-		virtual ~DRBasePipeline() {};
+		IDRBasePipeline() {};
+		virtual ~IDRBasePipeline() {};
 
 		int64_t getMediaTime();
 
 	public:
-		std::shared_ptr<DRVideoFrame> frame;
+		std::shared_ptr<IDRVideoFrame> frame;
 
 	};
 }

@@ -1,32 +1,23 @@
-#ifndef DRSDK_MEDIA_DEF_H
-#define DRSDK_MEDIA_DEF_H
+#ifndef DRSDK_DECODER_BASIC_DEF_H
+#define DRSDK_DECODER_BASIC_DEF_H
 
 namespace drsdk
 {
-	enum DRResult {
-		DRR_OK = 0,
-		DRR_FAIL = -1,
-		DRR_INVALID_PARAM = -2,
-		DRR_FILES_NO_EXIST = -3,
-	};
-
 	struct DRSizei {
 		int nWidth;
 		int nHeight;
+		DRSizei() :nWidth(0), nHeight(0) {};
 	};
-	
+
 	template<class T>
-	struct DRBoundingBox {
-		T centerX;
-		T centerY;
-		T width;
-		T height;
+	struct DRBoundingBox : DRRect<T> {
 		float angle;
 	};
 
 	enum DRPixelFormat {
-		DRPIXFMT_YUV420P,	
-		DRPIXFMT_NV12,		
+		DRPIXFMT_NONE = 0,
+		DRPIXFMT_YUV420P,
+		DRPIXFMT_NV12,
 		DRPIXFMT_NV21,
 		DRPIXFMT_RGB,
 		DRPIXFMT_RGBA,
@@ -37,7 +28,7 @@ namespace drsdk
 		DRCODEC_VIDEO_H264,
 		DRCODEC_VIDEO_HEEVC,
 		DRCODEC_VIDEO_MPEG,
-		
+
 		DRCODEC_AUDIO_PCM,
 		DRCODEC_AUDIO_G711A,
 		DRCODEC_AUDIO_G711U,
@@ -59,4 +50,4 @@ namespace drsdk
 	};
 }
 
-#endif // !DRSDK_MEDIA_DEF_H
+#endif //DRSDK_DECODER_BASIC_DEF_H

@@ -9,12 +9,10 @@ extern "C" {
 #include <string>
 #include <vector>
 #include "DRBasicDef.h"
+#include "DRDecoderBasicDef.h"
 
 namespace drsdk
 {
-	struct  DRAVPacket : public AVPacket {
-
-	};
 
 	struct DRVideoStreamInfo{
 		int width;

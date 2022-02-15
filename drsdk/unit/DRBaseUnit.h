@@ -10,20 +10,53 @@
 
 
 namespace drsdk {
-	class DRBaseUnit
+	class IDRBaseUnit
 	{
 	public:
-		DRBaseUnit();
-		~DRBaseUnit();
+		IDRBaseUnit() {};
+		virtual ~IDRBaseUnit() = 0;
 
-		DRResult init();
+		virtual DRResult init() = 0;
 
-		DRResult processInputFrame();
+		virtual DRResult processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline) = 0;
 
-		DRResult postMessage();
+		virtual DRResult postMessage(const DRMessage& msg) = 0;
+
+		virtual DRResult run() = 0;
+
+		virtual DRResult stop() = 0;
+
+		virtual DRResult connectUnit(const std::string &unitName, std::shared_ptr<IDRBaseUnit>& downUnit) {
+			auto iter = m_downUnit.find(unitName);
+			if (iter != m_downUnit.end()) {
+				return DRR_UNIT_EXIST;
+			}
+			m_downUnit.insert(std::make_pair(unitName, downUnit));
+			return DRR_OK;
+		}
+
+		virtual void setUUID(std::string UUID) {
+			m_uuid = std::move(UUID);
+		}
+
+		virtual DRResult pipelineProcess(std::shared_ptr<IDRBasePipeline> pipeline) {
+			auto ret = processInputFrame(pipeline);
+			switch (ret) {
+			case DRR_NEXT_UNIT:
+				break;
+			case DRR_WAIT_PIPELINE:
+			case DRR_PROCESS_FINISH:
+				return ret;
+			}
+
+			for (auto& downUnit : m_downUnit) {
+				downUnit.second->pipelineProcess(pipeline);
+			}
+		}
 
 	private:
-		std::map<std::string, std::shared_ptr<DRBaseUnit>> m_downUnit;
+		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_downUnit;
+		std::string m_uuid;
 	};
 }
 
