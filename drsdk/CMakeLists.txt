@@ -18,11 +18,13 @@ include_directories(helper)
 include_directories(manager)
 include_directories(foundation)
 
+set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install)
+
 #thirdparty library
 include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/${CMAKE_SYSTEM_NAME}/ffmpeg/include)
 include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/glad/include)
 
-set(DRSDK_FLAD_SRC 
+set(DRSDK_GLAD_SRC 
     ${PROJECT_SOURCE_DIR}/../thirdparty/glad/src/glad.c)
 
 set(DRSDK_INTERFACE_SRC_FILES
@@ -57,7 +59,10 @@ set(DRSDK_MANAGER_SRC_FILE
 )
 
 set(DRSDK_INTERFACE_FILES
-    interface/inc/drsdk.h
+    interface/inc/DRBasicDef.h
+    interface/inc/DRListener.h
+    interface/inc/DRPlayer.h
+    interface/inc/DRSDK.h
 )
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})
@@ -75,8 +80,6 @@ if(${DRSDK_EXPORT})
     add_definitions(-DDRSDK_EXPORT)
 endif()
 
-message(STATUS "DRSDK_FLAD_SRC = " ${DRSDK_FLAD_SRC})
-
 add_library(drsdk SHARED 
     ${DRSDK_INTERFACE_SRC_FILES}
     ${DRSDK_READER_SRC_FILES}
@@ -85,6 +88,10 @@ add_library(drsdk SHARED
     ${DRSDK_NET_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_FOUNDATION_SRC_FILES}
-    ${DRSDK_FLAD_SRC})
+    ${DRSDK_GLAD_SRC})
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
+
+install(TARGETS ${PROJECT_NAME}
+        LIBRARY DESTINATION lib)
+install(FILES ${DRSDK_INTERFACE_FILES} DESTINATION include)

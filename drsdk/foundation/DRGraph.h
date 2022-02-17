@@ -5,11 +5,13 @@
 
 #include "DRBaseUnit.h"
 #include "DRBaseThread.h"
+#include "DRGLThread.h"
 
 namespace drsdk
 {
 	struct DRUnitConfig {
 		std::queue<IDRBaseUnit> units;
+		void* hWnd;
 	};
 
 	struct DRUnitInfo {
@@ -22,6 +24,10 @@ namespace drsdk
 	public:
 		DRGraph();
 		virtual ~DRGraph();
+
+		virtual void setWin(void* hWnd) {
+			m_hWin = hWnd;
+		};
 
 		virtual DRResult createUnits(const DRUnitConfig& config);
 
@@ -44,6 +50,8 @@ namespace drsdk
 
 		std::function<void()> m_seekTask;
 		std::function<void()> m_playTask;
+
+		void* m_hWin = nullptr;
 	};
 }
 

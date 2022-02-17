@@ -10,13 +10,18 @@
 
 namespace drsdk
 {
+	struct DRBaseThreadInitParam 
+	{
+
+	};
+
 	class IDRBaseThread
 	{
 	public:
-		IDRBaseThread() {};
-		virtual ~IDRBaseThread() {};
+		IDRBaseThread(DRBaseThreadInitParam* param) {};
+		virtual ~IDRBaseThread() { stop(); };
 
-		virtual void init() {};
+		virtual void init() {  };
 
 		virtual void block() {
 			this->init();
@@ -70,7 +75,9 @@ namespace drsdk
 			m_bStop = true;
 			m_cv.notify_all();
 
-			m_thread.join();
+			if (m_thread.joinable()) {
+				m_thread.join();
+			}
 		}
 
 	private:

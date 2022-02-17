@@ -28,6 +28,7 @@ namespace drsdk
 	private:
 		std::mutex m_mtx;
 		std::shared_ptr<DRGraph> m_pGraph;
+		void* m_hWnd = nullptr;
 	};
 }
 

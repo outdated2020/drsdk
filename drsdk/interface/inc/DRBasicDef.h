@@ -3,7 +3,7 @@
 
 namespace drsdk
 {
-#if WIN32 || _WIN64
+#ifdef WIN32
 #ifdef DRSDK_EXPORT
 #define DRSDK_API __declspec(dllexport)
 #else

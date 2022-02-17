@@ -12,6 +12,7 @@ DRPlayerInitParam::DRPlayerInitParam() {
 
 DRPlayerImpl::DRPlayerImpl()
 {
+	m_pGraph = std::make_shared<DRGraph>();
 }
 
 DRPlayerImpl::~DRPlayerImpl()
@@ -43,9 +44,10 @@ DRResult DRPlayerImpl::pause()
 	return DRResult();
 }
 
-DRResult DRPlayerImpl::setWindow(const void* HWND)
+DRResult DRPlayerImpl::setWindow(const void* hWnd)
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
+	m_hWnd = (void*)(hWnd);
 	return DRResult();
 }
 
@@ -58,6 +60,10 @@ DRResult DRPlayerImpl::setPlaySource(const void* pPath, int64_t startTimeStamp, 
 DRResult DRPlayerImpl::prepare()
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
+	DRUnitConfig config;
+	config.hWnd = m_hWnd;
+	m_pGraph->createUnits(config);
+	m_pGraph->ready();
 	return DRR_OK;
 }
 
