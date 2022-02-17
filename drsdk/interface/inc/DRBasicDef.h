@@ -10,6 +10,7 @@ namespace drsdk
 #define DRSDK_API __declspec(dllimport)
 #endif
 #else	//linux or macos
+#define DRSDK_API
 #endif
 
 	enum DRResult {

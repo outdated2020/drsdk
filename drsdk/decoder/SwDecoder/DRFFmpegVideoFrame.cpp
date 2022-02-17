@@ -40,7 +40,7 @@ namespace drsdk
 		if(pFrame)
 		{
 			av_frame_unref(m_FFmpegFrame);
-			av_frame_move_ref(m_FFmpegFrame, frame);
+			av_frame_move_ref(m_FFmpegFrame, pFrame);
 			return DRResult::DRR_OK;
 		}
 		return DRResult::DRR_FAIL;

@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.5)
 
+#compile parameters
+set(CMAKE_CXX_STANDARD 11)
+
 project(drsdk)
 
 option(DRSDK_EXPORT "drsdk export" ON)
