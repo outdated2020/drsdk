@@ -8,11 +8,7 @@ namespace drsdk
 	}
 	DRFFmpegVideoFrame::~DRFFmpegVideoFrame()
 	{
-		if (m_FFmpegFrame) {
-			av_frame_unref(m_FFmpegFrame);
-			av_frame_free(&m_FFmpegFrame);
-			m_FFmpegFrame = nullptr;
-		}
+		av_frame_free(&m_FFmpegFrame);
 	}
 	DRResult DRFFmpegVideoFrame::getImageBuffer(DRImageBuffer& buf)
 	{
@@ -34,17 +30,19 @@ namespace drsdk
 		return DRPixelFormat();
 	}
 
-	DRResult DRFFmpegVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame>& frame)
+	DRResult DRFFmpegVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame>* frame)
 	{
 		return DRResult();
 	}
 
-	DRResult DRFFmpegVideoFrame::refFFmpegFrmae(AVFrame* frame)
+	DRResult DRFFmpegVideoFrame::refFFmpegFrame(AVFrame* pFrame)
 	{
-		if (m_FFmpegFrame) {
+		if(pFrame)
+		{
 			av_frame_unref(m_FFmpegFrame);
-			av_frame_move_ref(frame, m_FFmpegFrame);
+			av_frame_move_ref(m_FFmpegFrame, frame);
+			return DRResult::DRR_OK;
 		}
-		return DRResult();
+		return DRResult::DRR_FAIL;
 	}
 }

@@ -25,9 +25,9 @@ namespace drsdk
 
 		virtual DRPixelFormat getPixelFormat() const override;
 
-		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>& frame) override;
+		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>* frame) override;
 
-		virtual DRResult refFFmpegFrmae(AVFrame* frame);
+		virtual DRResult refFFmpegFrame(AVFrame* pFrame);
 
 	private:
 		AVFrame* m_FFmpegFrame = nullptr;

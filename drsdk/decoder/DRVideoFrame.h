@@ -33,7 +33,7 @@ namespace drsdk {
 		virtual DRPixelFormat getPixelFormat() const = 0;
 
 		//从GPU纹理下行到内存
-		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>& frame) = 0;
+		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>* frame) = 0;
 	private:
 		DRPixelFormat m_pixFmt = DRPIXFMT_NONE;
 		DRSizei m_frameSize;
