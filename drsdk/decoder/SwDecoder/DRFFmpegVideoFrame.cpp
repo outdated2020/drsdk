@@ -30,7 +30,7 @@ namespace drsdk
 		return DRPixelFormat();
 	}
 
-	DRResult DRFFmpegVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame>* frame)
+	DRResult DRFFmpegVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame)
 	{
 		return DRResult();
 	}
