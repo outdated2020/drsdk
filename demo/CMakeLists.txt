@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.5)
 
 project(demo)
 
+#compile parameters
+set(CMAKE_CXX_STANDARD 11)
+
 include_directories(${PROJECT_SOURCE_DIR}/../build/install/include)
 
 set(DEMO_SRC_FILES demo.cpp)

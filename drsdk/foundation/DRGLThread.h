@@ -28,9 +28,11 @@ namespace drsdk
 
 		};
 		~DRGLThread() {
+#ifdef WIN32
 			if (m_hGLRC) {
 				wglDeleteContext(m_hGLRC);
 			}
+#endif // WIN32
 		};
 
 		virtual void init() {

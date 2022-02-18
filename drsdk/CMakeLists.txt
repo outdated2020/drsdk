@@ -21,7 +21,7 @@ include_directories(foundation)
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install)
 
 #thirdparty library
-include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/${CMAKE_SYSTEM_NAME}/ffmpeg/include)
+include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/ffmpeg/include)
 include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/glad/include)
 
 set(DRSDK_GLAD_SRC 
@@ -74,7 +74,7 @@ source_group("decoder" FILES ${DRSDK_DECODER_SRC_FILES})
 source_group("manager" FILES ${DRSDK_MANAGER_SRC_FILE})
 source_group("foundation" FILES ${DRSDK_FOUNDATION_SRC_FILES})
 
-link_directories(${PROJECT_SOURCE_DIR}/../thirdparty/Windows/ffmpeg/lib)
+link_directories(${PROJECT_SOURCE_DIR}/../thirdparty/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
 
 if(${DRSDK_EXPORT})
     add_definitions(-DDRSDK_EXPORT)
