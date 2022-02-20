@@ -1,7 +1,7 @@
 #ifndef DR_BASE_PIPELINE
 #define DR_BASE_PIPELINE
 
-#include "DRVideoFrame.h"
+#include "DRBaseVideoFrame.h"
 
 namespace drsdk {
 	class IDRBasePipeline
@@ -10,7 +10,7 @@ namespace drsdk {
 		IDRBasePipeline() {};
 		virtual ~IDRBasePipeline() {};
 
-		int64_t getMediaTime();
+		virtual int64_t getMediaTime() const = 0;
 
 	public:
 		std::shared_ptr<IDRVideoFrame> frame;

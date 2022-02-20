@@ -9,14 +9,18 @@ option(DRSDK_EXPORT "drsdk export" ON)
 
 include_directories(interface)
 include_directories(interface/inc)
-include_directories(decoder)
-include_directories(decoder/SwDecoder)
-include_directories(reader)
-include_directories(render)
 include_directories(unit)
 include_directories(helper)
 include_directories(manager)
 include_directories(foundation)
+include_directories(foundation/decoder)
+include_directories(foundation/decoder/SwDecoder)
+include_directories(foundation/demuxer)
+include_directories(foundation/thread)
+include_directories(foundation/render)
+include_directories(foundation/frame)
+
+
 
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install)
 
@@ -32,30 +36,29 @@ set(DRSDK_INTERFACE_SRC_FILES
     interface/DRPlayerImpl.cpp
 )
 
-set(DRSDK_READER_SRC_FILES
-
-)
-
-set(DRSDK_FOUNDATION_SRC_FILES
-    foundation/DRGraph.cpp
+set(DRSDK_RENDER_SRC_FILES
+    foundation/render/OpenGLRender/DROpenGLRender.cpp
 )
 
 set(DRSDK_UNIT_SRC_FILES
     unit/DRBaseUnit.cpp
+    unit/DRRenderUnit.cpp
+    unit/DRReaderUnit.cpp
 )
 
-set(DRSDK_DEMUX_SRC_FILES
-    reader/DRFFmpegDemuxer.cpp
+set(DRSDK_DEMUXER_SRC_FILES
+    foundation/demuxer/DRFFmpegDemuxer.cpp
 )
 
 set(DRSDK_NET_SRC_FILES
     net/SockBase.cpp)
 
 set(DRSDK_DECODER_SRC_FILES
-    decoder/SwDecoder/DRMemoryVideoFrame.cpp
-    decoder/SwDecoder/DRFFmpegVideoFrame.cpp)
+
+)
 
 set(DRSDK_MANAGER_SRC_FILE
+    manager/DRGraph.cpp
 )
 
 set(DRSDK_INTERFACE_FILES
@@ -65,12 +68,22 @@ set(DRSDK_INTERFACE_FILES
     interface/inc/DRSDK.h
 )
 
+set(DRSDK_FRAME_SRC_FILES
+    foundation/frame/DRFFmpegVideoFrame.cpp
+    foundation/frame/DRMemoryVideoFrame.cpp
+    foundation/frame/DROpenGLVideoFrame.cpp
+)
+
+set(DRSDK_FOUNDATION_SRC_FILES
+    ${DRSDK_RENDER_SRC_FILES}
+    ${DRSDK_DECODER_SRC_FILES}
+    ${DRSDK_DEMUXER_SRC_FILES}
+)
+
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})
-source_group("reader" FILES ${DRSDK_READER_SRC_FILES})
 source_group("unit" FILES ${DRSDK_UNIT_SRC_FILES})
 source_group("demux" FILES ${DRSDK_DEMUX_SRC_FILES})
 source_group("net" FILES ${DRSDK_NET_SRC_FILES})
-source_group("decoder" FILES ${DRSDK_DECODER_SRC_FILES})
 source_group("manager" FILES ${DRSDK_MANAGER_SRC_FILE})
 source_group("foundation" FILES ${DRSDK_FOUNDATION_SRC_FILES})
 
@@ -88,7 +101,8 @@ add_library(drsdk SHARED
     ${DRSDK_NET_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_FOUNDATION_SRC_FILES}
-    ${DRSDK_GLAD_SRC})
+    ${DRSDK_GLAD_SRC}
+    ${DRSDK_MANAGER_SRC_FILE})
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
 

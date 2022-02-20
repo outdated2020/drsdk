@@ -7,7 +7,8 @@ DRPlayerInitParam::DRPlayerInitParam() {
 	videoRenderType = DRRENDER_VIDEO_TYPE_OPENGL;
 	audioDecodeType = DRDECODE_AUDIO_TYPE_FFMPEG;
 	audioRenderType = DRRENDER_AUDIO_TYPE_WSAAPI;
-	seekDoneCallBack = nullptr;
+	backGroudColor = DRColor{ 0, 0, 0, 0 };
+	colorSpace = COLORSPACE_REC_709;
 }
 
 DRPlayerImpl::DRPlayerImpl()
@@ -60,10 +61,7 @@ DRResult DRPlayerImpl::setPlaySource(const void* pPath, int64_t startTimeStamp, 
 DRResult DRPlayerImpl::prepare()
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
-	DRUnitConfig config;
-	config.hWnd = m_hWnd;
-	m_pGraph->createUnits(config);
-	m_pGraph->ready();
+	
 	return DRR_OK;
 }
 
@@ -77,4 +75,36 @@ DRResult DRPlayerImpl::setListener(std::shared_ptr<IDRListener> listener)
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
 	return DRR_OK;
+}
+
+DRResult DRPlayerImpl::resizeWindow(int64_t width, int64_t height)
+{
+	throw std::logic_error("The method or operation is not implemented.");
+}
+
+DRResult DRPlayerImpl::init()
+{
+	std::lock_guard<std::mutex> lk(m_mtx);
+
+	DRUnitConfig config;
+	config.hWnd = m_hWnd;
+	m_pGraph->createUnits(config);
+	m_pGraph->ready();
+
+	return DRR_OK;
+}
+
+DRResult DRPlayerImpl::getPipelineGraph()
+{
+	return DRR_OK;
+}
+
+DRResult DRPlayerImpl::updatePipelineGraph()
+{
+	return DRR_OK;
+}
+
+DRPlayerState DRPlayerImpl::getState() const
+{
+	return m_state;
 }

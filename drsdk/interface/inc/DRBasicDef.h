@@ -49,9 +49,25 @@ namespace drsdk
 		DRRENDER_VIDEO_TYPE_D3D9,
 		DRRENDER_VIDEO_TYPE_D3D11,
 
-		DRRENDER_AUDIO_TYPE_WSAAPI,
+		DRRENDER_AUDIO_TYPE_WSAAPI = 0x100,
 		DRRENDER_AUDIO_TYPE_XAUDIO,
 		DRRENDER_AUDIO_TYPE_OPENAL,
+	};
+
+	template<typename T>
+	struct DRColor {
+		T R;
+		T G;
+		T B;
+		T A;
+		DRColor(T r, T g, T b, T a) :R(r), G(g), B(b), A(a) {};
+	};
+
+	enum DRColorSpace {
+		COLORSPACE_REC_709,
+		COLORSPACE_REC_2020,
+		COLORSPACE_SRGB,
+		COLORSPACE_DCI_P3,
 	};
 }
 

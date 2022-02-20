@@ -1,0 +1,21 @@
+#ifndef DRSDK_RENDER_UNIT_H
+#define DRSDK_RENDER_UNIT_H
+
+#include "DRBaseUnit.h"
+
+namespace drsdk
+{
+	class DRRenderUnit : public IDRBaseUnit
+	{
+		DRRenderUnit();
+		~DRRenderUnit();
+		// Í¨¹ý IDRBaseUnit ¼Ì³Ð
+		virtual DRResult init() override;
+		virtual DRResult processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline) override;
+		virtual DRResult postMessage(const DRMessage& msg) override;
+		virtual DRResult run() override;
+		virtual DRResult stop() override;
+	};
+}
+
+#endif //DRSDK_RENDER_UNIT_H

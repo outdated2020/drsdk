@@ -5,7 +5,7 @@
 
 #include "DRBaseUnit.h"
 #include "DRBaseThread.h"
-#include "DRGLThread.h"
+
 
 namespace drsdk
 {
@@ -44,7 +44,7 @@ namespace drsdk
 		virtual DRResult stop();
 
 	private:
-		std::vector<DRUnitInfo> units;
+		std::map<std::string, DRUnitInfo> units;
 		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
 		std::shared_ptr<IDRBaseThread> m_pGLThread = nullptr;
 

@@ -1,5 +1,8 @@
 #include "DRGraph.h"
 
+#include "DRGLThread.h"
+#include "DRTaskThread.h"
+
 using namespace drsdk;
 
 DRGraph::DRGraph()
@@ -29,6 +32,13 @@ DRResult DRGraph::ready()
     param.hWnd = m_hWin;
     m_pGLThread = std::make_shared<DRGLThread>(&param);
     m_pGLThread->start();
+
+    DRTaskThreadInitParam threadParam;
+    threadParam.threadNum = 1;
+    threadParam.threadName = "normal thread";
+    m_pTaskThread = std::make_shared<DRTaskThread>(&threadParam);
+    m_pTaskThread->start();
+
     return DRR_OK;
 }
 

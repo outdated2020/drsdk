@@ -1,6 +1,0 @@
-#ifndef DRSDK_TASK_THREAD_H
-#define DRSDK_TASK_THREAD_H
-
-
-
-#endif // !DRSDK_TASK_THREAD_H

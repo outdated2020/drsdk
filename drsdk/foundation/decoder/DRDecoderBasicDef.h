@@ -6,7 +6,7 @@ namespace drsdk
 	struct DRSizei {
 		int nWidth;
 		int nHeight;
-		DRSizei() :nWidth(0), nHeight(0) {};
+		DRSizei(int w = 0, int h = 0) :nWidth(w), nHeight(h) {};
 	};
 
 	template<class T>

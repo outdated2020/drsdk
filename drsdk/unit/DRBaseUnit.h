@@ -10,6 +10,13 @@
 
 
 namespace drsdk {
+
+	enum DRUnitType {
+		UNIT_INPUT,
+		UNIT_PROCESS,
+		UNIT_OUTPUT,
+	};
+
 	class IDRBaseUnit
 	{
 	public:
@@ -35,6 +42,15 @@ namespace drsdk {
 			return DRR_OK;
 		}
 
+		virtual DRResult removeUnit(const std::string& unitName) {
+			auto iter = m_downUnit.find(unitName);
+			if (iter != m_downUnit.end()) {
+				m_downUnit.erase(iter);
+			}
+
+			return DRR_OK;
+		}
+
 		virtual void setUUID(std::string UUID) {
 			m_uuid = std::move(UUID);
 		}
@@ -54,9 +70,10 @@ namespace drsdk {
 			}
 		}
 
-	private:
+	public:
 		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_downUnit;
 		std::string m_uuid;
+		DRUnitType m_unitType;
 	};
 }
 

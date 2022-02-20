@@ -12,7 +12,7 @@
 
 namespace drsdk
 {
-	struct DRGLThreadInitParam : public DRBaseThreadInitParam
+	struct DRGLThreadInitParam : public IDRBaseThreadInitParam
 	{
 		void* hWnd;
 	};
@@ -20,7 +20,7 @@ namespace drsdk
 	class DRGLThread : public IDRBaseThread
 	{
 	public:
-		DRGLThread(DRBaseThreadInitParam* param) : IDRBaseThread(param){
+		DRGLThread(IDRBaseThreadInitParam* param) : IDRBaseThread(param){
 			auto glThreadParam = static_cast<DRGLThreadInitParam*>(param);
 #ifdef WIN32
 			m_hWnd = reinterpret_cast<HWND>(glThreadParam->hWnd);
@@ -33,13 +33,55 @@ namespace drsdk
 				wglDeleteContext(m_hGLRC);
 			}
 #endif // WIN32
+			stop();
 		};
 
-		virtual void init() {
+		virtual void initThreadContext() {
 			makeGLContext();
 			gladLoadGL();
-			IDRBaseThread::init();
+			tagRECT Rect;
+			GetClientRect(m_hWnd, &Rect);
+			glViewport(0, 0, Rect.right - Rect.left, Rect.bottom - Rect.top);
+			glClearColor(0.5F, 0.5F, 0.5F, 1.0F);
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+			glFlush();
+			::SwapBuffers(::GetDC(m_hWnd));
 		};
+
+
+		virtual void block() override {
+			this->initThreadContext();
+
+			std::unique_lock<std::mutex> lck(m_threadMtx);
+			while (!m_bStop) {
+				m_cv.wait(lck);
+
+				while (m_taskQueue.size()) {
+					m_taskMtx.lock();
+					auto task = m_taskQueue.front();
+					m_taskQueue.pop();
+					m_taskMtx.unlock();
+					task();
+				}
+			}
+		}
+
+
+		virtual void start() override {
+			if (!m_thread.joinable()) {
+				m_thread = std::thread(&DRGLThread::block, this);
+			}
+		}
+
+
+		virtual void stop() override {
+			m_bStop = true;
+			m_cv.notify_all();
+
+			if (m_thread.joinable()) {
+				m_thread.join();
+			}
+		}
 
 	private:
 		bool makeGLContext() {	//公共接口，各平台实现放在这里，统一调用
@@ -90,7 +132,7 @@ namespace drsdk
 		HWND m_hWnd = nullptr;
 		HGLRC m_hGLRC = nullptr;
 #endif // WIN32
-
+		std::thread m_thread;
 	};
 }
 

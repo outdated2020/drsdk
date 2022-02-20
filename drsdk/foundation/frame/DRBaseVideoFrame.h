@@ -36,9 +36,9 @@ namespace drsdk {
 		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame) = 0;
 	private:
 		DRPixelFormat m_pixFmt = DRPIXFMT_NONE;
-		DRSizei m_frameSize;
-		int64_t m_dts;
-		int64_t m_pts;
+		DRSizei m_frameSize{ 0,0 };
+		int64_t m_dts = 0;
+		int64_t m_pts = 0;
 
 		std::shared_ptr<IDRBaseAllocater> m_pAllocator = nullptr;
 	};

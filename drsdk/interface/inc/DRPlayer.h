@@ -13,8 +13,18 @@ namespace drsdk
 		DRRenderType videoRenderType;
 		DRDecodeType audioDecodeType;
 		DRRenderType audioRenderType;
-		std::function<void(int64_t, bool)> seekDoneCallBack;	//后续单独使用Listen类进行回调
+		DRColor	backGroudColor;	//背景色
+		DRColorSpace colorSpace;
 		DRPlayerInitParam();
+	};
+
+	enum DRPlayerState {
+		DRPLAYER_NONE,
+		DRPLAYER_INITED,
+		DRPLAYER_PREPREDED,
+		DRPLAYER_PLAYING,
+		DRPLAYER_PAUSE,
+		DRPLAYER_STOP,
 	};
 
 	class IDRPlayer
@@ -29,8 +39,22 @@ namespace drsdk
 
 		virtual DRResult setWindow(const void* HWND) = 0;
 
+		virtual DRResult resizeWindow(int64_t width, int64_t height) = 0;
+
+		virtual DRResult init() = 0;
+
+		/*
+			设置输入源与显示坐标
+		*/
 		virtual DRResult setPlaySource(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea) = 0;
 
+		virtual DRResult getPipelineGraph() = 0;
+
+		virtual DRResult updatePipelineGraph() = 0;
+
+		/*
+			建立内部数据结构
+		*/
 		virtual DRResult prepare() = 0;
 
 		virtual DRResult play() = 0;
@@ -40,6 +64,8 @@ namespace drsdk
 		virtual DRResult pause() = 0;
 
 		virtual DRResult stop() = 0;
+
+		virtual DRPlayerState getState() const = 0;
 	};
 }
 
