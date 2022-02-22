@@ -2,8 +2,7 @@
 
 using namespace drsdk;
 
-template<typename T>
-DRPlayerInitParam<T>::DRPlayerInitParam() {
+DRPlayerInitParam::DRPlayerInitParam() {
 	videoDeocdeType = DRDECODE_VIDEO_TYPE_FFMPEG;
 	videoRenderType = DRRENDER_VIDEO_TYPE_OPENGL;
 	audioDecodeType = DRDECODE_AUDIO_TYPE_FFMPEG;
@@ -20,7 +19,7 @@ DRPlayerImpl::~DRPlayerImpl()
 {
 }
 
-DRResult DRPlayerImpl::setConfig(const DRPlayerInitParam<uint8_t>& param)
+DRResult DRPlayerImpl::setConfig(const DRPlayerInitParam& param)
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
 	return DRResult();

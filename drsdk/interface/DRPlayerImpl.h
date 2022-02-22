@@ -15,7 +15,7 @@ namespace drsdk
 		virtual ~DRPlayerImpl();
 
 		// Í¨¹ý IDRPlayer ¼Ì³Ð
-		virtual DRResult setConfig(const DRPlayerInitParam<uint8_t>& param) override;
+		virtual DRResult setConfig(const DRPlayerInitParam& param) override;
 
 		virtual DRResult play() override;
 
