@@ -39,6 +39,7 @@ namespace drsdk
 		virtual void initThreadContext() {
 			makeGLContext();
 			gladLoadGL();
+#ifdef WIN32
 			tagRECT Rect;
 			GetClientRect(m_hWnd, &Rect);
 			glViewport(0, 0, Rect.right - Rect.left, Rect.bottom - Rect.top);
@@ -46,6 +47,7 @@ namespace drsdk
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 			glFlush();
 			::SwapBuffers(::GetDC(m_hWnd));
+#endif // WIN32
 		};
 
 

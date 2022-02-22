@@ -8,12 +8,13 @@
 
 namespace drsdk
 {
+	template<typename T>
 	struct DRPlayerInitParam {
 		DRDecodeType videoDeocdeType;
 		DRRenderType videoRenderType;
 		DRDecodeType audioDecodeType;
 		DRRenderType audioRenderType;
-		DRColor	backGroudColor;	//±³¾°É«
+		DRColor<T>	backGroudColor;	//±³¾°É«
 		DRColorSpace colorSpace;
 		DRPlayerInitParam();
 	};
@@ -33,7 +34,7 @@ namespace drsdk
 		IDRPlayer() {};
 		virtual ~IDRPlayer() {};
 
-		virtual DRResult setConfig(const DRPlayerInitParam& param) = 0;
+		virtual DRResult setConfig(const DRPlayerInitParam<uint8_t>& param) = 0;
 
 		virtual DRResult setListener(std::shared_ptr<IDRListener> listener) = 0;
 

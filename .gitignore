@@ -27,6 +27,9 @@ build/
 *.exe
 *.out
 *.app
+*.txt
+*.log
+*.bin
 
 *.sdf
 *.sln
@@ -37,3 +40,9 @@ build/
 *.suo
 *.opensdf
 .vs
+
+#makefile
+Makefile
+*.make
+*.cmake
+*.check_cache

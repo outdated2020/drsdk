@@ -2,12 +2,13 @@
 
 using namespace drsdk;
 
-DRPlayerInitParam::DRPlayerInitParam() {
+template<typename T>
+DRPlayerInitParam<T>::DRPlayerInitParam() {
 	videoDeocdeType = DRDECODE_VIDEO_TYPE_FFMPEG;
 	videoRenderType = DRRENDER_VIDEO_TYPE_OPENGL;
 	audioDecodeType = DRDECODE_AUDIO_TYPE_FFMPEG;
 	audioRenderType = DRRENDER_AUDIO_TYPE_WSAAPI;
-	backGroudColor = DRColor{ 0, 0, 0, 0 };
+	backGroudColor = DRColor<T>{ 0, 0, 0, 0 };
 	colorSpace = COLORSPACE_REC_709;
 }
 
@@ -20,7 +21,7 @@ DRPlayerImpl::~DRPlayerImpl()
 {
 }
 
-DRResult DRPlayerImpl::setConfig(const DRPlayerInitParam& param)
+DRResult DRPlayerImpl::setConfig(const DRPlayerInitParam<uint8_t>& param)
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
 	return DRResult();
