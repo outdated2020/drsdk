@@ -1,21 +1,12 @@
 #ifndef DR_VIDEO_FRAME
 #define DR_VIDEO_FRAME
 
-extern "C" {
-#include "libavcodec/avcodec.h"
-}
-
 #include <memory>
 #include "DRBasicDef.h"
 #include "DRBaseAllocater.h"
-#include "DRDecoderBasicDef.h"
+#include "DRBaseVideoFrameDef.h"
 
 namespace drsdk {
-
-	struct DRImageBuffer{
-		uint8_t* data[4] = {nullptr, nullptr, nullptr, nullptr};
-		int pitch[4] = {0,0,0,0};
-	};
 
 	class IDRVideoFrame;
 	class IDRVideoFrame

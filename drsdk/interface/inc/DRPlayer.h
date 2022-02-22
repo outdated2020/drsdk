@@ -8,13 +8,12 @@
 
 namespace drsdk
 {
-	template<typename T>
 	struct DRPlayerInitParam {
 		DRDecodeType videoDeocdeType;
 		DRRenderType videoRenderType;
 		DRDecodeType audioDecodeType;
 		DRRenderType audioRenderType;
-		DRColor<T>	backGroudColor;	//±³¾°É«
+		DRColor<uint8_t>	backGroudColor{ 0,0,0,0 };	//ï¿½ï¿½ï¿½ï¿½É«
 		DRColorSpace colorSpace;
 		DRPlayerInitParam();
 	};
@@ -34,7 +33,7 @@ namespace drsdk
 		IDRPlayer() {};
 		virtual ~IDRPlayer() {};
 
-		virtual DRResult setConfig(const DRPlayerInitParam<uint8_t>& param) = 0;
+		virtual DRResult setConfig(const DRPlayerInitParam& param) = 0;
 
 		virtual DRResult setListener(std::shared_ptr<IDRListener> listener) = 0;
 
@@ -45,7 +44,7 @@ namespace drsdk
 		virtual DRResult init() = 0;
 
 		/*
-			ÉèÖÃÊäÈëÔ´ÓëÏÔÊ¾×ø±ê
+			ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½
 		*/
 		virtual DRResult setPlaySource(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea) = 0;
 
@@ -54,7 +53,7 @@ namespace drsdk
 		virtual DRResult updatePipelineGraph() = 0;
 
 		/*
-			½¨Á¢ÄÚ²¿Êý¾Ý½á¹¹
+			ï¿½ï¿½ï¿½ï¿½ï¿½Ú²ï¿½ï¿½ï¿½ï¿½Ý½á¹¹
 		*/
 		virtual DRResult prepare() = 0;
 

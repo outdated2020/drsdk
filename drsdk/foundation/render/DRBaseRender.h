@@ -12,7 +12,7 @@ namespace drsdk
 	{
 	public:
 		IDRBaseRender() {};
-		virtual ~IDRBaseRender() = 0;
+		virtual ~IDRBaseRender() {};
 
 		virtual DRResult init() = 0;
 

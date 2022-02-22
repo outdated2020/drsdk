@@ -8,7 +8,6 @@ DRPlayerInitParam<T>::DRPlayerInitParam() {
 	videoRenderType = DRRENDER_VIDEO_TYPE_OPENGL;
 	audioDecodeType = DRDECODE_AUDIO_TYPE_FFMPEG;
 	audioRenderType = DRRENDER_AUDIO_TYPE_WSAAPI;
-	backGroudColor = DRColor<T>{ 0, 0, 0, 0 };
 	colorSpace = COLORSPACE_REC_709;
 }
 

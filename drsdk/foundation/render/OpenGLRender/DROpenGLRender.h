@@ -31,7 +31,7 @@ namespace drsdk
 		virtual DRResult resize(int nWidth, int nHeight) override;
 
 	private:
-		
+		DRSizei m_winSize;
 	};
 }
 
