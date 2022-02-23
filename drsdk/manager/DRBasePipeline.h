@@ -2,6 +2,7 @@
 #define DR_BASE_PIPELINE
 
 #include "DRBaseVideoFrame.h"
+#include "DRBaseAllocater.h"
 
 namespace drsdk {
 	class IDRBasePipeline
@@ -13,7 +14,9 @@ namespace drsdk {
 		virtual int64_t getMediaTime() const = 0;
 
 	public:
-		std::shared_ptr<IDRVideoFrame> frame;
+		std::shared_ptr<IDRVideoFrame> srcFrame;
+		int64_t flag = 0;
+		int64_t msg = 0;
 
 	};
 }

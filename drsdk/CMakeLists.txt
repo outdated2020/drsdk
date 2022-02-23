@@ -42,6 +42,7 @@ set(DRSDK_INTERFACE_SRC_FILES
 
 set(DRSDK_RENDER_SRC_FILES
     foundation/render/OpenGLRender/DROpenGLRender.cpp
+    foundation/render/OpenGLRender/DROpenGLShader.cpp
 )
 
 set(DRSDK_UNIT_SRC_FILES
@@ -82,6 +83,7 @@ set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_RENDER_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_DEMUXER_SRC_FILES}
+    ${DRSDK_FRAME_SRC_FILES}
 )
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})

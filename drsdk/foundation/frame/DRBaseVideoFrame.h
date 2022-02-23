@@ -25,7 +25,8 @@ namespace drsdk {
 
 		//从GPU纹理下行到内存
 		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame) = 0;
-	private:
+
+	public:
 		DRPixelFormat m_pixFmt = DRPIXFMT_NONE;
 		DRSizei m_frameSize{ 0,0 };
 		int64_t m_dts = 0;

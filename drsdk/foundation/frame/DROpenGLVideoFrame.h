@@ -5,7 +5,7 @@
 
 namespace drsdk
 {
-	class DROpenGLVideoFrame : public IDRVideoFrame
+	class DROpenGLVideoFrame : private IDRVideoFrame
 	{
 	public:
 		DROpenGLVideoFrame();
@@ -26,6 +26,9 @@ namespace drsdk
 
 
 		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>& pFrame) override;
+
+	private:
+		unsigned int m_textureId = -1;
 
 	};
 }

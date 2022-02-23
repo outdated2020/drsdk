@@ -1,7 +1,7 @@
 #ifndef DRSDK_FFMPEG_VIDEO_FRAME_H
 #define DRSDK_FFMPEG_VIDEO_FRAME_H
 
-#include "DRVideoFrame.h"
+#include "DRBaseVideoFrame.h"
 
 extern "C" {
 #include "libavformat/avformat.h"

@@ -18,8 +18,6 @@ namespace drsdk
 
 		virtual DRResult setBackGroupColor(DRColor<uint8_t> rgba) = 0;
 
-		virtual DRResult loadProgram(const std::string &vertexShader, const std::string &fragmentShader) = 0;
-
 		virtual DRResult renderTexutre(std::shared_ptr<IDRVideoFrame> frame) = 0;
 
 		virtual DRResult renderBackGroupColor()= 0;

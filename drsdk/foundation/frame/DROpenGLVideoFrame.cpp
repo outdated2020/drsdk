@@ -12,25 +12,25 @@ DROpenGLVideoFrame::~DROpenGLVideoFrame()
 
 DRResult DROpenGLVideoFrame::getImageBuffer(DRImageBuffer& buf)
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	return DRR_OK;
 }
 
 int64_t DROpenGLVideoFrame::getDecodeTime()
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	return DRR_OK;
 }
 
 int64_t DROpenGLVideoFrame::getPresentTime()
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	return DRR_OK;
 }
 
 DRPixelFormat DROpenGLVideoFrame::getPixelFormat() const
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	return m_pixFmt;
 }
 
 DRResult DROpenGLVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame>& pFrame)
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	return DRR_OK;
 }

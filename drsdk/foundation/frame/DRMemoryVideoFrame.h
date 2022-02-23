@@ -1,7 +1,7 @@
 #ifndef DR_VIDEO_MEMORY_FRAME
 #define DR_VIDEO_MEMORY_FRAME
 
-#include "DRVideoFrame.h"
+#include "DRBaseVideoFrame.h"
 
 namespace drsdk {
 	class DRVideoMemoryFrame : public IDRVideoFrame

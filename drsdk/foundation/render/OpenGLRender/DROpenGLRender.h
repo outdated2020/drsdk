@@ -19,9 +19,6 @@ namespace drsdk
 		virtual DRResult setBackGroupColor(DRColor<uint8_t> rgba) override;
 
 
-		virtual DRResult loadProgram(const std::string& vertexShader, const std::string& fragmentShader) override;
-
-
 		virtual DRResult renderTexutre(std::shared_ptr<IDRVideoFrame> frame) override;
 
 
@@ -29,6 +26,9 @@ namespace drsdk
 
 
 		virtual DRResult resize(int nWidth, int nHeight) override;
+
+	private:
+		virtual DRResult loadProgram(const std::string& vertexShader, const std::string& fragmentShader);
 
 	private:
 		DRSizei m_winSize;
