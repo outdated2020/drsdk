@@ -63,6 +63,8 @@ namespace drsdk {
 			case DRR_WAIT_PIPELINE:
 			case DRR_PROCESS_FINISH:
 				return ret;
+			default:
+				break;
 			}
 
 			for (auto& downUnit : m_downUnit) {

@@ -13,7 +13,7 @@ namespace drsdk
 		DRRenderType videoRenderType;
 		DRDecodeType audioDecodeType;
 		DRRenderType audioRenderType;
-		DRColor<uint8_t>	backGroudColor{ 0,0,0,0 };	//锟斤拷锟斤拷色
+		DRColor<uint8_t>	backGroudColor{ 0,0,0,0 };	//背景色
 		DRColorSpace colorSpace;
 		DRPlayerInitParam();
 	};
@@ -44,7 +44,7 @@ namespace drsdk
 		virtual DRResult init() = 0;
 
 		/*
-			锟斤拷锟斤拷锟斤拷锟斤拷源锟斤拷锟斤拷示锟斤拷锟斤拷
+			设置输入源与显示坐标
 		*/
 		virtual DRResult setPlaySource(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea) = 0;
 
@@ -53,7 +53,7 @@ namespace drsdk
 		virtual DRResult updatePipelineGraph() = 0;
 
 		/*
-			锟斤拷锟斤拷锟节诧拷锟斤拷锟捷结构
+			建立内部数据结构
 		*/
 		virtual DRResult prepare() = 0;
 
