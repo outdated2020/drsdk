@@ -17,6 +17,7 @@
 #include <mstcpip.h> //tcp_keepalive
 #endif
 
+#include "SelectorBase.h"
 #include "SelectorIOCPDef.h"
 
 class SelectorIOCP;
@@ -28,26 +29,25 @@ struct WorkerThreadParam
 	int nThreadId;
 };
 
-class SelectorIOCP
+class SelectorIOCP : public SelectorBase
 {
 public:
     SelectorIOCP();
     ~SelectorIOCP();
 public:
-	virtual int32_t Init();
-	virtual int32_t	Uninit();
-	virtual int32_t Start();
-	virtual int32_t	Stop();
+	virtual SelectorRes Init();
+	virtual SelectorRes	Uninit();
+	virtual SelectorRes Start();
+	virtual SelectorRes	Stop();
 
-    virtual short Listen(const std::string& ip, short port, \
-		int32_t maxConnectionCnt = DEFAULT_MAX_CONNECTION_CNT, bool tryNext = false, uint8_t tryStep = 1, 
-		bool keepalive = true, int time = DEFAULT_TIMEOUT, int interval = DEFAULT_TIMEOUT_INTEVAL);
-	virtual IO_HANDLE Connect(const std::string& ip, short port, \
-		bool async = true, bool keepalive = true, int time = DEFAULT_TIMEOUT, int interval = DEFAULT_TIMEOUT_INTEVAL);
+	virtual void SetKeepAlive(bool keepalive, int time, int interval);
+    virtual short Listen(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
+	virtual IO_HANDLE Connect(const std::string& ip, short port, bool async);
 	virtual int32_t CloseConnect(IO_HANDLE pHandle);
-	bool SendData(IO_HANDLE pHandle, const uint8_t* data, int32_t size);
-	bool SendData(IO_HANDLE pHandle, const std::string& data);
-	bool RecvData(IO_HANDLE pHandle, IoContext* pIoCtx);
+	
+	virtual bool SendData(IO_HANDLE pHandle, const uint8_t* data, int32_t size);
+	virtual bool SendData(IO_HANDLE pHandle, const std::string& data);
+	virtual bool RecvData(IO_HANDLE pHandle, IoContext* pIoCtx);
 public:
     virtual void OnConnectionClosed(IO_HANDLE pHandle)
 	{
@@ -61,9 +61,9 @@ public:
 			LOG(LINFO, "disconnect_count:" << disconnect_count++);
 		}
 	};
-    virtual void OnConnection(IO_HANDLE pHandle, SockType sockType, int32_t error)
+    virtual void OnConnection(IO_HANDLE pHandle, SockIoType sockIoType, int32_t error)
 	{
-		if(sockType != SockTypeConnect)
+		if(sockIoType != SockIoType::SockIoTypeConnect)
 		{
 			static std::atomic<int> count = 1;
 			static std::atomic<int> err_count = 1;
@@ -76,7 +76,7 @@ public:
 				LOG(LINFO, "err_count:" << err_count++);
 			}
 		}
-		LOG(LINFO, "Handle: " << pHandle << ".sockType:" << sockType << " result:" << error);
+		LOG(LINFO, "Handle: " << pHandle << ".sockType:" << sockIoType << " result:" << error);
 	};
 	virtual void OnRecvCompleted(IO_HANDLE pHandle)
 	{
@@ -143,6 +143,7 @@ private:
 	std::mutex					m_serverCtxLock;
     std::mutex                  m_clientCtxLock;
 	std::mutex					m_postLock;
+	SockKeepAliveParam			m_keepaliveParam;
     SockContext*                m_pListenCtx;
     LPFN_GETACCEPTEXSOCKADDRS   m_lpfnGetAcceptExSockAddrs;
     LPFN_ACCEPTEX               m_lpfnAcceptEx;

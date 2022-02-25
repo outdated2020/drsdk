@@ -11,11 +11,6 @@
 #define MAX_TRY_LISTEN_NUM 100
 #define MAX_POST_ACCEPT 100
 #define EXIT_SIGNAL NULL
-#define DEFAULT_MAX_CONNECTION_CNT 10000
-#define DEFAULT_TIMEOUT	30
-#define DEFAULT_TIMEOUT_INTEVAL 1
-
-#define IO_HANDLE void*
 
 #define LINFO  0
 #define LDEBUG 1
@@ -51,16 +46,24 @@
 	std::cout << "[Warning] " << ss.str() << std::endl;\
 }\
 
-enum SockType
+struct SockKeepAliveParam
 {
-	SockTypeUnknow = -1,
-	SockTypeAccept = 0,
-	SockTypeConnect = 1,
+	bool keepalive;
+	int time;
+	int interval;
+
+	SockKeepAliveParam()
+		: keepalive(true)
+		, time(DEFAULT_TIMEOUT)
+		, interval(DEFAULT_TIMEOUT_INTEVAL)
+	{
+
+	}
 };
 
 struct SockContext
 {
-	SockType					sockType;
+	SockIoType					sockIoType;
 	SOCKET						sock;
 	SOCKADDR_IN					remoteAddr;
 	SOCKADDR_IN					localAddr;
@@ -73,8 +76,8 @@ struct SockContext
 	std::queue<AutoBuffer>		outBufQue;
 	std::mutex					bufLock;
 
-	SockContext(SockType sockType = SockTypeUnknow, const SOCKET &socket = INVALID_SOCKET)
-		: sockType(sockType)
+	SockContext(SockIoType sockIoType = SockIoTypeUnknow, const SOCKET &socket = INVALID_SOCKET)
+		: sockIoType(sockIoType)
 		, sock(socket)
 		, ioCtxCount(0)
 		, recvIoCtx(new RecvIoContext())

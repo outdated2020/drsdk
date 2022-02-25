@@ -18,14 +18,14 @@ class SockBase
 public:
     SockBase():m_ip(0),m_timeout(0),m_sock(-1),m_port(0),m_enable(true),m_sockType(SOCK_TYPE_UNKNOW),m_pHandler(NULL){};
     SockBase(eSockType type):m_ip(0),m_timeout(0),m_sock(-1),m_port(0),m_enable(true),m_sockType(type),m_pHandler(NULL){};
-    virtual ~SockBase();
+	virtual ~SockBase() {};
 public:
     virtual void CloseTimeout(uint32_t tNow) = 0;
     virtual int  onReadSock() = 0;
     virtual int  onWriteSock() = 0;
     virtual void onError() = 0;
     virtual void onCloseScok() = 0;
-    virtual int  SendBin(uint32_t ip, uint16_t port, const std::string& data);
+    virtual int  SendBin(uint32_t ip, uint16_t port, const std::string& data) = 0;
 
     virtual void SetTimeout(uint32_t ms) { m_timeout = ms; };
 public:
