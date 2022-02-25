@@ -1,13 +1,14 @@
 cmake_minimum_required(VERSION 3.5)
 
+project(drsdk)
+
 #compile parameters
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -Wall")
+#-Wall
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
 
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_C_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN TRUE)
-
-project(drsdk)
 
 option(DRSDK_EXPORT "drsdk export" ON)
 
@@ -23,10 +24,10 @@ include_directories(foundation/demuxer)
 include_directories(foundation/thread)
 include_directories(foundation/render)
 include_directories(foundation/frame)
+include_directories(net)
+include_directories(net/iocp)
 
-
-
-set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install)
+set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
 #thirdparty library
 include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/ffmpeg/include)
@@ -56,7 +57,10 @@ set(DRSDK_DEMUXER_SRC_FILES
 )
 
 set(DRSDK_NET_SRC_FILES
-    net/SockBase.cpp)
+    net/SockBase.cpp
+    net/iocp/AutoBuffer.cpp
+    net/iocp/PerIoContext.cpp
+    net/iocp/SelectorIOCP.cpp)
 
 set(DRSDK_DECODER_SRC_FILES
 
@@ -111,6 +115,11 @@ add_library(drsdk SHARED
     ${DRSDK_MANAGER_SRC_FILE})
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
+
+if(WIN32)
+add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
+target_link_libraries(drsdk Ws2_32.lib)
+endif()
 
 install(TARGETS ${PROJECT_NAME}
         LIBRARY DESTINATION lib)
