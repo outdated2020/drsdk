@@ -4,6 +4,7 @@
 #include <algorithm>
 #ifdef _WIN32
 #include <Windows.h>
+#include <cmath>
 #else
 #endif // _WIN32
 
