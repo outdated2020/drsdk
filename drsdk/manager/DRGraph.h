@@ -2,6 +2,7 @@
 #define DRSDK_GRAPH_H
 
 #include <queue>
+#include <atomic>
 
 #include "DRBaseUnit.h"
 #include "DRBaseThread.h"
@@ -12,11 +13,22 @@ namespace drsdk
 	struct DRUnitConfig {
 		std::queue<IDRBaseUnit> units;
 		void* hWnd;
+		float fps = 25;
 	};
 
 	struct DRUnitInfo {
 		std::string unitName;
 		std::shared_ptr<IDRBaseUnit> unit;
+	};
+
+	enum DRGraphState {
+		DRGRAPH_NONE = 0,
+		DRGRAPH_CREATE,
+		DRGRAPH_READY,
+		DRGRAPH_PLAY,
+		DRGRAPH_PAUSE,
+		DRGRAPH_SEEK,
+		DRGRAPH_STOP,
 	};
 
 	class DRGraph
@@ -33,6 +45,8 @@ namespace drsdk
 
 		virtual DRResult insertUnit(std::string afterUnitName, std::string insertUnitName, std::shared_ptr<IDRBaseUnit>);
 
+		virtual DRResult setResource(const std::string& pPath);
+
 		virtual DRResult ready();
 
 		virtual DRResult play();
@@ -44,7 +58,14 @@ namespace drsdk
 		virtual DRResult stop();
 
 	private:
-		std::map<std::string, DRUnitInfo> units;
+		DRResult setCommand();
+
+		DRGraphState getState() const;
+
+		DRResult setState(DRGraphState state);
+
+	private:
+		std::map<std::string, DRUnitInfo> m_units;
 		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
 		std::shared_ptr<IDRBaseThread> m_pGLThread = nullptr;
 
@@ -52,6 +73,11 @@ namespace drsdk
 		std::function<void()> m_playTask;
 
 		void* m_hWin = nullptr;
+
+		std::atomic<DRGraphState> m_graphState{ DRGRAPH_NONE };
+
+		float fps = 25;
+		int64_t m_mediaTime = 0;
 	};
 }
 

@@ -2,6 +2,7 @@
 
 #include "DRGLThread.h"
 #include "DRTaskThread.h"
+#include "DRVideoPipeline.h"
 
 using namespace drsdk;
 
@@ -26,6 +27,11 @@ DRResult DRGraph::insertUnit(std::string afterUnitName, std::string insertUnitNa
     return DRResult();
 }
 
+DRResult DRGraph::setResource(const std::string& pPath)
+{
+    return DRResult();
+}
+
 DRResult DRGraph::ready()
 {
     DRGLThreadInitParam param;
@@ -34,7 +40,7 @@ DRResult DRGraph::ready()
     m_pGLThread->start();
 
     DRTaskThreadInitParam threadParam;
-    threadParam.threadNum = 1;
+    threadParam.threadNum = 2;
     threadParam.threadName = "normal thread";
     m_pTaskThread = std::make_shared<DRTaskThread>(&threadParam);
     m_pTaskThread->start();
@@ -44,11 +50,14 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
+    m_pTaskThread->runAsync(m_playTask);
     return DRResult();
 }
 
 DRResult DRGraph::seek(int64_t timeStamp)
 {
+    m_mediaTime = timeStamp;
+    m_pTaskThread->runSync(m_seekTask);
     return DRResult();
 }
 
@@ -60,4 +69,71 @@ DRResult DRGraph::pause()
 DRResult DRGraph::stop()
 {
     return DRResult();
+}
+
+DRResult DRGraph::setCommand()
+{
+    m_seekTask = [this]() {
+        auto state = getState();
+        if (state != DRGRAPH_PAUSE || state != DRGRAPH_READY) {
+            return;
+        }
+
+        setState(DRGRAPH_SEEK);
+
+        auto iter = m_units.find("reader unit");
+        if (iter == m_units.end()) {
+            return;
+        }
+
+        auto pipeline = std::make_shared<DRVideoPipeline>();
+        pipeline->flag |= DRPIPELINE_FLAG_SEEK;
+        pipeline->m_pGLThread = m_pGLThread;
+        pipeline->m_pTaskThread = m_pTaskThread;
+        pipeline->setMediaTime(m_mediaTime);
+
+        auto readerUnit = iter->second.unit;
+        readerUnit->pipelineProcess(pipeline);
+
+        setState(DRGRAPH_PAUSE);
+    };
+
+    m_playTask = [this]() {
+        auto state = getState();
+        if (state != DRGRAPH_PAUSE || state != DRGRAPH_READY || state != DRGRAPH_PLAY) {
+            return;
+        }
+
+        setState(DRGRAPH_PLAY);
+
+		auto iter = m_units.find("reader unit");
+		if (iter == m_units.end()) {
+			return;
+		}
+
+        m_mediaTime += (1000000 / fps);
+        auto pipeline = std::make_shared<DRVideoPipeline>();
+        pipeline->flag |= DRPIPELINE_FLAG_PLAY;
+		pipeline->m_pGLThread = m_pGLThread;
+		pipeline->m_pTaskThread = m_pTaskThread;
+        pipeline->setMediaTime(m_mediaTime);
+
+		auto readerUnit = iter->second.unit;
+		readerUnit->pipelineProcess(pipeline);
+
+        m_pTaskThread->runAsync(m_playTask);
+    };
+
+    return DRR_OK;
+}
+
+DRGraphState DRGraph::getState() const
+{
+    return m_graphState.load();
+}
+
+DRResult DRGraph::setState(DRGraphState state)
+{
+    m_graphState.store(state);
+    return DRR_OK;
 }

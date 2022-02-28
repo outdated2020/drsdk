@@ -25,7 +25,7 @@ namespace drsdk
 
 		virtual DRResult setWindow(const void* HWND) override;
 
-		virtual DRResult setPlaySource(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea) override;
+		virtual DRResult setPlaySource(const char* pPath, DRRect<float>& displayArea) override;
 
 		virtual DRResult prepare() override;
 

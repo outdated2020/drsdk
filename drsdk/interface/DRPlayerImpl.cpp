@@ -51,9 +51,12 @@ DRResult DRPlayerImpl::setWindow(const void* hWnd)
 	return DRResult();
 }
 
-DRResult DRPlayerImpl::setPlaySource(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea)
+DRResult DRPlayerImpl::setPlaySource(const char* pPath, DRRect<float>& displayArea)
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
+
+	m_pGraph->setResource(pPath);
+
 	return DRR_OK;
 }
 

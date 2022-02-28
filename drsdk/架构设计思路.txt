@@ -1,14 +1,28 @@
-大致分为：
-	1、解码器
-	2、解封装器
-	3、渲染器
-	4、unit类，每个类用于调度解封装、解码、渲染器
-	5、管理类，含有context——用于消息通知、graph——用于修改状态（开始，结束，暂停等）	
-	6、接口类
+分层：
+1、foundation：基础组件，包含decoder，demuxer、frame、render、thread，net（后期移入）
+2、helper：帮助层，还有matrix等
+3、interface：接口层
+4、manager：管理层
+5、unit：unit层，用于管理流水线
 
-细节：
-start——使用线程方式，每个实例一个线程，使用lambal调起
+
 第一期目标：
+	0、搭建好框架
 	1、使用软解
 	2、使用opengl做基础渲染
 	3、跑通整个流程
+
+foundation：
+decoder：解码，包括软解、硬解
+demuxer：解码本地文件，网络流，摄像头
+reader: 两种reader，1、需要解封装、解码的reader；2、直接从摄像头读取数据的reader
+frame：包括内存帧、显存帧，需要有上行下行的接口
+render：渲染器
+thread：线程队列、线程池实现
+net：网络基类
+allocater：分配器，具体用于分配内存空间、显存空间，可以复用
+还有需要一个维护
+
+unit:
+DRReaderUnit：负责处理解封装和解码，包括本地文件、网络流、摄像头流
+DRRenderUnit: 负责处理渲染，包括opengl渲染，dx渲染，vulkan渲染

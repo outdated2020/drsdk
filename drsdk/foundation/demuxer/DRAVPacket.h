@@ -7,7 +7,7 @@ extern "C" {
 }
 
 #include <string>
-#include <vector>
+#include <map>
 #include "DRBasicDef.h"
 #include "DRDecoderBasicDef.h"
 
@@ -35,8 +35,8 @@ namespace drsdk
 
 	struct DRAVMediaInfo {
 		std::string path;
-		std::vector<DRVideoStreamInfo> videoInfos;
-		std::vector<DRAudioStreamInfo> audoInfos;
+		std::map<int, DRVideoStreamInfo> videoInfos;
+		std::map<int, DRAudioStreamInfo> audoInfos;
 	};
 }
 

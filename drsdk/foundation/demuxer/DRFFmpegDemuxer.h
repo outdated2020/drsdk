@@ -16,13 +16,13 @@ namespace drsdk {
 		~DRFFmpegDemuxer();
 
 		// Í¨¹ý DRBaseDemuxer ¼Ì³Ð
-		virtual DRResult openMedia(const std::string& mediaPath, int64_t probeTime = 3000000) override;
+		virtual DRResult open(const std::string& mediaPath, int64_t probeTime = 3000000) override;
 
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) override;
 
 		virtual DRResult getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<DRAVPacket>& packet) override;
 
-		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, std::shared_ptr<DRAVPacket>& packet) override;
+		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<DRAVPacket>& packet) override;
 
 	private:
 

@@ -11,7 +11,7 @@ namespace drsdk
 			avformat_close_input(&m_fmtctx);
 		}
 	}
-	DRResult DRFFmpegDemuxer::openMedia(const std::string& mediaPath, int64_t probeTime)
+	DRResult DRFFmpegDemuxer::open(const std::string& mediaPath, int64_t probeTime)
 	{
 		if (m_fmtctx) {
 			avformat_close_input(&m_fmtctx);
@@ -42,7 +42,7 @@ namespace drsdk
 		return DRResult();
 	}
 
-	DRResult DRFFmpegDemuxer::getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, std::shared_ptr<DRAVPacket>& packet)
+	DRResult DRFFmpegDemuxer::getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<DRAVPacket>& packet)
 	{
 		return DRResult();
 	}

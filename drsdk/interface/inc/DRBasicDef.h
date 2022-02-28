@@ -25,6 +25,7 @@ namespace drsdk
 		DRR_FILES_NO_EXIST = -3,
 		DRR_UNIT_EXIST = -4,
 		DRR_ALLOC_FAIL = -5,
+		DRR_STREAM_EXIST = -6,
 	};
 
 	template<typename T>

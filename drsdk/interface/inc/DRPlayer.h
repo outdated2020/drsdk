@@ -15,6 +15,7 @@ namespace drsdk
 		DRRenderType audioRenderType;
 		DRColor<uint8_t>	backGroudColor{ 0,0,0,0 };	//背景色
 		DRColorSpace colorSpace;
+		float fps = 25.0f;
 		DRPlayerInitParam();
 	};
 
@@ -46,7 +47,7 @@ namespace drsdk
 		/*
 			设置输入源与显示坐标
 		*/
-		virtual DRResult setPlaySource(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea) = 0;
+		virtual DRResult setPlaySource(const char* pPath, DRRect<float>& displayArea) = 0;
 
 		virtual DRResult getPipelineGraph() = 0;
 
