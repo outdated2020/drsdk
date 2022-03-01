@@ -1,10 +1,9 @@
 #ifndef _AUTO_BUFFER_H_
 #define _AUTO_BUFFER_H_
 #include <string>
-#include <algorithm>
+#include <cmath>
 #ifdef _WIN32
 #include <Windows.h>
-#include <cmath>
 #else
 #endif // _WIN32
 

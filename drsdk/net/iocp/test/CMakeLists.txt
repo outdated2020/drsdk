@@ -1,9 +1,22 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.8)
 
 project(testIOCP)
 
 #compile parameters
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+set(GCC_COMPLIER_LESS_VERSION 7.3.1)
+	if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS ${GCC_COMPLIER_LESS_VERSION})
+		message(FATAL_ERROR "need compiler version required ${GCC_COMPLIER_LESS_VERSION} or later, cur:" ${CMAKE_CXX_COMPILER_VERSION})
+	endif() 
+else()
+	#vs2017
+	set(MSVC_COMPLIER_LESS_VERSION 1911)
+	if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS ${MSVC_COMPLIER_LESS_VERSION})
+		message(FATAL_ERROR "need compiler version required ${MSVC_COMPLIER_LESS_VERSION} or later, cur:" ${CMAKE_CXX_COMPILER_VERSION})
+	endif() 
+endif()
+set(CMAKE_CXX_STANDARD 17)
+
 set(CMAKE_CXX_FLAGS_DEBUG "$ENV{CXXFLAGS} -O0 -Wall -g2 -ggdb")  
 set(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS} -Os -Wall -s")  
 
