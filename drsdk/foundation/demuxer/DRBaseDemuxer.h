@@ -2,7 +2,8 @@
 #define DRSDK_BASE_DEMUXER_H
 
 #include "DRBasicDef.h"
-#include "DRAVPacket.h"
+#include "DRMediaInfoDef.h"
+#include "DRBasePacket.h"
 #include <memory>
 
 namespace drsdk
@@ -17,10 +18,6 @@ namespace drsdk
 		DRSEEK_PACKET_NORMAL,
 	};
 
-	struct DRAVPacket : AVPacket {
-
-	};
-
 	class DRBaseDemuxer
 	{
 	public:
@@ -31,9 +28,9 @@ namespace drsdk
 
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) = 0;
 
-		virtual DRResult getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<DRAVPacket> &packet) = 0;
+		virtual DRResult getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<IDRBasePacket> &packet) = 0;
 
-		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<DRAVPacket>& packet) = 0;
+		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<IDRBasePacket>& packet) = 0;
 
 		virtual DRResult addVideoInfo(int streamIndex, const DRVideoStreamInfo& videoInfo) {
 			auto iter = m_mediaInfo.videoInfos.find(streamIndex);

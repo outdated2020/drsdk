@@ -1,11 +1,6 @@
 #ifndef DRSDK_AVPACKET_H
 #define DRSDK_AVPACKET_H
 
-extern "C" {
-#include "libavformat/avformat.h"
-#include "libavcodec/avcodec.h"
-}
-
 #include <string>
 #include <map>
 #include "DRBasicDef.h"
@@ -34,6 +29,7 @@ namespace drsdk
 	};
 
 	struct DRAVMediaInfo {
+		DRColorSpace coloSpace = COLORSPACE_REC_709;
 		std::string path;
 		std::map<int, DRVideoStreamInfo> videoInfos;
 		std::map<int, DRAudioStreamInfo> audoInfos;
