@@ -1,8 +1,9 @@
 #ifndef DRSDK_FFMPEGDEMUXER_H
 #define DRSDK_FFMPEGDEMUXER_H
 
-#include "DRAVPacket.h"
+#include "DRMediaInfoDef.h"
 #include "DRBaseDemuxer.h"
+#include "DRBasePacket.h"
 
 extern "C" {
 #include "libavformat/avformat.h"
@@ -20,14 +21,14 @@ namespace drsdk {
 
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) override;
 
-		virtual DRResult getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<DRAVPacket>& packet) override;
+		virtual DRResult getNextPacket(DRPacketType type, int streamIndex, std::shared_ptr<IDRBasePacket>& packet) override;
 
-		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<DRAVPacket>& packet) override;
-
-	private:
+		virtual DRResult getSeekPacket(DRPacketType type, int streamIndex, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<IDRBasePacket>& packet) override;
 
 	private:
-		AVFormatContext* m_fmtctx = nullptr;
+
+	private:
+		AVFormatContext* m_fmtCtx = nullptr;
 	};
 }
 
