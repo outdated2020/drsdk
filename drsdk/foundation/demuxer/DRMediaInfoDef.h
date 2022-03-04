@@ -13,7 +13,6 @@ namespace drsdk
 		int width;
 		int height;
 		DRCodecId codecId;
-		DRPixelFormat pixFmt;
 		int64_t duration;
 		int64_t bitRate;
 		int frameRate;

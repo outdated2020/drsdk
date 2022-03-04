@@ -36,6 +36,7 @@ include_directories(foundation/demuxer)
 include_directories(foundation/thread)
 include_directories(foundation/render)
 include_directories(foundation/frame)
+include_directories(foundation/packet)
 include_directories(net)
 include_directories(net/iocp)
 
