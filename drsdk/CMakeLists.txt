@@ -37,6 +37,7 @@ include_directories(foundation/thread)
 include_directories(foundation/render)
 include_directories(foundation/frame)
 include_directories(foundation/packet)
+include_directories(foundation/log)
 include_directories(net)
 include_directories(net/iocp)
 
@@ -96,11 +97,16 @@ set(DRSDK_FRAME_SRC_FILES
     foundation/frame/DROpenGLVideoFrame.cpp
 )
 
+set(DRSDK_LOG_SRC_FILES
+    foundation/log/DRLog.cpp
+)
+
 set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_RENDER_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_DEMUXER_SRC_FILES}
     ${DRSDK_FRAME_SRC_FILES}
+    ${DRSDK_LOG_SRC_FILES}
 )
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})
