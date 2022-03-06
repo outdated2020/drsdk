@@ -21,10 +21,16 @@ namespace drsdk
 		DRR_PROCESS_FINISH = 1,
 		DRR_OK = 0,
 		DRR_FAIL = -1,
-		DRR_INVALID_PARAM =	-2,
+		DRR_INVALID_PARAM = -2,
 		DRR_FILES_NO_EXIST = -3,
 		DRR_UNIT_EXIST = -4,
 		DRR_ALLOC_FAIL = -5,
+		DRR_STREAM_REPEAT = -6,
+		DRR_PACKET_NO_EXIST = -7,
+		DRR_NULLPTR = -8,
+		DRR_NOT_INIT = -9,
+		DRR_READ_PACKET_ERROR = -10,
+		DRR_STREAM_EOF = -11,
 	};
 
 	template<typename T>

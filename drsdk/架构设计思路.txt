@@ -15,13 +15,15 @@
 foundation：
 decoder：解码，包括软解、硬解
 demuxer：解码本地文件，网络流，摄像头
+	需要一个DemuxerCache类，音频需要同一个demuxer获取音频数据
 reader: 两种reader，1、需要解封装、解码的reader；2、直接从摄像头读取数据的reader
+
 frame：包括内存帧、显存帧，需要有上行下行的接口
 render：渲染器
 thread：线程队列、线程池实现
 net：网络基类
 allocater：分配器，具体用于分配内存空间、显存空间，可以复用
-还有需要一个维护
+timeline: 时间线
 
 unit:
 DRReaderUnit：负责处理解封装和解码，包括本地文件、网络流、摄像头流

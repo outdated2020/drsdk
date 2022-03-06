@@ -21,7 +21,7 @@ namespace drsdk {
 	{
 	public:
 		IDRBaseUnit() {};
-		virtual ~IDRBaseUnit() = 0;
+		virtual ~IDRBaseUnit() {};
 
 		virtual DRResult init() = 0;
 

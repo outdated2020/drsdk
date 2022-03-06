@@ -6,27 +6,23 @@ namespace drsdk
 {
 	DRFFmpegDemuxer::DRFFmpegDemuxer()
 	{
-		m_pTmpPkt = av_packet_alloc();
 	}
 	DRFFmpegDemuxer::~DRFFmpegDemuxer()
 	{
 		if (m_fmtCtx) {
 			avformat_close_input(&m_fmtCtx);
 		}
-
-		if (m_pTmpPkt) {
-			av_packet_free(&m_pTmpPkt);
-			m_pTmpPkt = nullptr;
-		}
 	}
-	DRResult DRFFmpegDemuxer::open(const std::string& mediaPath, int64_t probeTime)
+	DRResult DRFFmpegDemuxer::open(const std::string& url, int64_t probeTime)
 	{
+		std::lock_guard<std::mutex> lk(m_mtx);
+
 		if (m_fmtCtx) {
 			avformat_close_input(&m_fmtCtx);
 			m_fmtCtx = nullptr;
 		}
 
-		int ret = avformat_open_input(&m_fmtCtx, mediaPath.c_str(), nullptr, nullptr);
+		int ret = avformat_open_input(&m_fmtCtx, url.c_str(), nullptr, nullptr);
 		if (ret < 0) {
 			return DRR_FILES_NO_EXIST;
 		}
@@ -58,6 +54,9 @@ namespace drsdk
 			}
 		}
 
+		m_bHasVideo = m_mediaInfo.videoInfos.size() > 0;
+		m_bHasAudio = m_mediaInfo.audoInfos.size() > 0;
+
 		return DRR_OK;
 	}
 	DRResult DRFFmpegDemuxer::getMediaInfo(DRAVMediaInfo& mediaInfo) const
@@ -68,27 +67,64 @@ namespace drsdk
 
 	DRResult DRFFmpegDemuxer::getNextPacket(DRPacketType type, std::shared_ptr<IDRBasePacket>& packet)
 	{
-		
+		std::lock_guard<std::mutex> lk(m_mtx);
+
+		auto pkt = getPacket(type);
+
+		if (pkt == nullptr) {
+			packet = nullptr;
+			return DRR_STREAM_EOF;
+		}
+
+		packet = std::make_shared<DRFFMpegPacket>(pkt);
+		av_packet_free(&pkt);
 
 		return DRR_OK;
 	}
 
 	DRResult DRFFmpegDemuxer::getSeekPacket(DRPacketType type, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<IDRBasePacket>& packet)
 	{
+		std::lock_guard<std::mutex> lk(m_mtx);
+
 		return DRResult();
 	}
 
-	DRResult DRFFmpegDemuxer::getPacket()
+	AVPacket* DRFFmpegDemuxer::getPacket(DRPacketType type)
 	{
 		if (!m_fmtCtx) {
-			return DRR_NOT_INIT;
+			return nullptr;
 		}
 
+		AVPacket* retPkt = nullptr;
+
+		switch (type)
+		{
+		case DRPacketType::DRPACKET_VIDEO:
+			if (m_bHasVideo && m_vPktQueue.size()) {
+				retPkt = m_vPktQueue.top();
+				m_vPktQueue.pop();
+			}
+			break;
+		case DRPacketType::DRPACKET_AUDIO:
+			if (m_bHasAudio && m_aPktQueue.size()) {
+				retPkt = m_aPktQueue.top();
+				m_aPktQueue.pop();
+			}
+			break;
+		default:
+			break;
+		}
+
+		if (retPkt != nullptr) {
+			return retPkt;
+		}
+
+		//load more packet
 		for (int i = 0; i < 10; i++) {
 			AVPacket* pkt = av_packet_alloc();
 			auto ret = av_read_frame(m_fmtCtx, pkt);
 			if (ret < 0) {
-				return DRR_READ_PACKET_ERROR;
+				return nullptr;
 			}
 
 			if (pkt->stream_index == m_targetVideoIndex) {
@@ -97,8 +133,31 @@ namespace drsdk
 			else if (pkt->stream_index == m_targetAudioIndex) {
 				m_aPktQueue.push(pkt);
 			}
+			else {
+				av_packet_unref(pkt);
+				av_packet_free(&pkt);
+			}
 		}
-		return DRResult();
+
+		switch (type)
+		{
+		case DRPacketType::DRPACKET_VIDEO:
+			if (m_bHasVideo && m_vPktQueue.size()) {
+				retPkt = m_vPktQueue.top();
+				m_vPktQueue.pop();
+			}
+			break;
+		case DRPacketType::DRPACKET_AUDIO:
+			if (m_bHasAudio && m_aPktQueue.size()) {
+				retPkt = m_aPktQueue.top();
+				m_aPktQueue.pop();
+			}
+			break;
+		default:
+			break;
+		}
+
+		return retPkt;
 	}
 
 }

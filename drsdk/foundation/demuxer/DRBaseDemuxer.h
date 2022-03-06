@@ -5,6 +5,7 @@
 #include "DRMediaInfoDef.h"
 #include "DRBasePacket.h"
 #include <memory>
+#include <mutex>
 
 namespace drsdk
 {
@@ -18,13 +19,13 @@ namespace drsdk
 		DRSEEK_PACKET_NORMAL,
 	};
 
-	class DRBaseDemuxer
+	class IDRBaseDemuxer
 	{
 	public:
-		DRBaseDemuxer() {};
-		virtual ~DRBaseDemuxer() {};
+		IDRBaseDemuxer() {};
+		virtual ~IDRBaseDemuxer() {};
 
-		virtual DRResult open(const std::string& mediaPath, int64_t probeTime = 3000000) = 0;
+		virtual DRResult open(const std::string& url, int64_t probeTime = 3000000) = 0;
 
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) const = 0;
 
@@ -42,7 +43,7 @@ namespace drsdk
 		virtual DRResult addVideoInfo(int streamIndex, const DRVideoStreamInfo& videoInfo) {
 			auto iter = m_mediaInfo.videoInfos.find(streamIndex);
 			if (iter != m_mediaInfo.videoInfos.end()) {
-				return DRR_STREAM_EXIST;
+				return DRR_STREAM_REPEAT;
 			}
 
 			m_mediaInfo.videoInfos.insert(std::pair(streamIndex, videoInfo));
@@ -53,7 +54,7 @@ namespace drsdk
 		virtual DRResult addAudioInfo(int streamIndex, const DRAudioStreamInfo& audioInfo) {
 			auto iter = m_mediaInfo.audoInfos.find(streamIndex);
 			if (iter != m_mediaInfo.audoInfos.end()) {
-				return DRR_STREAM_EXIST;
+				return DRR_STREAM_REPEAT;
 			}
 
 			m_mediaInfo.audoInfos.insert(std::pair(streamIndex, audioInfo));
@@ -61,10 +62,17 @@ namespace drsdk
 			return DRR_OK;
 		};
 
+		std::string getUrl() const {
+			return m_mediaInfo.url;
+		}
+
 	public:
 		DRAVMediaInfo m_mediaInfo;
 		int m_targetVideoIndex = 0;
 		int m_targetAudioIndex = 1;
+		std::mutex m_mtx;
+		bool m_bHasVideo = false;
+		bool m_bHasAudio = false;
 	};
 }
 

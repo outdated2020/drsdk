@@ -29,7 +29,7 @@ namespace drsdk
 
 	struct DRAVMediaInfo {
 		DRColorSpace coloSpace = COLORSPACE_REC_709;
-		std::string path;
+		std::string url;
 		std::map<int, DRVideoStreamInfo> videoInfos;
 		std::map<int, DRAudioStreamInfo> audoInfos;
 	};

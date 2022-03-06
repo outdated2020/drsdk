@@ -4,6 +4,7 @@
 #include "DRBaseAllocater.h"
 #include "DRMessage.h"
 
+
 namespace drsdk {
 
 	class IDRBasePipeline
@@ -30,6 +31,7 @@ namespace drsdk {
 
 	private:
 		int64_t m_mediaTime = 0;
+		std::string m_url;
 	};
 }
 

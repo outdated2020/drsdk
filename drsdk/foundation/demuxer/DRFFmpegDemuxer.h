@@ -20,14 +20,14 @@ namespace drsdk {
 		}
 	};
 
-	class DRFFmpegDemuxer : public DRBaseDemuxer
+	class DRFFmpegDemuxer : public IDRBaseDemuxer
 	{
 	public:
 		DRFFmpegDemuxer();
 		~DRFFmpegDemuxer();
 
 		// Í¨¹ý DRBaseDemuxer ¼Ì³Ð
-		virtual DRResult open(const std::string& mediaPath, int64_t probeTime = 3000000) override;
+		virtual DRResult open(const std::string& url, int64_t probeTime = 3000000) override;
 
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) const override;
 
@@ -36,11 +36,10 @@ namespace drsdk {
 		virtual DRResult getSeekPacket(DRPacketType type, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<IDRBasePacket>& packet) override;
 
 	private:
-		DRResult getPacket();
+		AVPacket* getPacket(DRPacketType type);
 
 	private:
 		AVFormatContext* m_fmtCtx = nullptr;
-		AVPacket* m_pTmpPkt = nullptr;
 
 		std::priority_queue<AVPacket*, std::vector<AVPacket*>, AVPacketCmp> m_vPktQueue;
 		std::priority_queue<AVPacket*, std::vector<AVPacket*>, AVPacketCmp> m_aPktQueue;

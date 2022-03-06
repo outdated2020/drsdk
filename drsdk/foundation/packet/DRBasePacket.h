@@ -28,6 +28,8 @@ namespace drsdk
 		virtual int streamIndex() const = 0;
 
 		virtual DRResult getData(DRPacketData& data) = 0;
+
+		virtual bool isKeyFrame() = 0;
 	};
 
 }

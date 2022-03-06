@@ -47,7 +47,7 @@ namespace drsdk
 		/*
 			设置输入源与显示坐标
 		*/
-		virtual DRResult insertClip(const void* pPath, int64_t startTimeStamp, DRRect<float>& displayArea) = 0;
+		virtual DRResult setPlaySource(const char* pPath, DRRect<float>& displayArea) = 0;
 
 		virtual DRResult getPipelineGraph() = 0;
 

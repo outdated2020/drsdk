@@ -82,6 +82,12 @@ namespace drsdk
 			return -1;
 		}
 
+
+		virtual bool isKeyFrame() override
+		{
+			return m_pFFPkt->flags | AV_PKT_FLAG_KEY;
+		}
+
 	private:
 		AVPacket* m_pFFPkt = nullptr;
 	};

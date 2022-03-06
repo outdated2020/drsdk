@@ -31,13 +31,13 @@ include_directories(helper)
 include_directories(manager)
 include_directories(foundation)
 include_directories(foundation/decoder)
-include_directories(foundation/decoder/SwDecoder)
 include_directories(foundation/demuxer)
 include_directories(foundation/thread)
 include_directories(foundation/render)
 include_directories(foundation/frame)
 include_directories(foundation/packet)
 include_directories(foundation/log)
+include_directories(foundation/reader)
 include_directories(net)
 include_directories(net/iocp)
 
@@ -63,7 +63,7 @@ set(DRSDK_RENDER_SRC_FILES
 set(DRSDK_UNIT_SRC_FILES
     unit/DRBaseUnit.cpp
     unit/DRRenderUnit.cpp
-    unit/DRReaderUnit.cpp
+    unit/DRVideoReaderUnit.cpp
 )
 
 set(DRSDK_DEMUXER_SRC_FILES
@@ -77,7 +77,7 @@ set(DRSDK_NET_SRC_FILES
     net/iocp/SelectorIOCP.cpp)
 
 set(DRSDK_DECODER_SRC_FILES
-
+    foundation/decoder/DRFFmpegSwVideoDecoder.cpp
 )
 
 set(DRSDK_MANAGER_SRC_FILE
@@ -101,12 +101,21 @@ set(DRSDK_LOG_SRC_FILES
     foundation/log/DRLog.cpp
 )
 
+set(DRSDK_READER_SRC_FILES
+    foundation/reader/DRStreamReader.cpp
+)
+
 set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_RENDER_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_DEMUXER_SRC_FILES}
     ${DRSDK_FRAME_SRC_FILES}
     ${DRSDK_LOG_SRC_FILES}
+    ${DRSDK_READER_SRC_FILES}
+)
+
+set(DRSDK_HELPER_SRC_FILES
+    helper/DRMediaHelper.cpp
 )
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})
@@ -115,6 +124,7 @@ source_group("demux" FILES ${DRSDK_DEMUX_SRC_FILES})
 source_group("net" FILES ${DRSDK_NET_SRC_FILES})
 source_group("manager" FILES ${DRSDK_MANAGER_SRC_FILE})
 source_group("foundation" FILES ${DRSDK_FOUNDATION_SRC_FILES})
+source_group("helper" FILES ${DRSDK_HELPER_SRC_FILES})
 
 link_directories(${PROJECT_SOURCE_DIR}/../thirdparty/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
 
@@ -131,7 +141,8 @@ add_library(drsdk SHARED
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_FOUNDATION_SRC_FILES}
     ${DRSDK_GLAD_SRC}
-    ${DRSDK_MANAGER_SRC_FILE})
+    ${DRSDK_MANAGER_SRC_FILE}
+    ${DRSDK_HELPER_SRC_FILES})
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
 
