@@ -160,7 +160,7 @@ namespace drsdk {
             if (m_size <= 0)
             {
                 auto now = std::chrono::system_clock::now();
-                if (!m_cond.wait_until(&m_mutex, now + std::chrono::seconds(timeout_sec));
+                if (!m_cond.wait_until(&m_mutex, now + std::chrono::seconds(timeout_sec)));
                 {
                     m_mutex.unlock();
                     return false;
