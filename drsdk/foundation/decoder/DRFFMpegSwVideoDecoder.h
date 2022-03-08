@@ -15,7 +15,7 @@ namespace drsdk
 		DRFFmpegSwVideoDecoder(const std::string& id);
 		virtual ~DRFFmpegSwVideoDecoder();
 
-		virtual DRResult init(const DecoderInitParam& param) override;
+		virtual DRResult init(const VideoDecoderInitParam& param) override;
 
 		virtual std::shared_ptr<IDRVideoFrame> decode(std::shared_ptr<IDRBasePacket> pkt) override;
 

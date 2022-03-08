@@ -16,7 +16,7 @@ namespace drsdk
 		}
 	}
 
-	DRResult DRFFmpegSwVideoDecoder::init(const DecoderInitParam& param)
+	DRResult DRFFmpegSwVideoDecoder::init(const VideoDecoderInitParam& param)
 	{
 		if (m_pFFCodecCtx) {
 			avcodec_close(m_pFFCodecCtx);

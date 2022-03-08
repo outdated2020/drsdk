@@ -19,7 +19,7 @@ namespace drsdk
 		DRSEEK_PACKET_NORMAL,
 	};
 
-	class IDRBaseDemuxer
+	class IDRBaseDemuxer : virtual public std::enable_shared_from_this<IDRBaseDemuxer>
 	{
 	public:
 		IDRBaseDemuxer() {};

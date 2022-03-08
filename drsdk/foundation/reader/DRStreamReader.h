@@ -4,6 +4,7 @@
 #include "DRBasicDef.h"
 #include "DRBaseVideoReader.h"
 #include "DRBaseDemuxer.h"
+#include "DRBaseVideoDecoder.h"
 
 #include <string>
 #include <memory>
@@ -28,7 +29,7 @@ namespace drsdk
 
 	private:
 		std::shared_ptr<IDRBaseDemuxer> m_pDemuxer = nullptr;
-		std::shared_ptr<IDRBaseVideoReader> m_pDecoder = nullptr;
+		std::shared_ptr<IDRBaseVideoDecoder> m_pDecoder = nullptr;
 	};
 }
 

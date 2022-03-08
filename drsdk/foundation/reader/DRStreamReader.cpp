@@ -1,6 +1,6 @@
 #include "DRStreamReader.h"
-#include "DRStreamReader.h"
 #include "DRFFmpegDemuxer.h"
+#include "DRFFMpegSwVideoDecoder.h"
 
 namespace drsdk
 {
@@ -49,7 +49,9 @@ namespace drsdk
 
 		//for now: hard code
 		if (!m_pDecoder) {
-			
+			m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+			VideoDecoderInitParam initParam;
+			//m_pDecoder->init()
 		}
 
 		return frame;

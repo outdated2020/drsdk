@@ -5,13 +5,14 @@
 #include "DRDecoderBasicDef.h"
 #include "DRBasePacket.h"
 #include "DRBaseVideoFrame.h"
+#include "DRMediaInfoDef.h"
 
 #include <string>
 #include <memory>
 
 namespace drsdk
 {
-	struct DecoderInitParam {
+	struct VideoDecoderInitParam : DRVideoStreamInfo{
 		DRDecoderType decoderType;
 		DRCodecId decodecId;
 	};
@@ -21,7 +22,7 @@ namespace drsdk
 		IDRBaseVideoDecoder(const std::string& id) : m_id(id){};
 		~IDRBaseVideoDecoder() {};
 
-		virtual DRResult init(const DecoderInitParam& param) = 0;
+		virtual DRResult init(const VideoDecoderInitParam& param) = 0;
 
 		virtual std::shared_ptr<IDRVideoFrame> decode(std::shared_ptr<IDRBasePacket> pkt) = 0;
 

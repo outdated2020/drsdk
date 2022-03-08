@@ -1,6 +1,7 @@
 #include "DRFFmpegDemuxer.h"
 #include "DRMediaHelper.h"
 #include "DRFFMpegPacket.h"
+#include <memory>
 
 namespace drsdk
 {
@@ -76,7 +77,7 @@ namespace drsdk
 			return DRR_STREAM_EOF;
 		}
 
-		packet = std::make_shared<DRFFMpegPacket>(pkt);
+		packet = std::make_shared<DRFFMpegPacket>(shared_from_this(), pkt);
 		av_packet_free(&pkt);
 
 		return DRR_OK;

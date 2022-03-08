@@ -8,27 +8,30 @@
 
 namespace drsdk
 {
-
-	struct DRVideoStreamInfo{
-		int width;
-		int height;
+	struct DRBasicStreamInfo {
 		DRCodecId codecId;
 		int64_t duration;
 		int64_t bitRate;
-		int frameRate;
+		int profile;
+		int level;
 	};
 
-	struct DRAudioStreamInfo {
-		DRCodecId codecId;
+	struct DRVideoStreamInfo : DRBasicStreamInfo {
+		int width;
+		int height;
+		DRPixelFormat pix_fmt;
+		DRRational frameRate;
+		DRColorRange colorRange;
+	};
+
+	struct DRAudioStreamInfo : DRBasicStreamInfo {
 		DRAudioSampleFormat smpFmt;
-		int64_t duration;
-		int64_t bitRate;
+		uint64_t channelLayout;
 		int sampleRate;
 		int channelNum;
 	};
 
 	struct DRAVMediaInfo {
-		DRColorSpace coloSpace = COLORSPACE_REC_709;
 		std::string url;
 		std::map<int, DRVideoStreamInfo> videoInfos;
 		std::map<int, DRAudioStreamInfo> audoInfos;

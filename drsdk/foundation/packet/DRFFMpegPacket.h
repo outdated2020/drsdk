@@ -12,7 +12,7 @@ namespace drsdk
 	class DRFFMpegPacket : public IDRBasePacket
 	{
 	public:
-		DRFFMpegPacket(AVPacket* pkt = nullptr) : IDRBasePacket(){
+		DRFFMpegPacket(std::shared_ptr<IDRBaseDemuxer> demuxer, AVPacket* pkt = nullptr) : IDRBasePacket(demuxer){
 			m_pFFPkt = av_packet_alloc();
 			if (pkt) {
 				av_packet_move_ref(m_pFFPkt, pkt);
