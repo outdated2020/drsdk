@@ -154,7 +154,7 @@ namespace drsdk {
         }
 
         //增加了超时处理
-#ifdef 0
+#if 0
 
 
         bool pop(T& item, int timeout_sec)
