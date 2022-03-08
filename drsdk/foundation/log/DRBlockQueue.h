@@ -154,6 +154,9 @@ namespace drsdk {
         }
 
         //增加了超时处理
+#ifdef 0
+
+
         bool pop(T& item, int timeout_sec)
         {
             std::unique_lock<std::mutex> lk(m_mutex);
@@ -176,6 +179,7 @@ namespace drsdk {
             m_size--;
             return true;
         }
+#endif // 0
 
     private:
         std::mutex m_mutex;
