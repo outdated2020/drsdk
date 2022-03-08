@@ -77,7 +77,7 @@ set(DRSDK_NET_SRC_FILES
     net/iocp/SelectorIOCP.cpp)
 
 set(DRSDK_DECODER_SRC_FILES
-    foundation/decoder/DRFFmpegSwVideoDecoder.cpp
+    foundation/decoder/DRFFMpegSwVideoDecoder.cpp
 )
 
 set(DRSDK_MANAGER_SRC_FILE
