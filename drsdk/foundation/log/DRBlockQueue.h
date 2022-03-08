@@ -3,6 +3,7 @@
 
 #include <mutex>
 #include <condition_variable>
+#include <chrono>
 
 namespace drsdk {
     template <class T>
@@ -153,17 +154,12 @@ namespace drsdk {
         }
 
         //增加了超时处理
-        bool pop(T& item, int ms_timeout)
+        bool pop(T& item, int timeout_sec)
         {
-            struct timespec t = { 0, 0 };
-            struct timeval now = { 0, 0 };
-            gettimeofday(&now, NULL);
             m_mutex.lock();
             if (m_size <= 0)
             {
-                t.tv_sec = now.tv_sec + ms_timeout / 1000;
-                t.tv_nsec = (ms_timeout % 1000) * 1000;
-                if (!m_cond.wait_until(&m_mutex, t))
+                if (!m_cond.wait_until(&m_mutex, std::chrono::seconds(timeout)))
                 {
                     m_mutex.unlock();
                     return false;
