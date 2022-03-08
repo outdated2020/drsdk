@@ -156,27 +156,24 @@ namespace drsdk {
         //增加了超时处理
         bool pop(T& item, int timeout_sec)
         {
-            m_mutex.lock();
+            std::unique_lock<std::mutex> lk(m_mutex);
             if (m_size <= 0)
             {
                 auto now = std::chrono::system_clock::now();
-                if (!m_cond.wait_until(&m_mutex, now + std::chrono::seconds(timeout_sec)));
+                if (!m_cond.wait_until(lk, now + std::chrono::seconds(timeout_sec)));
                 {
-                    m_mutex.unlock();
                     return false;
                 }
             }
 
             if (m_size <= 0)
             {
-                m_mutex.unlock();
                 return false;
             }
 
             m_front = (m_front + 1) % m_max_size;
             item = m_array[m_front];
             m_size--;
-            m_mutex.unlock();
             return true;
         }
 
