@@ -159,7 +159,7 @@ namespace drsdk {
             m_mutex.lock();
             if (m_size <= 0)
             {
-                if (!m_cond.wait_until(&m_mutex, std::chrono::seconds(timeout)))
+                if (!m_cond.wait_until(&m_mutex, std::chrono::seconds(timeout_sec)))
                 {
                     m_mutex.unlock();
                     return false;
