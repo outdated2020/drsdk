@@ -8,7 +8,7 @@
 namespace drsdk {
 
     DRLog::DRLog() :m_is_init_ok(false), m_split_lines(0), m_log_buf_size(0), m_count(0), m_today(0), m_fp(nullptr),
-        m_buf(nullptr), m_log_queue(nullptr), m_is_async(false)
+        m_buf(nullptr), m_log_queue(nullptr), m_is_async(false),m_close_log(1)
     {
         memset(&dir_name, '\0', sizeof(dir_name));
         memset(&log_name, '\0', sizeof(log_name));
