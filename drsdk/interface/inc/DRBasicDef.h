@@ -33,6 +33,7 @@ namespace drsdk
 		DRR_STREAM_EOF = -11,
 		DRR_INVALID_DEMUXER = -12,
 		DRR_INVALID_DECODER = -13,
+		DRR_INVALID_PIPELINE = -14,
 	};
 
 	template<typename T>

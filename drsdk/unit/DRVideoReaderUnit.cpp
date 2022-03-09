@@ -1,4 +1,6 @@
 #include "DRVideoReaderUnit.h"
+#include "DRVideoPipeline.h"
+#include "DRStreamReader.h"
 
 using namespace drsdk;
 
@@ -17,9 +19,23 @@ DRResult DRVideoReaderUnit::init()
 
 DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
 {
-	if (m_pReader == nullptr) {
-		
+	if (!pipeline) {
+		return DRR_INVALID_PIPELINE;
 	}
+
+	auto videoPipeline = std::dynamic_pointer_cast<DRVideoPipeline>(pipeline);
+	if (!videoPipeline) {
+		return DRR_INVALID_PIPELINE;
+	}
+
+	if (!m_pReader) {
+		m_pReader = std::make_shared<DRStreamReader>();
+		m_pReader->open(videoPipeline->clips[0]);
+	}
+
+	std::shared_ptr<IDRVideoFrame> frame;
+	m_pReader->getNextFrame(frame);
+
 	return DRR_OK;
 }
 

@@ -38,7 +38,9 @@ namespace drsdk
 					auto task = m_taskQueue.front();
 					m_taskQueue.pop();
 					m_taskMtx.unlock();
-					task();
+					if (task) {
+						task();
+					}
 				}
 			}
 		}

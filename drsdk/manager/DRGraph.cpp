@@ -3,6 +3,7 @@
 #include "DRGLThread.h"
 #include "DRTaskThread.h"
 #include "DRVideoPipeline.h"
+#include "DRVideoReaderUnit.h"
 
 using namespace drsdk;
 
@@ -19,6 +20,16 @@ DRGraph::~DRGraph()
 DRResult DRGraph::createUnits(const DRUnitConfig& config)
 {
     m_hWin = config.hWnd;
+
+    std::shared_ptr<DRVideoReaderUnit> unit = std::make_shared<DRVideoReaderUnit>();
+    unit->init();
+    
+    DRUnitInfo info;
+    info.unitName = "video reader unit";
+    info.unit = std::move(unit);
+
+    m_units["reader unit"] = info;
+
     return DRResult();
 }
 
@@ -29,6 +40,7 @@ DRResult DRGraph::insertUnit(std::string afterUnitName, std::string insertUnitNa
 
 DRResult DRGraph::setResource(const std::string& pPath)
 {
+    clips.push_back(pPath);
     return DRResult();
 }
 
@@ -44,6 +56,10 @@ DRResult DRGraph::ready()
     threadParam.threadName = "normal thread";
     m_pTaskThread = std::make_shared<DRTaskThread>(&threadParam);
     m_pTaskThread->start();
+
+    setCommand();
+
+    setState(DRGRAPH_READY);
 
     return DRR_OK;
 }
@@ -68,6 +84,8 @@ DRResult DRGraph::pause()
 
 DRResult DRGraph::stop()
 {
+    setState(DRGRAPH_STOP);
+
     return DRResult();
 }
 
@@ -75,7 +93,7 @@ DRResult DRGraph::setCommand()
 {
     m_seekTask = [this]() {
         auto state = getState();
-        if (state != DRGRAPH_PAUSE || state != DRGRAPH_READY) {
+        if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY) {
             return;
         }
 
@@ -100,7 +118,7 @@ DRResult DRGraph::setCommand()
 
     m_playTask = [this]() {
         auto state = getState();
-        if (state != DRGRAPH_PAUSE || state != DRGRAPH_READY || state != DRGRAPH_PLAY) {
+        if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY && state != DRGRAPH_PLAY) {
             return;
         }
 
@@ -117,6 +135,7 @@ DRResult DRGraph::setCommand()
 		pipeline->m_pGLThread = m_pGLThread;
 		pipeline->m_pTaskThread = m_pTaskThread;
         pipeline->setMediaTime(m_mediaTime);
+        pipeline->clips = this->clips;
 
 		auto readerUnit = iter->second.unit;
 		readerUnit->pipelineProcess(pipeline);

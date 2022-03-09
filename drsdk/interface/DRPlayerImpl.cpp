@@ -29,6 +29,8 @@ DRResult DRPlayerImpl::play()
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
 	
+	m_pGraph->play();
+
 	return DRResult();
 }
 

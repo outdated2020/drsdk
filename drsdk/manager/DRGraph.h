@@ -1,8 +1,10 @@
-#ifndef DRSDK_GRAPH_H
+﻿#ifndef DRSDK_GRAPH_H
 #define DRSDK_GRAPH_H
 
 #include <queue>
 #include <atomic>
+#include <string>
+#include <vector>
 
 #include "DRBaseUnit.h"
 #include "DRBaseThread.h"
@@ -75,6 +77,9 @@ namespace drsdk
 		void* m_hWin = nullptr;
 
 		std::atomic<DRGraphState> m_graphState{ DRGRAPH_NONE };
+
+		//后续使用timeline表示
+		std::vector<std::string> clips;
 
 		float fps = 25;
 		int64_t m_mediaTime = 0;
