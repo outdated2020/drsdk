@@ -59,10 +59,10 @@ namespace drsdk {
         int m_close_log; //关闭日志
     };
 
-#define LOG_DEBUG(format, ...) do {Log::get_instance()->write_log(0, format, ##__VA_ARGS__); Log::get_instance()->flush();}while(0);
-#define LOG_INFO(format, ...)  do {Log::get_instance()->write_log(1, format, ##__VA_ARGS__); Log::get_instance()->flush();}while(0);
-#define LOG_WARN(format, ...)  do {Log::get_instance()->write_log(2, format, ##__VA_ARGS__); Log::get_instance()->flush();}while(0);
-#define LOG_ERROR(format, ...) do {Log::get_instance()->write_log(3, format, ##__VA_ARGS__); Log::get_instance()->flush();}while(0);
+#define LOG_DEBUG(format, ...) do {DRLog::get_instance()->write_log(0, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_INFO(format, ...)  do {DRLog::get_instance()->write_log(1, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_WARN(format, ...)  do {DRLog::get_instance()->write_log(2, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_ERROR(format, ...) do {DRLog::get_instance()->write_log(3, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
 
 }
 
