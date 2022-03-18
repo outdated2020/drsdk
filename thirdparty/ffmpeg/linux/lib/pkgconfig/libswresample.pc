@@ -1,13 +1,13 @@
-prefix=/usr/local
+prefix=/root/FFmpeg-release-4.4/install
 exec_prefix=${prefix}
-libdir=/usr/local/lib
-includedir=/usr/local/include
+libdir=/root/FFmpeg-release-4.4/install/lib
+includedir=/root/FFmpeg-release-4.4/install/include
 
 Name: libswresample
 Description: FFmpeg audio resampling library
-Version: 4.0.100
+Version: 3.9.100
 Requires: 
-Requires.private: libavutil >= 57.9.101
+Requires.private: libavutil >= 56.70.100
 Conflicts:
 Libs: -L${libdir}  -lswresample 
 Libs.private: -lm

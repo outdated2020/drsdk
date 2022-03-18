@@ -1,14 +1,14 @@
-prefix=/usr/local
+prefix=/root/FFmpeg-release-4.4/install
 exec_prefix=${prefix}
-libdir=/usr/local/lib
-includedir=/usr/local/include
+libdir=/root/FFmpeg-release-4.4/install/lib
+includedir=/root/FFmpeg-release-4.4/install/include
 
 Name: libavfilter
 Description: FFmpeg audio/video filtering library
-Version: 8.17.100
+Version: 7.110.100
 Requires: 
-Requires.private: libswscale >= 6.1.100, libpostproc >= 56.0.100, libavformat >= 59.9.101, libavcodec >= 59.13.100, libswresample >= 4.0.100, libavutil >= 57.9.101
+Requires.private: libswscale >= 5.9.100, libpostproc >= 55.9.100, libavformat >= 58.76.100, libavcodec >= 58.134.100, libswresample >= 3.9.100, libavresample >= 4.0.0, libavutil >= 56.70.100
 Conflicts:
 Libs: -L${libdir}  -lavfilter 
-Libs.private: -pthread -lm -lva
+Libs.private: -pthread -lm -lfreetype
 Cflags: -I${includedir}
