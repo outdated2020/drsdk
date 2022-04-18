@@ -2,12 +2,13 @@
 
 using namespace drsdk;
 
-DROpenGLVideoFrame::DROpenGLVideoFrame()
+DROpenGLVideoFrame::DROpenGLVideoFrame(const DROpenGLVideoFrameParam* param) : IDRVideoFrame(param), m_textureId(param->texId)
 {
 }
 
 DROpenGLVideoFrame::~DROpenGLVideoFrame()
 {
+	m_pAllocator->deallocVideoFrameBuffer(this);
 }
 
 DRResult DROpenGLVideoFrame::getImageBuffer(DRImageBuffer& buf)
@@ -31,6 +32,11 @@ DRPixelFormat DROpenGLVideoFrame::getPixelFormat() const
 }
 
 DRResult DROpenGLVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame>& pFrame)
+{
+	return DRR_OK;
+}
+
+DRResult drsdk::DROpenGLVideoFrame::uploadHostMemoryToTexture(uint8_t* data)
 {
 	return DRR_OK;
 }

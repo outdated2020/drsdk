@@ -7,6 +7,22 @@ namespace drsdk
 		int nWidth;
 		int nHeight;
 		DRSizei(int w = 0, int h = 0) :nWidth(w), nHeight(h) {};
+
+		DRSizei operator / (int factor) {
+			return { this->nWidth / factor, this->nHeight / factor };
+		}
+
+		DRSizei operator * (int factor) {
+			return { this->nWidth * factor, this->nHeight * factor };
+		}
+
+		DRSizei operator + (const DRSizei& offset) {
+			return { this->nWidth + offset.nWidth, this->nHeight + offset.nHeight };
+		}
+
+		DRSizei operator - (const DRSizei& offset) {
+			return { this->nWidth - offset.nWidth, this->nHeight - offset.nHeight };
+		}
 	};
 
 	template<class T>
@@ -16,6 +32,7 @@ namespace drsdk
 
 	enum DRPixelFormat {
 		DRPIXFMT_NONE = 0,
+		DRPIXFMT_RED,
 		DRPIXFMT_YUV420P,
 		DRPIXFMT_NV12,
 		DRPIXFMT_NV21,

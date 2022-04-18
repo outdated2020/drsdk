@@ -38,6 +38,11 @@ namespace drsdk
 		return DRResult();
 	}
 
+	bool DROpenGLShader::isReady()
+	{
+		return m_programID > 0;
+	}
+
 	DRResult DROpenGLShader::use()
 	{
 		glUseProgram(m_programID);
@@ -60,6 +65,12 @@ namespace drsdk
 	{
 		glUniform1f(glGetUniformLocation(m_programID, name.c_str()), value);
 		return DRR_OK;
+	}
+
+	DRResult DROpenGLShader::bindAttributeLocation(const std::string& name, int value)
+	{
+		glBindAttribLocation(m_programID, value, name.c_str());
+		return DRResult();
 	}
 
 	void DROpenGLShader::checkCompileErrors(unsigned int shader, std::string type)

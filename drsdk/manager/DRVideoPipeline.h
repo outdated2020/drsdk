@@ -7,6 +7,7 @@
 #include "DRBasePipeline.h"
 #include "DRBaseVideoFrame.h"
 #include "DRBaseThread.h"
+#include "DRGraphContext.h"
 
 namespace drsdk
 {
@@ -18,8 +19,7 @@ namespace drsdk
 
 	public:
 		std::shared_ptr<IDRVideoFrame> frame = nullptr;
-		std::shared_ptr<IDRBaseThread> m_pGLThread = nullptr;
-		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
+		std::shared_ptr<DRGraphContext> pcontext = nullptr;
 		std::vector<std::string> clips;
 	};
 }

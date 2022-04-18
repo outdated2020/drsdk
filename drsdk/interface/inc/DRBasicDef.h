@@ -16,6 +16,7 @@ namespace drsdk
 #endif
 
 	enum DRResult {
+		DRR_NEED_MORE_DATA = 4,
 		DRR_WAIT_PIPELINE = 3,
 		DRR_NEXT_UNIT = 2,
 		DRR_PROCESS_FINISH = 1,
@@ -32,8 +33,9 @@ namespace drsdk
 		DRR_READ_PACKET_ERROR = -10,
 		DRR_STREAM_EOF = -11,
 		DRR_INVALID_DEMUXER = -12,
-		DRR_INVALID_DECODER = -13,
+		DRR_INVALID_CODER = -13,
 		DRR_INVALID_PIPELINE = -14,
+		DRR_CODEC_ERROR = -15,
 	};
 
 	template<typename T>

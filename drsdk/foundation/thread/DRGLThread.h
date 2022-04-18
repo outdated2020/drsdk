@@ -1,6 +1,7 @@
 #ifndef DRSDK_GL_THREAD_H
 #define DRSDK_GL_THREAD_H
 
+#include <chrono>
 #include "DRGLThread.h"
 #include "glad/glad.h"
 #ifdef WIN32
@@ -9,6 +10,8 @@
 
 #pragma comment(lib, "opengl32.lib")
 #endif // WIN32
+
+using namespace std::chrono_literals;
 
 namespace drsdk
 {
@@ -48,11 +51,23 @@ namespace drsdk
 			glFlush();
 			::SwapBuffers(::GetDC(m_hWnd));
 #endif // WIN32
+			m_bInitRenderContext = true;
 		};
 
+		virtual void start() override {
+			if (!m_thread.joinable()) {
+				m_thread = std::thread(&DRGLThread::block, this);
+			}
 
-		virtual void block() override {
+			while (!m_bInitRenderContext) {
+				std::this_thread::sleep_for(10ms);
+			}
+		}
+
+		virtual void block() {
 			this->initThreadContext();
+
+			auto hdc = ::GetDC(m_hWnd);
 
 			std::unique_lock<std::mutex> lck(m_threadMtx);
 			while (!m_bStop) {
@@ -60,21 +75,14 @@ namespace drsdk
 
 				while (m_taskQueue.size()) {
 					m_taskMtx.lock();
-					auto task = m_taskQueue.front();
+					auto drTask = m_taskQueue.front();
 					m_taskQueue.pop();
 					m_taskMtx.unlock();
-					task();
+					drTask.task(drTask.arg);
+					SwapBuffers(hdc);
 				}
 			}
 		}
-
-
-		virtual void start() override {
-			if (!m_thread.joinable()) {
-				m_thread = std::thread(&DRGLThread::block, this);
-			}
-		}
-
 
 		virtual void stop() override {
 			m_bStop = true;
@@ -135,6 +143,7 @@ namespace drsdk
 		HGLRC m_hGLRC = nullptr;
 #endif // WIN32
 		std::thread m_thread;
+		std::atomic_bool m_bInitRenderContext = { false };
 	};
 }
 

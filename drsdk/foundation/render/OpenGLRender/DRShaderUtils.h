@@ -1,0 +1,6 @@
+#ifndef DRSDK_SHADER_UTILS_H
+#define DRSDK_SHADER_UTILS_H
+
+#define SHADER_STRING(...) #__VA_ARGS__
+
+#endif // DRSDK_SHADER_UTILS_H

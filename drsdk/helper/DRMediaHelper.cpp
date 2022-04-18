@@ -23,6 +23,36 @@ namespace drsdk
 		return ret;
 	}
 
+	AVPixelFormat convertToAVPixFmt(DRPixelFormat fmt) {
+		auto ret = AV_PIX_FMT_YUV420P;
+		switch (fmt)
+		{
+		case drsdk::DRPIXFMT_NONE:
+			break;
+		case drsdk::DRPIXFMT_YUV420P:
+			break;
+		case drsdk::DRPIXFMT_NV12:
+			ret = AV_PIX_FMT_NV12;
+			break;
+		case drsdk::DRPIXFMT_NV21:
+			ret = AV_PIX_FMT_NV21;
+			break;
+		case drsdk::DRPIXFMT_RGB:
+			ret = AV_PIX_FMT_RGB24;
+			break;
+		case drsdk::DRPIXFMT_RGBA:
+			ret = AV_PIX_FMT_RGBA;
+			break;
+		case drsdk::DRPIXFMT_BGRA:
+			ret = AV_PIX_FMT_BGRA;
+			break;
+		default:
+			break;
+		}
+
+		return ret;
+	}
+
 	AVCodecID convertToAVCodecId(DRCodecId codecId)
 	{
 		auto ret = AV_CODEC_ID_NONE;

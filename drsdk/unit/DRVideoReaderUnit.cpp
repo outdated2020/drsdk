@@ -34,7 +34,10 @@ DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> p
 	}
 
 	std::shared_ptr<IDRVideoFrame> frame;
-	m_pReader->getNextFrame(frame);
+	auto ret = m_pReader->getNextFrame(frame);
+	if (ret == DRR_OK && frame) {
+		videoPipeline->frame = frame;
+	}
 
 	return DRR_OK;
 }

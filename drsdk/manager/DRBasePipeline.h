@@ -1,7 +1,7 @@
 #ifndef DR_BASE_PIPELINE
 #define DR_BASE_PIPELINE
 
-#include "DRBaseAllocater.h"
+#include "DRBaseAllocator.h"
 #include "DRMessage.h"
 
 

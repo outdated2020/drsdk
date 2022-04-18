@@ -2,11 +2,13 @@
 #define DRSDK_RENDER_UNIT_H
 
 #include "DRBaseUnit.h"
+#include "DRBaseRender.h"
 
 namespace drsdk
 {
 	class DRRenderUnit : public IDRBaseUnit
 	{
+	public:
 		DRRenderUnit();
 		~DRRenderUnit();
 		// Í¨¹ý IDRBaseUnit ¼Ì³Ð
@@ -15,6 +17,8 @@ namespace drsdk
 		virtual DRResult postMessage(const DRMessage& msg) override;
 		virtual DRResult run() override;
 		virtual DRResult stop() override;
+	private:
+		std::shared_ptr<IDRBaseRender> m_pRender = nullptr;
 	};
 }
 

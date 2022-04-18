@@ -9,10 +9,15 @@ extern "C" {
 
 namespace drsdk 
 {
+	struct DRFFmpegVideoFrameParam : DRVideoFrameParam
+	{
+
+	};
+
 	class DRFFmpegVideoFrame : public IDRVideoFrame 
 	{
 	public:
-		DRFFmpegVideoFrame();
+		DRFFmpegVideoFrame(const DRFFmpegVideoFrameParam *param);
 		virtual ~DRFFmpegVideoFrame();
 
 
@@ -24,6 +29,8 @@ namespace drsdk
 		virtual int64_t getPresentTime() override;
 
 		virtual DRPixelFormat getPixelFormat() const override;
+
+		virtual DRResult uploadHostMemoryToTexture(uint8_t* data) override;
 
 		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame) override;
 

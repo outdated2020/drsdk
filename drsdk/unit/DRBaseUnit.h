@@ -68,8 +68,14 @@ namespace drsdk {
 			}
 
 			for (auto& downUnit : m_downUnit) {
-				downUnit.second->pipelineProcess(pipeline);
+				ret = downUnit.second->pipelineProcess(pipeline);
+				if (ret == DRR_PROCESS_FINISH) {
+					return ret;
+				}
+				
 			}
+
+			return DRR_OK;
 		}
 
 	public:

@@ -1,5 +1,8 @@
 #include "DRFFMpegSwVideoDecoder.h"
+#include "DRFFmpegVideoFrame.h"
 #include "DRMediaHelper.h"
+#include <chrono>
+#include <thread>
 
 namespace drsdk
 {
@@ -16,7 +19,7 @@ namespace drsdk
 		}
 	}
 
-	DRResult DRFFmpegSwVideoDecoder::init(const VideoDecoderInitParam& param)
+	DRResult DRFFmpegSwVideoDecoder::init(const AVCodecParameters* codecpar)
 	{
 		if (m_pFFCodecCtx) {
 			avcodec_close(m_pFFCodecCtx);
@@ -24,22 +27,52 @@ namespace drsdk
 			m_pFFCodecCtx = nullptr;
 		}
 
-		m_pFFCodec = avcodec_find_decoder(convertToAVCodecId(param.decodecId));
+		m_pFFCodec = avcodec_find_decoder(codecpar->codec_id);
 		if (!m_pFFCodec) {
-			return DRR_INVALID_DECODER;
+			return DRR_INVALID_CODER;
 		}
 
 		m_pFFCodecCtx = avcodec_alloc_context3(m_pFFCodec);
 		if (!m_pFFCodecCtx) {
-			return DRR_INVALID_DECODER;
+			return DRR_INVALID_CODER;
 		}
-
 		
+		avcodec_parameters_to_context(m_pFFCodecCtx, codecpar);
+
+		int ret = avcodec_open2(m_pFFCodecCtx, m_pFFCodec, nullptr);
+		if (ret < 0) {
+			return DRR_CODEC_ERROR;
+		}
 	}
 
-	std::shared_ptr<drsdk::IDRVideoFrame> DRFFmpegSwVideoDecoder::decode(std::shared_ptr<IDRBasePacket> pkt)
+	DRResult DRFFmpegSwVideoDecoder::decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRVideoFrame>& frame, int64_t timeout)
 	{
-		return nullptr;
+		frame = nullptr;
+
+		auto avpkt = pkt->getAVPacket();
+
+		auto ret = avcodec_send_packet(m_pFFCodecCtx, avpkt);
+		
+		AVFrame* avfrm = av_frame_alloc();
+
+		if (ret >= 0) {
+			ret = avcodec_receive_frame(m_pFFCodecCtx, avfrm);
+		}
+
+		if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) {
+			return DRR_NEED_MORE_DATA;
+		}
+		else if (ret == 0) {
+			DRFFmpegVideoFrameParam param;
+			param.allocator = nullptr;
+			param.fmt = DRPixelFormat::DRPIXFMT_YUV420P;
+			param.size = { avfrm->width, avfrm->height };
+			auto videoFrame = std::make_shared<DRFFmpegVideoFrame>(&param);
+			videoFrame->refFFmpegFrame(avfrm);
+			frame = videoFrame;
+		}
+
+		return DRR_OK;
 	}
 
 }

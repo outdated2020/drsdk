@@ -4,6 +4,7 @@
 #include "DRTaskThread.h"
 #include "DRVideoPipeline.h"
 #include "DRVideoReaderUnit.h"
+#include "DRRenderUnit.h"
 
 using namespace drsdk;
 
@@ -14,21 +15,28 @@ DRGraph::DRGraph()
 
 DRGraph::~DRGraph()
 {
-
+    stop();
+    m_pContext->stop();
+    m_pContext = nullptr;
 }
 
 DRResult DRGraph::createUnits(const DRUnitConfig& config)
 {
     m_hWin = config.hWnd;
 
-    std::shared_ptr<DRVideoReaderUnit> unit = std::make_shared<DRVideoReaderUnit>();
-    unit->init();
-    
-    DRUnitInfo info;
-    info.unitName = "video reader unit";
-    info.unit = std::move(unit);
+    //make shared unit
+    std::shared_ptr<DRVideoReaderUnit> readerUnit = std::make_shared<DRVideoReaderUnit>();
+    readerUnit->init();
 
-    m_units["reader unit"] = info;
+    std::shared_ptr<DRRenderUnit> renderUnit = std::make_shared<DRRenderUnit>();
+    renderUnit->init();
+
+    //connect unit
+    readerUnit->connectUnit("render unit", std::dynamic_pointer_cast<IDRBaseUnit>(renderUnit));
+
+    //put unit into map
+    m_units["reader unit"] = std::move(readerUnit);
+    m_units["render unit"] = std::move(renderUnit);
 
     return DRResult();
 }
@@ -46,16 +54,7 @@ DRResult DRGraph::setResource(const std::string& pPath)
 
 DRResult DRGraph::ready()
 {
-    DRGLThreadInitParam param;
-    param.hWnd = m_hWin;
-    m_pGLThread = std::make_shared<DRGLThread>(&param);
-    m_pGLThread->start();
-
-    DRTaskThreadInitParam threadParam;
-    threadParam.threadNum = 2;
-    threadParam.threadName = "normal thread";
-    m_pTaskThread = std::make_shared<DRTaskThread>(&threadParam);
-    m_pTaskThread->start();
+    m_pContext = std::make_shared<DRGraphContext>(m_hWin);
 
     setCommand();
 
@@ -66,14 +65,14 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
-    m_pTaskThread->runAsync(m_playTask);
+    m_pContext->runAsync(m_playTask, nullptr, true);
     return DRResult();
 }
 
 DRResult DRGraph::seek(int64_t timeStamp)
 {
     m_mediaTime = timeStamp;
-    m_pTaskThread->runSync(m_seekTask);
+    m_pContext->runAsync(m_seekTask, nullptr, true);
     return DRResult();
 }
 
@@ -91,7 +90,7 @@ DRResult DRGraph::stop()
 
 DRResult DRGraph::setCommand()
 {
-    m_seekTask = [this]() {
+    m_seekTask = [this](std::any) {
         auto state = getState();
         if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY) {
             return;
@@ -106,17 +105,16 @@ DRResult DRGraph::setCommand()
 
         auto pipeline = std::make_shared<DRVideoPipeline>();
         pipeline->flag |= DRPIPELINE_FLAG_SEEK;
-        pipeline->m_pGLThread = m_pGLThread;
-        pipeline->m_pTaskThread = m_pTaskThread;
+        pipeline->pcontext = m_pContext;
         pipeline->setMediaTime(m_mediaTime);
 
-        auto readerUnit = iter->second.unit;
+        auto readerUnit = iter->second;
         readerUnit->pipelineProcess(pipeline);
 
         setState(DRGRAPH_PAUSE);
     };
 
-    m_playTask = [this]() {
+    m_playTask = [this](std::any) {
         auto state = getState();
         if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY && state != DRGRAPH_PLAY) {
             return;
@@ -132,15 +130,19 @@ DRResult DRGraph::setCommand()
         m_mediaTime += (1000000 / fps);
         auto pipeline = std::make_shared<DRVideoPipeline>();
         pipeline->flag |= DRPIPELINE_FLAG_PLAY;
-		pipeline->m_pGLThread = m_pGLThread;
-		pipeline->m_pTaskThread = m_pTaskThread;
+        pipeline->pcontext = m_pContext;
         pipeline->setMediaTime(m_mediaTime);
         pipeline->clips = this->clips;
 
-		auto readerUnit = iter->second.unit;
-		readerUnit->pipelineProcess(pipeline);
+        auto readerUnit = iter->second;
+		auto ret = readerUnit->pipelineProcess(pipeline);
+        if (ret == DRR_PROCESS_FINISH) {
+            return;
+        }
 
-        m_pTaskThread->runAsync(m_playTask);
+        if (m_pContext) {
+            m_pContext->runAsync(m_playTask, nullptr, true);
+        }
     };
 
     return DRR_OK;

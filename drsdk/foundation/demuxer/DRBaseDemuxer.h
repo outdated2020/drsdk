@@ -66,6 +66,22 @@ namespace drsdk
 			return m_mediaInfo.url;
 		}
 
+		DRBasicStreamInfo* getStreamInfo(int streamIndex) {
+			auto videoIter = m_mediaInfo.videoInfos.find(streamIndex);
+			if (videoIter != m_mediaInfo.videoInfos.end()) {
+				return &videoIter->second;
+			}
+
+			auto audioIter = m_mediaInfo.audoInfos.find(streamIndex);
+			if (audioIter != m_mediaInfo.audoInfos.end()) {
+				return &audioIter->second;
+			}
+
+			return nullptr;
+		}
+
+		virtual AVCodecParameters* getDecodeParam(int streamIndex) const = 0;
+
 	public:
 		DRAVMediaInfo m_mediaInfo;
 		int m_targetVideoIndex = 0;

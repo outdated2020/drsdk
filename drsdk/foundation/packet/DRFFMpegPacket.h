@@ -46,17 +46,6 @@ namespace drsdk
 			}
 		}
 
-		virtual DRResult getData(DRPacketData& data) override
-		{
-			if (!m_pFFPkt) {
-				return DRR_PACKET_NO_EXIST;
-			}
-
-			data = DRPacketData(m_pFFPkt->data, m_pFFPkt->size);
-
-			return DRR_OK;
-		}
-
 		virtual DRResult refFFPkt(AVPacket* pkt) {
 			if (!pkt || !m_pFFPkt) {
 				return DRR_NULLPTR;
@@ -72,7 +61,6 @@ namespace drsdk
 			return m_pFFPkt;
 		}
 
-
 		virtual int streamIndex() const override
 		{
 			if (m_pFFPkt) {
@@ -82,10 +70,14 @@ namespace drsdk
 			return -1;
 		}
 
-
 		virtual bool isKeyFrame() override
 		{
 			return m_pFFPkt->flags | AV_PKT_FLAG_KEY;
+		}
+
+		virtual AVPacket* getAVPacket() const override
+		{
+			return m_pFFPkt;
 		}
 
 	private:

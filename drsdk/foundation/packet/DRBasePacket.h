@@ -2,20 +2,16 @@
 #define DRSDK_BASE_PACKET
 
 #include "DRMediaInfoDef.h"
+extern "C"
+{
+#include "libavformat/avformat.h"
+}
 
 #include <memory>
+#include <any>
 
 namespace drsdk
 {
-	struct DRPacketData 
-	{
-		uint8_t* data = nullptr;
-		int64_t size = 0;
-		DRPacketData(uint8_t* data_, int64_t size_) {
-			data = data_;
-			size = size_;
-		}
-	};
 
 	class IDRBaseDemuxer;
 	class IDRBasePacket
@@ -32,13 +28,13 @@ namespace drsdk
 
 		virtual int streamIndex() const = 0;
 
-		virtual DRResult getData(DRPacketData& data) = 0;
-
 		virtual bool isKeyFrame() = 0;
 
 		virtual std::shared_ptr<IDRBaseDemuxer> getDemuxer() const {
 			return m_pDemuxer;
 		}
+
+		virtual AVPacket* getAVPacket() const = 0;
 
 	private:
 		std::shared_ptr<IDRBaseDemuxer> m_pDemuxer = nullptr;

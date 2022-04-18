@@ -3,16 +3,23 @@
 
 #include <memory>
 #include "DRBasicDef.h"
-#include "DRBaseAllocater.h"
+#include "DRBaseAllocator.h"
 #include "DRBaseVideoFrameDef.h"
 
 namespace drsdk {
+
+	struct DRVideoFrameParam {
+		DRPixelFormat fmt = DRPixelFormat::DRPIXFMT_NONE;
+		DRSizei size = DRSizei{ 0, 0 };
+		std::shared_ptr<IDRBaseAllocater> allocator = nullptr;
+	};
 
 	class IDRVideoFrame;
 	class IDRVideoFrame
 	{
 	public:
-		IDRVideoFrame() {};
+		IDRVideoFrame(const DRVideoFrameParam* param)
+			: m_pAllocator(param->allocator), m_pixFmt(param->fmt), m_frameSize(param->size){ };
 		virtual ~IDRVideoFrame() {};
 
 		virtual DRResult getImageBuffer(DRImageBuffer &buf) = 0;
@@ -22,6 +29,16 @@ namespace drsdk {
 		virtual int64_t getPresentTime() = 0;
 
 		virtual DRPixelFormat getPixelFormat() const = 0;
+
+		void getSize(DRSizei size) {
+			m_frameSize = size;
+		}
+
+		DRSizei getFrameSize() const {
+			return m_frameSize;
+		}
+
+		virtual DRResult uploadHostMemoryToTexture(uint8_t* data) = 0;
 
 		//从GPU纹理下行到内存
 		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame) = 0;

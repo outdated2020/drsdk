@@ -10,10 +10,13 @@ namespace drsdk
 {
 	class DROpenGLShader
 	{
+	public:
 		DROpenGLShader();
 		~DROpenGLShader();
 
 		virtual DRResult init(const char* vertexCode, const char* fragmentCode);
+
+		virtual bool isReady();
 
 		virtual DRResult use();
 
@@ -22,6 +25,8 @@ namespace drsdk
 		virtual DRResult setInt(const std::string& name, int value);
 
 		virtual DRResult setFloat(const std::string& name, float value);
+
+		virtual DRResult bindAttributeLocation(const std::string& name, int value);
 
 	private:
 		void checkCompileErrors(unsigned int shader, std::string type);

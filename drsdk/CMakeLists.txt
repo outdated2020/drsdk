@@ -21,6 +21,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_C_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN TRUE)
+set(THIRDPARTY_ROOT_DIR ${PROJECT_SOURCE_DIR}/../thirdparty)
+
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
 
 option(DRSDK_EXPORT "drsdk export" ON)
 
@@ -34,21 +39,41 @@ include_directories(foundation/decoder)
 include_directories(foundation/demuxer)
 include_directories(foundation/thread)
 include_directories(foundation/render)
+include_directories(foundation/render/OpenGLRender)
 include_directories(foundation/frame)
 include_directories(foundation/packet)
 include_directories(foundation/log)
 include_directories(foundation/reader)
+include_directories(foundation/allocator)
 include_directories(net)
 include_directories(net/iocp)
 
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
 #thirdparty library
-include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/ffmpeg/include)
-include_directories(${PROJECT_SOURCE_DIR}/../thirdparty/glad/include)
+include_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/include)
+include_directories(${THIRDPARTY_ROOT_DIR}/glad/include)
+include_directories(${THIRDPARTY_ROOT_DIR}/thirdparty/libz/${CMAKE_SYSTEM_NAME}/include})
+include_directories(${THIRDPARTY_ROOT_DIR}/thirdparty/libpng/${CMAKE_SYSTEM_NAME}/include})
 
-set(DRSDK_GLAD_SRC 
-    ${PROJECT_SOURCE_DIR}/../thirdparty/glad/src/glad.c)
+set(LIBZ_LIBRARY_NAME zlib)
+set(LIBPNG_LIBRARY_NAME linpng16)
+
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+    set(INSTALL_SUFFIX dll)
+    if(${CMAKE_BUILD_TYPE} STREQUAL "Debug")
+        set(LIBZ_LIBRARY_NAME zlibd)
+        set(LIBPNG_LIBRARY_NAME libpng16d)
+    endif()
+elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+    set(INSTALL_SUFFIX so)
+endif()
+
+link_directories(${THIRDPARTY_ROOT_DIR}/libz/windows/lib)
+link_directories(${THIRDPARTY_ROOT_DIR}/libpng/Windows/lib)
+link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
+
+set(DRSDK_GLAD_SRC ${THIRDPARTY_ROOT_DIR}/glad/src/glad.c)
 
 set(DRSDK_INTERFACE_SRC_FILES
     interface/DRSDKImpl.cpp
@@ -58,6 +83,10 @@ set(DRSDK_INTERFACE_SRC_FILES
 set(DRSDK_RENDER_SRC_FILES
     foundation/render/OpenGLRender/DROpenGLRender.cpp
     foundation/render/OpenGLRender/DROpenGLShader.cpp
+)
+
+set(DRSDK_SHADER_SRC_FILES
+    foundation/render/OpenGLRender/DRYuv420ToRgbaShader.cpp
 )
 
 set(DRSDK_UNIT_SRC_FILES
@@ -82,6 +111,7 @@ set(DRSDK_DECODER_SRC_FILES
 
 set(DRSDK_MANAGER_SRC_FILE
     manager/DRGraph.cpp
+    manager/DRGraphContext.cpp
 )
 
 set(DRSDK_INTERFACE_FILES
@@ -105,6 +135,10 @@ set(DRSDK_READER_SRC_FILES
     foundation/reader/DRStreamReader.cpp
 )
 
+set(DRSDK_ALLOCATOR_SRC_FILES
+    foundation/allocator/DROpenGLVideoFrameAllocator.cpp
+)
+
 set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_RENDER_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
@@ -112,6 +146,8 @@ set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_FRAME_SRC_FILES}
     ${DRSDK_LOG_SRC_FILES}
     ${DRSDK_READER_SRC_FILES}
+    ${DRSDK_ALLOCATOR_SRC_FILES}
+    ${DRSDK_SHADER_SRC_FILES}
 )
 
 set(DRSDK_HELPER_SRC_FILES
@@ -125,8 +161,6 @@ source_group("net" FILES ${DRSDK_NET_SRC_FILES})
 source_group("manager" FILES ${DRSDK_MANAGER_SRC_FILE})
 source_group("foundation" FILES ${DRSDK_FOUNDATION_SRC_FILES})
 source_group("helper" FILES ${DRSDK_HELPER_SRC_FILES})
-
-link_directories(${PROJECT_SOURCE_DIR}/../thirdparty/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
 
 if(${DRSDK_EXPORT})
     add_definitions(-DDRSDK_EXPORT)
@@ -145,12 +179,29 @@ add_library(drsdk SHARED
     ${DRSDK_HELPER_SRC_FILES})
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
+target_link_libraries(drsdk ${LIBZ_LIBRARY_NAME})
+target_link_libraries(drsdk ${LIBPNG_LIBRARY_NAME})
 
 if(WIN32)
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
 target_link_libraries(drsdk Ws2_32.lib)
 endif()
 
+set(INSTALL_DEPENDENT_FILES
+    ${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/bin/${LIBZ_LIBRARY_NAME}.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/bin/${LIBPNG_LIBRARY_NAME}.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/avcodec-58.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/avfilter-7.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/avdevice-58.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/avformat-58.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/avutil-56.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/postproc-55.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/swresample-3.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/swscale-5.${INSTALL_SUFFIX}
+)
+
 install(TARGETS ${PROJECT_NAME}
         LIBRARY DESTINATION lib)
+install(FILES ${INSTALL_DEPENDENT_FILES}
+        DESTINATION bin)
 install(FILES ${DRSDK_INTERFACE_FILES} DESTINATION include)

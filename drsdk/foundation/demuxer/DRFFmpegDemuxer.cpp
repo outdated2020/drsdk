@@ -1,10 +1,18 @@
 #include "DRFFmpegDemuxer.h"
 #include "DRMediaHelper.h"
 #include "DRFFMpegPacket.h"
+#include "DRLog.h"
 #include <memory>
 
 namespace drsdk
 {
+	void log_callback(void* ptr, int level, const char* fmt, va_list vl)
+	{
+		static char buffer[1024] = { 0 };
+		vsnprintf(buffer, 1024, fmt, vl);
+		LOG_DEBUG("%s", buffer);
+	}
+
 	DRFFmpegDemuxer::DRFFmpegDemuxer()
 	{
 	}
@@ -18,6 +26,10 @@ namespace drsdk
 	{
 		std::lock_guard<std::mutex> lk(m_mtx);
 
+		av_log_set_level(AV_LOG_INFO);
+
+		av_log_set_callback(log_callback);
+
 		if (m_fmtCtx) {
 			avformat_close_input(&m_fmtCtx);
 			m_fmtCtx = nullptr;
@@ -28,13 +40,12 @@ namespace drsdk
 			return DRR_FILES_NO_EXIST;
 		}
 
-		m_fmtCtx->max_analyze_duration = probeTime;
+		//m_fmtCtx->max_analyze_duration = 0;
 		ret = avformat_find_stream_info(m_fmtCtx, nullptr);
 		if (ret < 0) {
 			return DRR_FAIL;
 		}
 
-		int streamIndex = 0;
 		for (int i = 0; i < m_fmtCtx->nb_streams; i++) {
 			AVStream* stream = m_fmtCtx->streams[i];
 			if (stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
@@ -42,8 +53,12 @@ namespace drsdk
 				info.width = stream->codecpar->width;
 				info.height = stream->codecpar->height;
 				info.codecId = convertFromAVCodecId(stream->codecpar->codec_id);
+				info.profile = stream->codecpar->profile;
+				info.level = stream->codecpar->level;
+				info.duration = stream->duration;
+				info.pix_fmt = convertFromAVPixFmt(static_cast<AVPixelFormat>(stream->codecpar->format));
 				
-				this->addVideoInfo(streamIndex++, info);
+				this->addVideoInfo(i, info);
 			}
 			else if (stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
 				DRAudioStreamInfo info;
@@ -51,7 +66,7 @@ namespace drsdk
 				info.channelNum = stream->codecpar->channels;
 				info.bitRate = stream->codecpar->format;
 
-				this->addAudioInfo(streamIndex++, info);
+				this->addAudioInfo(i, info);
 			}
 		}
 
@@ -90,6 +105,15 @@ namespace drsdk
 		return DRResult();
 	}
 
+	AVCodecParameters* DRFFmpegDemuxer::getDecodeParam(int streamIndex) const
+	{
+		if (m_fmtCtx) {
+			return m_fmtCtx->streams[streamIndex]->codecpar;
+		}
+
+		return nullptr;
+	}
+
 	AVPacket* DRFFmpegDemuxer::getPacket(DRPacketType type)
 	{
 		if (!m_fmtCtx) {
@@ -125,6 +149,7 @@ namespace drsdk
 			AVPacket* pkt = av_packet_alloc();
 			auto ret = av_read_frame(m_fmtCtx, pkt);
 			if (ret < 0) {
+				av_packet_free(&pkt);
 				return nullptr;
 			}
 

@@ -16,6 +16,10 @@ namespace drsdk {
 
     DRLog::~DRLog()
     {
+        if (m_buf) {
+            free(m_buf);
+        }
+
         if (m_fp != nullptr)
         {
             fclose(m_fp);

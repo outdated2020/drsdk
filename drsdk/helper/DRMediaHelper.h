@@ -12,6 +12,8 @@ namespace drsdk
 {
 	DRPixelFormat convertFromAVPixFmt(AVPixelFormat fmt);
 
+	AVPixelFormat convertToAVPixFmt(DRPixelFormat fmt);
+
 	AVCodecID convertToAVCodecId(DRCodecId codecId);
 
 	DRCodecId convertFromAVCodecId(AVCodecID codecId);

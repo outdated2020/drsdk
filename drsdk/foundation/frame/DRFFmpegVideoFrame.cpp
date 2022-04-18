@@ -2,7 +2,7 @@
 
 namespace drsdk
 {
-	DRFFmpegVideoFrame::DRFFmpegVideoFrame()
+	DRFFmpegVideoFrame::DRFFmpegVideoFrame(const DRFFmpegVideoFrameParam *param) : IDRVideoFrame(param)
 	{
 		m_FFmpegFrame = av_frame_alloc();
 	}
@@ -12,7 +12,14 @@ namespace drsdk
 	}
 	DRResult DRFFmpegVideoFrame::getImageBuffer(DRImageBuffer& buf)
 	{
-		return DRResult();
+		buf.data[0] = m_FFmpegFrame->data[0];
+		buf.data[1] = m_FFmpegFrame->data[1];
+		buf.data[2] = m_FFmpegFrame->data[2];
+		buf.pitch[0] = m_FFmpegFrame->linesize[0];
+		buf.pitch[1] = m_FFmpegFrame->linesize[1];
+		buf.pitch[2] = m_FFmpegFrame->linesize[2];
+
+		return DRR_OK;
 	}
 
 	int64_t DRFFmpegVideoFrame::getDecodeTime()
@@ -28,6 +35,11 @@ namespace drsdk
 	DRPixelFormat DRFFmpegVideoFrame::getPixelFormat() const
 	{
 		return DRPixelFormat();
+	}
+
+	DRResult DRFFmpegVideoFrame::uploadHostMemoryToTexture(uint8_t* data)
+	{
+		return DRResult();
 	}
 
 	DRResult DRFFmpegVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame)

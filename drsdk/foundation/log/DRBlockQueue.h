@@ -154,7 +154,7 @@ namespace drsdk {
         }
 
         //增加了超时处理
-#if 0
+#if 1
 
 
         bool pop(T& item, int timeout_sec)
@@ -163,7 +163,9 @@ namespace drsdk {
             if (m_size <= 0)
             {
                 auto now = std::chrono::system_clock::now();
-                if (!m_cond.wait_until(lk, now + std::chrono::seconds(timeout_sec)));
+                if (!m_cond.wait_until(lk, now + std::chrono::seconds(timeout_sec), [this]() {
+                        return m_size > 0; 
+                    }))
                 {
                     return false;
                 }

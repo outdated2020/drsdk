@@ -16,7 +16,7 @@ namespace drsdk {
 	{
 	public:
 		bool operator()(AVPacket* a, AVPacket* b) {
-			return a->pts > b->pts;
+			return a->dts > b->dts;
 		}
 	};
 
@@ -34,6 +34,8 @@ namespace drsdk {
 		virtual DRResult getNextPacket(DRPacketType type, std::shared_ptr<IDRBasePacket>& packet) override;
 
 		virtual DRResult getSeekPacket(DRPacketType type, int64_t timeStamp, DRSeekPackerTpye seekType, std::shared_ptr<IDRBasePacket>& packet) override;
+
+		virtual AVCodecParameters* getDecodeParam(int streamIndex) const override;
 
 	private:
 		AVPacket* getPacket(DRPacketType type);

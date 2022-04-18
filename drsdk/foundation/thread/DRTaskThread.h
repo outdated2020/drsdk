@@ -15,7 +15,6 @@ namespace drsdk
 		DRTaskThread(IDRBaseThreadInitParam *param) : IDRBaseThread(param){
 			auto p = static_cast<DRTaskThreadInitParam*>(param);
 			m_threadNum = p->threadNum;
-			m_thredName = param->threadName;
 		};
 		virtual ~DRTaskThread() {
 			stop();
@@ -24,25 +23,6 @@ namespace drsdk
 		virtual void initThreadContext() override
 		{
 			
-		}
-
-		virtual void block() {
-			this->initThreadContext();
-
-			std::unique_lock<std::mutex> lck(m_threadMtx);
-			while (!m_bStop) {
-				m_cv.wait(lck);
-
-				while (m_taskQueue.size()) {
-					m_taskMtx.lock();
-					auto task = m_taskQueue.front();
-					m_taskQueue.pop();
-					m_taskMtx.unlock();
-					if (task) {
-						task();
-					}
-				}
-			}
 		}
 		
 		virtual void start() {

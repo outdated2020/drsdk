@@ -8,7 +8,7 @@
 
 #include "DRBaseUnit.h"
 #include "DRBaseThread.h"
-
+#include "DRGraphContext.h"
 
 namespace drsdk
 {
@@ -67,12 +67,12 @@ namespace drsdk
 		DRResult setState(DRGraphState state);
 
 	private:
-		std::map<std::string, DRUnitInfo> m_units;
-		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
-		std::shared_ptr<IDRBaseThread> m_pGLThread = nullptr;
+		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_units;
+		
+		std::shared_ptr<DRGraphContext> m_pContext = nullptr;
 
-		std::function<void()> m_seekTask;
-		std::function<void()> m_playTask;
+		std::function<void(std::any)> m_seekTask;
+		std::function<void(std::any)> m_playTask;
 
 		void* m_hWin = nullptr;
 

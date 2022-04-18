@@ -1,6 +1,8 @@
 #include "DRStreamReader.h"
 #include "DRFFmpegDemuxer.h"
 #include "DRFFMpegSwVideoDecoder.h"
+#include "DRLog.h"
+
 
 namespace drsdk
 {
@@ -31,9 +33,7 @@ namespace drsdk
 			return DRR_INVALID_DEMUXER;
 		}
 
-		std::shared_ptr<IDRBasePacket> pkt = nullptr;
-		m_pDemuxer->getNextPacket(DRPacketType::DRPACKET_VIDEO, pkt);
-		auto result = decodeOneFrame(pkt);
+		frame = decodeOneFrame();
 
 		return DRR_OK;
 	}
@@ -43,16 +43,45 @@ namespace drsdk
 		throw std::logic_error("The method or operation is not implemented.");
 	}
 
-	std::shared_ptr<IDRVideoFrame> DRStreamReader::decodeOneFrame(const std::shared_ptr<IDRBasePacket>& pkt)
+	DRResult DRStreamReader::initDecoder(std::shared_ptr<IDRBasePacket>& pkt)
 	{
+		if (m_pDecoder) {
+			return DRR_OK;
+		}
+
+		m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+		auto demuxer = pkt->getDemuxer();
+		
+		m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()));
+
+		return DRR_OK;
+	}
+
+	std::shared_ptr<IDRVideoFrame> DRStreamReader::decodeOneFrame()
+	{
+		//for now: hard code
 		std::shared_ptr<IDRVideoFrame> frame;
 
-		//for now: hard code
-		if (!m_pDecoder) {
-			m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
-			VideoDecoderInitParam initParam;
-			//m_pDecoder->init()
+		while (true) {
+			std::shared_ptr<IDRBasePacket> pkt = nullptr;
+			auto ret = m_pDemuxer->getNextPacket(DRPacketType::DRPACKET_VIDEO, pkt);
+			if (ret != DRR_OK) {
+				break;
+			}
+
+			if (!m_pDecoder) {
+				initDecoder(pkt);
+			}
+
+			ret = m_pDecoder->decode(pkt, frame);
+			if (ret == DRR_NEED_MORE_DATA) {
+				continue;
+			}
+			else if (ret == DRR_OK) {
+				break;
+			}
 		}
+
 
 		return frame;
 	}
