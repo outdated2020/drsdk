@@ -48,7 +48,7 @@ include_directories(foundation/allocator)
 include_directories(net)
 include_directories(net/iocp)
 
-set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
+set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install/${CMAKE_BUILD_TYPE} CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
 #thirdparty library
 include_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/include)
@@ -57,7 +57,7 @@ include_directories(${THIRDPARTY_ROOT_DIR}/thirdparty/libz/${CMAKE_SYSTEM_NAME}/
 include_directories(${THIRDPARTY_ROOT_DIR}/thirdparty/libpng/${CMAKE_SYSTEM_NAME}/include})
 
 set(LIBZ_LIBRARY_NAME zlib)
-set(LIBPNG_LIBRARY_NAME linpng16)
+set(LIBPNG_LIBRARY_NAME libpng16)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
     set(INSTALL_SUFFIX dll)

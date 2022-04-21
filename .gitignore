@@ -1,4 +1,5 @@
 build/
+./drsdk/install/
 
 # Compiled Object files
 *.slo
