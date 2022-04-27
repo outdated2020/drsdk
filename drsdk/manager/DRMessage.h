@@ -19,7 +19,7 @@ enum DRMessageType {
 
 struct DRMessage {
 	DRMessageType type;
-	std::string msg;
+	std::string title;
 	std::vector<int64_t> intParam;
 	std::vector<float> floatParam;
 	std::vector<std::string> stringParam;

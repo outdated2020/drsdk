@@ -104,7 +104,7 @@ namespace drsdk
 
 	void DRGraphContext::_infoGraph(const DRMessage& msg)
 	{
-		if (msg.msg == "DR_MSG_STREAM_EOF") {
+		if (msg.title == "DR_MSG_STREAM_EOF") {
 			m_pCurrentGraph->stop();
 		}
 	}

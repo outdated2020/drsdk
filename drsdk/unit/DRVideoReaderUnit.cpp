@@ -41,7 +41,7 @@ DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> p
 	else {
 		DRMessage msg;
 		msg.type = DR_MSG_INFO;
-		msg.msg = "DR_MSG_STREAM_EOF";
+		msg.title = "DR_MSG_STREAM_EOF";
 		videoPipeline->pcontext->postMessage(msg);
 		return DRR_STREAM_EOF;
 	}
