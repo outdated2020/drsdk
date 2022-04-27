@@ -2,26 +2,44 @@
 #define DRSDK_GRAPH_CONTEXT_H
 
 #include <atomic>
-
+#include <map>
 #include "DRBaseThread.h"
 #include "DRBaseAllocator.h"
+#include "DRMessage.h"
 
 namespace drsdk
 {
+	class DRGraph;
+	struct DRGraphContextInitParam {
+		void* hWnd;
+		DRGraph* parentGraph;
+	};
+
 	class DRGraphContext
 	{
 	public:
-		DRGraphContext(void* hWnd);
+		DRGraphContext(const DRGraphContextInitParam &param);
 
 		~DRGraphContext();
 
-		void runAsync(std::function<void(std::any)> task, std::any param, bool isRenderTask = false);
+		void runAsync(std::any param, std::function<void(std::any)> task, bool isRenderTask = false);
 
-		void runSync(std::function<void(std::any)> task, std::any param, bool isRenderTask = false);
+		void runSync(std::any param, std::function<void(std::any)> task, bool isRenderTask = false);
 
 		void stop();
 
 		std::shared_ptr<IDRBaseAllocater> getVideoFrameAllocater(bool isTexAllocater = false);
+
+		void postMessage(const DRMessage& msg);
+
+	private:
+		void processMessage(const DRMessage& msg);
+
+		void _infoGraph(const DRMessage& msg);
+
+		void _errorGraph(const DRMessage& msg);
+
+		void _notifyGraph(const DRMessage& msg);
 
 	private:
 		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
@@ -29,6 +47,7 @@ namespace drsdk
 		std::shared_ptr<IDRBaseAllocater> m_pVideoFrameMemAllocater = nullptr;
 		std::shared_ptr<IDRBaseAllocater> m_pVideoFrameTexAllocater = nullptr;
 		std::atomic_bool m_bStop = { false };
+		DRGraph* m_pCurrentGraph = nullptr;
 	};
 }
 

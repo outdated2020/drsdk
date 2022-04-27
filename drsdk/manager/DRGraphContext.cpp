@@ -3,6 +3,7 @@
 #include "DRTaskThread.h"
 #include "DRGLThread.h"
 #include "DROpenGLVideoFrameAllocator.h"
+#include "DRGraph.h"
 
 #define SAFE_STOP_AND_DELETE(X) if(X){X->stop(); X = nullptr;}
 #define  SAFE_DELETE(X) if(X){X = nullptr;}
@@ -10,22 +11,24 @@
 namespace drsdk
 {
 
-	DRGraphContext::DRGraphContext(void* hWnd)
+	DRGraphContext::DRGraphContext(const DRGraphContextInitParam& param)
 	{
-		//DRTaskThreadInitParam taskInitParm = {};
-		//taskInitParm.threadName = "task thread";
-		//taskInitParm.threadNum = 2;
-		//m_pTaskThread = std::make_shared<DRTaskThread>(&taskInitParm);
-		//m_pTaskThread->start();
+		DRTaskThreadInitParam taskInitParm = {};
+		taskInitParm.threadName = "task thread";
+		taskInitParm.threadNum = 2;
+		m_pTaskThread = std::make_shared<DRTaskThread>(&taskInitParm);
+		m_pTaskThread->start();
 
 		DRGLThreadInitParam glInitParam = {};
 		glInitParam.threadName = "gl render thread";
-		glInitParam.hWnd = hWnd;
+		glInitParam.hWnd = param.hWnd;
 		m_pRenderThread = std::make_shared<DRGLThread>(&glInitParam);
 		m_pRenderThread->start();
 
 		auto texAlloc = std::make_shared<DROpenGLVideoFrameAllocator>();
 		m_pVideoFrameTexAllocater = std::dynamic_pointer_cast<IDRBaseAllocater>(texAlloc);
+
+		m_pCurrentGraph = param.parentGraph;
 	}
 
 	DRGraphContext::~DRGraphContext()
@@ -36,21 +39,21 @@ namespace drsdk
 		SAFE_DELETE(m_pVideoFrameTexAllocater);
 	}
 
-	void DRGraphContext::runAsync(std::function<void(std::any)> task, std::any param, bool isRenderTask)
+	void DRGraphContext::runAsync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
 	{
 		if (m_bStop) {
 			return;
 		}
 
 		if (isRenderTask && m_pRenderThread) {
-			m_pRenderThread->runAsync(task, param);
+			m_pRenderThread->runAsync(param, task);
 		}
 		else if (!isRenderTask && m_pTaskThread) {
-			m_pTaskThread->runAsync(task, param);
+			m_pTaskThread->runAsync(param, task);
 		}
 	}
 
-	void DRGraphContext::runSync(std::function<void(std::any)> task, std::any param, bool isRenderTask)
+	void DRGraphContext::runSync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
 	{
 	}
 
@@ -70,6 +73,48 @@ namespace drsdk
 	std::shared_ptr<IDRBaseAllocater> DRGraphContext::getVideoFrameAllocater(bool isTexAllocater)
 	{
 		return isTexAllocater ? m_pVideoFrameTexAllocater : m_pVideoFrameMemAllocater;
+	}
+
+	void DRGraphContext::postMessage(const DRMessage& msg)
+	{
+		if (m_pTaskThread) {
+			m_pTaskThread->runAsync(msg, [this](std::any args) {
+				if (args.has_value()) {
+					auto msg = std::any_cast<const DRMessage&>(args);
+					processMessage(msg);
+				}
+				});
+		}
+	}
+
+	void DRGraphContext::processMessage(const DRMessage& msg)
+	{
+		using msgCallback = void (DRGraphContext::*)(const DRMessage& msg);
+		
+		static std::map<DRMessageType, msgCallback> msgMap = { 
+			{DR_MSG_INFO, &DRGraphContext::_infoGraph},
+			{DR_MSG_ERROR, &DRGraphContext::_errorGraph},
+			{DR_MSG_NOTIFY, &DRGraphContext::_notifyGraph} };
+
+		auto iter = msgMap.find(msg.type);
+		if (iter != msgMap.end()) {
+			(this->*(iter->second))(msg);
+		}
+	}
+
+	void DRGraphContext::_infoGraph(const DRMessage& msg)
+	{
+		if (msg.msg == "DR_MSG_STREAM_EOF") {
+			m_pCurrentGraph->stop();
+		}
+	}
+
+	void DRGraphContext::_errorGraph(const DRMessage& msg)
+	{
+	}
+
+	void DRGraphContext::_notifyGraph(const DRMessage& msg)
+	{
 	}
 
 }

@@ -114,6 +114,10 @@ DRResult DROpenGLRender::renderTexutre(const std::shared_ptr<IDRVideoFrame>& fra
 	glBindVertexArray(m_VAO);
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
+	glFlush();
+
+	//std::this_thread::sleep_for(std::chrono::microseconds(10));
+
 	return DRR_OK;
 }
 

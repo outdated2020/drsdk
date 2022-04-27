@@ -51,7 +51,7 @@ namespace drsdk
 
 		virtual void start() = 0;
 
-		virtual void runAsync(std::function<void(std::any)> task, std::any arg) {
+		virtual void runAsync(std::any arg, std::function<void(std::any)> task) {
 			if (m_bStop) {
 				return;
 			}
@@ -61,7 +61,7 @@ namespace drsdk
 			m_cv.notify_one();
 		}
 
-		virtual void runSync(std::function<void(std::any)> task, std::any arg) {
+		virtual void runSync(std::any arg, std::function<void(std::any)> task) {
 
 		}
 

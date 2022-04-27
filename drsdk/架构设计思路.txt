@@ -28,3 +28,9 @@ timeline: 时间线
 unit:
 DRReaderUnit：负责处理解封装和解码，包括本地文件、网络流、摄像头流
 DRRenderUnit: 负责处理渲染，包括opengl渲染，dx渲染，vulkan渲染
+
+4.19
+基本渲染能力已完成，可以看到视频
+bug:
+reader模块读取10个packet，有些文件视频与音频不是相互交织的
+实现reader工厂

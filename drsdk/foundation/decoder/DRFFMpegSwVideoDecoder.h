@@ -22,6 +22,9 @@ namespace drsdk
 	private:
 		AVCodecContext* m_pFFCodecCtx = nullptr;
 		AVCodec* m_pFFCodec = nullptr;
+
+		constexpr static int MAX_VIDEO_PACKET = 20;
+		constexpr static int MAX_AUDIO_PACKET = 20;
 	};
 }
 

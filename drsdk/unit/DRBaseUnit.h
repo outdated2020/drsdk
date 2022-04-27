@@ -57,22 +57,16 @@ namespace drsdk {
 
 		virtual DRResult pipelineProcess(std::shared_ptr<IDRBasePipeline> pipeline) {
 			auto ret = processInputFrame(pipeline);
-			switch (ret) {
-			case DRR_NEXT_UNIT:
-				break;
-			case DRR_WAIT_PIPELINE:
-			case DRR_PROCESS_FINISH:
+			
+			if (ret < 0) {
 				return ret;
-			default:
-				break;
 			}
 
 			for (auto& downUnit : m_downUnit) {
 				ret = downUnit.second->pipelineProcess(pipeline);
-				if (ret == DRR_PROCESS_FINISH) {
+				if (ret < 0) {
 					return ret;
 				}
-				
 			}
 
 			return DRR_OK;

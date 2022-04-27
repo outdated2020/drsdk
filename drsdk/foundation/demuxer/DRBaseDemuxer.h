@@ -43,7 +43,7 @@ namespace drsdk
 		virtual DRResult addVideoInfo(int streamIndex, const DRVideoStreamInfo& videoInfo) {
 			auto iter = m_mediaInfo.videoInfos.find(streamIndex);
 			if (iter != m_mediaInfo.videoInfos.end()) {
-				return DRR_STREAM_REPEAT;
+				return DRR_INVALID_PARAM;
 			}
 
 			m_mediaInfo.videoInfos.insert(std::pair(streamIndex, videoInfo));
@@ -54,7 +54,7 @@ namespace drsdk
 		virtual DRResult addAudioInfo(int streamIndex, const DRAudioStreamInfo& audioInfo) {
 			auto iter = m_mediaInfo.audoInfos.find(streamIndex);
 			if (iter != m_mediaInfo.audoInfos.end()) {
-				return DRR_STREAM_REPEAT;
+				return DRR_INVALID_PARAM;
 			}
 
 			m_mediaInfo.audoInfos.insert(std::pair(streamIndex, audioInfo));

@@ -120,32 +120,37 @@ namespace drsdk
 			return nullptr;
 		}
 
-		AVPacket* retPkt = nullptr;
-
-		switch (type)
-		{
-		case DRPacketType::DRPACKET_VIDEO:
-			if (m_bHasVideo && m_vPktQueue.size()) {
-				retPkt = m_vPktQueue.top();
-				m_vPktQueue.pop();
+		auto getOnePacket = [this, type]() -> AVPacket* {
+			AVPacket* ret = nullptr;
+			switch (type)
+			{
+			case DRPacketType::DRPACKET_VIDEO:
+				if (m_bHasVideo && m_vPktQueue.size()) {
+					ret = m_vPktQueue.top();
+					m_vPktQueue.pop();
+				}
+				break;
+			case DRPacketType::DRPACKET_AUDIO:
+				if (m_bHasAudio && m_aPktQueue.size()) {
+					ret = m_aPktQueue.top();
+					m_aPktQueue.pop();
+				}
+				break;
+			default:
+				break;
 			}
-			break;
-		case DRPacketType::DRPACKET_AUDIO:
-			if (m_bHasAudio && m_aPktQueue.size()) {
-				retPkt = m_aPktQueue.top();
-				m_aPktQueue.pop();
-			}
-			break;
-		default:
-			break;
-		}
 
-		if (retPkt != nullptr) {
-			return retPkt;
+			return ret;
+		};
+
+		AVPacket* pkt = getOnePacket();
+
+		if (pkt) {
+			return pkt;
 		}
 
 		//load more packet
-		for (int i = 0; i < 10; i++) {
+		while (m_aPktQueue.size() <= 10 || m_vPktQueue.size() <= 10) {
 			AVPacket* pkt = av_packet_alloc();
 			auto ret = av_read_frame(m_fmtCtx, pkt);
 			if (ret < 0) {
@@ -165,25 +170,11 @@ namespace drsdk
 			}
 		}
 
-		switch (type)
-		{
-		case DRPacketType::DRPACKET_VIDEO:
-			if (m_bHasVideo && m_vPktQueue.size()) {
-				retPkt = m_vPktQueue.top();
-				m_vPktQueue.pop();
-			}
-			break;
-		case DRPacketType::DRPACKET_AUDIO:
-			if (m_bHasAudio && m_aPktQueue.size()) {
-				retPkt = m_aPktQueue.top();
-				m_aPktQueue.pop();
-			}
-			break;
-		default:
-			break;
-		}
+		pkt = getOnePacket();
 
-		return retPkt;
+		if (pkt) {
+			return pkt;
+		}
 	}
 
 }

@@ -54,7 +54,10 @@ DRResult DRGraph::setResource(const std::string& pPath)
 
 DRResult DRGraph::ready()
 {
-    m_pContext = std::make_shared<DRGraphContext>(m_hWin);
+    DRGraphContextInitParam param;
+    param.hWnd = m_hWin;
+    param.parentGraph = this;
+    m_pContext = std::make_shared<DRGraphContext>(param);
 
     setCommand();
 
@@ -65,14 +68,14 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
-    m_pContext->runAsync(m_playTask, nullptr, true);
+    m_pContext->runAsync(nullptr, m_playTask, true);
     return DRResult();
 }
 
 DRResult DRGraph::seek(int64_t timeStamp)
 {
     m_mediaTime = timeStamp;
-    m_pContext->runAsync(m_seekTask, nullptr, true);
+    m_pContext->runAsync(nullptr, m_seekTask, true);
     return DRResult();
 }
 
@@ -141,7 +144,7 @@ DRResult DRGraph::setCommand()
         }
 
         if (m_pContext) {
-            m_pContext->runAsync(m_playTask, nullptr, true);
+            m_pContext->runAsync(nullptr, m_playTask, true);
         }
     };
 

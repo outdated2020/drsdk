@@ -29,19 +29,21 @@ namespace drsdk
 
 		m_pFFCodec = avcodec_find_decoder(codecpar->codec_id);
 		if (!m_pFFCodec) {
-			return DRR_INVALID_CODER;
+			return DRR_INVALID_PARAM;
 		}
 
 		m_pFFCodecCtx = avcodec_alloc_context3(m_pFFCodec);
 		if (!m_pFFCodecCtx) {
-			return DRR_INVALID_CODER;
+			return DRR_INVALID_PARAM;
 		}
 		
 		avcodec_parameters_to_context(m_pFFCodecCtx, codecpar);
 
+		m_pFFCodecCtx->thread_count = 4;
+
 		int ret = avcodec_open2(m_pFFCodecCtx, m_pFFCodec, nullptr);
 		if (ret < 0) {
-			return DRR_CODEC_ERROR;
+			return DRR_INVALID_PARAM;
 		}
 	}
 

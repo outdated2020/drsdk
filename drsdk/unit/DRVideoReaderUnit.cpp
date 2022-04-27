@@ -20,12 +20,12 @@ DRResult DRVideoReaderUnit::init()
 DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
 {
 	if (!pipeline) {
-		return DRR_INVALID_PIPELINE;
+		return DRR_INVALID_PARAM;
 	}
 
 	auto videoPipeline = std::dynamic_pointer_cast<DRVideoPipeline>(pipeline);
 	if (!videoPipeline) {
-		return DRR_INVALID_PIPELINE;
+		return DRR_INVALID_PARAM;
 	}
 
 	if (!m_pReader) {
@@ -37,6 +37,13 @@ DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> p
 	auto ret = m_pReader->getNextFrame(frame);
 	if (ret == DRR_OK && frame) {
 		videoPipeline->frame = frame;
+	}
+	else {
+		DRMessage msg;
+		msg.type = DR_MSG_INFO;
+		msg.msg = "DR_MSG_STREAM_EOF";
+		videoPipeline->pcontext->postMessage(msg);
+		return DRR_STREAM_EOF;
 	}
 
 	return DRR_OK;

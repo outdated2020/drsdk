@@ -22,7 +22,7 @@ namespace drsdk
 		auto videoPipeline = std::dynamic_pointer_cast<DRVideoPipeline>(pipeline);
 
 		if (videoPipeline && !videoPipeline->frame) {
-			return DRR_PROCESS_FINISH;
+			return DRR_INVALID_PARAM;
 		}
 
 		auto allocator = videoPipeline->pcontext->getVideoFrameAllocater(true);

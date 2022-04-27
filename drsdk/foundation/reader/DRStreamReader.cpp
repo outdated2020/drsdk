@@ -30,7 +30,7 @@ namespace drsdk
 	DRResult DRStreamReader::getNextFrame(std::shared_ptr<IDRVideoFrame>& frame)
 	{
 		if (!m_pDemuxer) {
-			return DRR_INVALID_DEMUXER;
+			return DRR_INVALID_STATE;
 		}
 
 		frame = decodeOneFrame();
