@@ -53,8 +53,8 @@ set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install/${CMAKE_BUILD_TYPE} CACHE
 #thirdparty library
 include_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/glad/include)
-include_directories(${THIRDPARTY_ROOT_DIR}/thirdparty/libz/${CMAKE_SYSTEM_NAME}/include})
-include_directories(${THIRDPARTY_ROOT_DIR}/thirdparty/libpng/${CMAKE_SYSTEM_NAME}/include})
+include_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/include)
+include_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/include)
 
 set(LIBZ_LIBRARY_NAME zlib)
 set(LIBPNG_LIBRARY_NAME libpng16)
@@ -139,6 +139,12 @@ set(DRSDK_ALLOCATOR_SRC_FILES
     foundation/allocator/DROpenGLVideoFrameAllocator.cpp
 )
 
+set(DRSDK_HELPER_SRC_FILES
+    helper/DRMediaHelper.cpp
+    helper/DROpenGLHelper.cpp
+    helper/DRPngHelper.cpp
+)
+
 set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_RENDER_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
@@ -148,10 +154,7 @@ set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_READER_SRC_FILES}
     ${DRSDK_ALLOCATOR_SRC_FILES}
     ${DRSDK_SHADER_SRC_FILES}
-)
-
-set(DRSDK_HELPER_SRC_FILES
-    helper/DRMediaHelper.cpp
+    ${DRSDK_HELPER_SRC_FILES}
 )
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})

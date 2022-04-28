@@ -23,13 +23,13 @@ namespace drsdk
 		DRSizei operator - (const DRSizei& offset) {
 			return { this->nWidth - offset.nWidth, this->nHeight - offset.nHeight };
 		}
+
+		int getArea() const {
+			return this->nWidth * this->nHeight;
+		}
 	};
 
-	template<class T>
-	struct DRBoundingBox : DRRect<T> {
-		float angle;
-	};
-
+	
 	enum DRPixelFormat {
 		DRPIXFMT_NONE = 0,
 		DRPIXFMT_RED,

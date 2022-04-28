@@ -26,7 +26,7 @@ namespace drsdk
 	{
 		std::lock_guard<std::mutex> lk(m_mtx);
 
-		av_log_set_level(AV_LOG_INFO);
+		av_log_set_level(AV_LOG_WARNING);
 
 		av_log_set_callback(log_callback);
 
