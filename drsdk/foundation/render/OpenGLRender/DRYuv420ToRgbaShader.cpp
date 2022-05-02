@@ -3,19 +3,22 @@
 
 namespace drsdk
 {
-	const char* pYuv420ToRgbaVertexShader = SHADER_STRING(
-		attribute vec4 vertexIn;
-		attribute vec2 textureIn;
-		varying vec2 textureOut;
+	extern const std::string pYuv420ToRgbaVertexShader = R"(
+		#version 330 core
+		layout (location = 0) in vec4 vertexIn;
+		layout (location = 1) in vec2 textureIn;
+
+		out vec2 textureOut;
+
 		void main(void)
 		{
 			gl_Position = vertexIn;
 			textureOut = textureIn;
 		}
-	);
+	)";
 
-	const char* pYuv420ToRgbaFragmentShader = SHADER_STRING(
-		varying vec2 textureOut;
+	extern const std::string pYuv420ToRgbaFragmentShader = R"(
+		in vec2 textureOut;
 		uniform sampler2D tex_y;
 		uniform sampler2D tex_u;
 		uniform sampler2D tex_v;
@@ -31,5 +34,5 @@ namespace drsdk
 				1.13983, -0.58060, 0.0) * yuv;
 			gl_FragColor = vec4(rgb, 1.0);
 		}
-	);
+	)";
 }

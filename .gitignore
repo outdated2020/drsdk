@@ -47,3 +47,10 @@ Makefile
 *.make
 *.cmake
 *.check_cache
+
+
+#thirdparty
+!thirdparty/libz/windows/bin/*
+!thirdparty/libz/windows/lib/*
+!thirdparty/libpng/windows/bin/*
+!thirdparty/libpng/windows/lib/*

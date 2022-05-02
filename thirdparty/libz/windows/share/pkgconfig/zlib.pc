@@ -1,8 +1,8 @@
 prefix=C:/Program Files/zlib
 exec_prefix=C:/Program Files/zlib
-libdir=H:/tools/zlib-1.2.12/build/install/lib
-sharedlibdir=H:/tools/zlib-1.2.12/build/install/lib
-includedir=H:/tools/zlib-1.2.12/build/install/include
+libdir=C:/Users/29485/Downloads/zlib-1.2.12/build/install/lib
+sharedlibdir=C:/Users/29485/Downloads/zlib-1.2.12/build/install/lib
+includedir=C:/Users/29485/Downloads/zlib-1.2.12/build/install/include
 
 Name: zlib
 Description: zlib compression library

@@ -30,7 +30,7 @@ namespace drsdk
 		//后续优化，根据不同类型的frame初始化render
 		if (!m_pRender && allocator) {
 			m_pRender = std::make_shared<DROpenGLRender>(allocator);
-			m_pRender->init(pYuv420ToRgbaVertexShader, pYuv420ToRgbaFragmentShader);
+			m_pRender->init(pYuv420ToRgbaVertexShader.c_str(), pYuv420ToRgbaFragmentShader.c_str());
 		}
 
 		std::shared_ptr<IDRVideoFrame> resultFrame = nullptr;
