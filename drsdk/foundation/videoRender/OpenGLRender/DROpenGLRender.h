@@ -1,13 +1,13 @@
 #ifndef DRSDK_OPENGL_RENDER_H
 #define DRSDK_OPENGL_RENDER_H
 
-#include "DRBaseRender.h"
+#include "DRBaseVideoRender.h"
 #include "DROpenGLShader.h"
 #include "glad/glad.h"
 
 namespace drsdk
 {
-	class DROpenGLRender : public IDRBaseRender
+	class DROpenGLRender : public IDRBaseVideoRender
 	{
 	public:
 		DROpenGLRender(std::shared_ptr<IDRBaseAllocater> allocater);

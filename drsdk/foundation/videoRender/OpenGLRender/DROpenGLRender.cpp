@@ -31,7 +31,7 @@ float vertices[] = {
 	1.0f,  1.0f,   1.0f, 0.0f  // top left 
 };
 
-DROpenGLRender::DROpenGLRender(std::shared_ptr<IDRBaseAllocater> allocater) : IDRBaseRender(allocater)
+DROpenGLRender::DROpenGLRender(std::shared_ptr<IDRBaseAllocater> allocater) : IDRBaseVideoRender(allocater)
 {
 }
 
@@ -95,7 +95,7 @@ DRResult DROpenGLRender::renderTexutre(const std::shared_ptr<IDRVideoFrame>& fra
 	
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, tex_y->getTextureId());
-	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth, size.nHeight, GL_RED, GL_UNSIGNED_BYTE, buffer.data[0]);
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth, size.nHeight, GL_LUMINANCE, GL_UNSIGNED_BYTE, buffer.data[0]);
 	m_shader.setInt("tex_y", 0);
 
 	glActiveTexture(GL_TEXTURE1);
@@ -107,8 +107,6 @@ DRResult DROpenGLRender::renderTexutre(const std::shared_ptr<IDRVideoFrame>& fra
 	glBindTexture(GL_TEXTURE_2D, tex_v->getTextureId());
 	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth / 2, size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[2]);
 	m_shader.setInt("tex_v", 2);
-
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
 	m_shader.use();
 	glBindVertexArray(m_VAO);

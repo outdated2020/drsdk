@@ -2,7 +2,7 @@
 #define DRSDK_RENDER_UNIT_H
 
 #include "DRBaseUnit.h"
-#include "DRBaseRender.h"
+#include "DRBaseVideoRender.h"
 
 namespace drsdk
 {
@@ -18,7 +18,7 @@ namespace drsdk
 		virtual DRResult run() override;
 		virtual DRResult stop() override;
 	private:
-		std::shared_ptr<IDRBaseRender> m_pRender = nullptr;
+		std::shared_ptr<IDRBaseVideoRender> m_pRender = nullptr;
 	};
 }
 

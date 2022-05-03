@@ -38,8 +38,8 @@ include_directories(foundation)
 include_directories(foundation/decoder)
 include_directories(foundation/demuxer)
 include_directories(foundation/thread)
-include_directories(foundation/render)
-include_directories(foundation/render/OpenGLRender)
+include_directories(foundation/videoRender)
+include_directories(foundation/videoRender/OpenGLRender)
 include_directories(foundation/frame)
 include_directories(foundation/packet)
 include_directories(foundation/log)
@@ -81,12 +81,12 @@ set(DRSDK_INTERFACE_SRC_FILES
 )
 
 set(DRSDK_RENDER_SRC_FILES
-    foundation/render/OpenGLRender/DROpenGLRender.cpp
-    foundation/render/OpenGLRender/DROpenGLShader.cpp
+    foundation/videoRender/OpenGLRender/DROpenGLRender.cpp
+    foundation/videoRender/OpenGLRender/DROpenGLShader.cpp
 )
 
 set(DRSDK_SHADER_SRC_FILES
-    foundation/render/OpenGLRender/DRYuv420ToRgbaShader.cpp
+    foundation/videoRender/OpenGLRender/DRYuv420ToRgbaShader.cpp
 )
 
 set(DRSDK_UNIT_SRC_FILES

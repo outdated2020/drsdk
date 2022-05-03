@@ -9,11 +9,11 @@
 
 namespace drsdk
 {
-	class IDRBaseRender
+	class IDRBaseVideoRender
 	{
 	public:
-		IDRBaseRender(std::shared_ptr<IDRBaseAllocater> allocater) : m_allocater(allocater){};
-		virtual ~IDRBaseRender() {};
+		IDRBaseVideoRender(std::shared_ptr<IDRBaseAllocater> allocater) : m_allocater(allocater){};
+		virtual ~IDRBaseVideoRender() {};
 
 		virtual DRResult init(const char* pVertexShader, const char* pFragmetnShader) = 0;
 
