@@ -1,5 +1,6 @@
 #include "DRPngHelper.h"
 #include "png.h"
+#include <vector>
 
 namespace drsdk
 {
@@ -33,7 +34,7 @@ namespace drsdk
 		png_set_IHDR(pPng, pInfo,
 			size.nWidth, size.nHeight,
 			8,
-			PNG_COLOR_TYPE_RGBA,
+			PNG_COLOR_TYPE_RGB_ALPHA,
 			PNG_INTERLACE_NONE,
 			PNG_COMPRESSION_TYPE_BASE,
 			PNG_FILTER_TYPE_BASE);
@@ -42,7 +43,11 @@ namespace drsdk
 
 		png_write_info(pPng, pInfo);
 
-		png_write_image(pPng, &data);
+		std::vector<png_byte*> rowPointers(size.nHeight);
+		for (int i = 0; i < size.nHeight; i++) {
+			rowPointers[i] = data + i * size.nWidth * 4;
+		}
+		png_write_image(pPng, rowPointers.data());
 
 		png_write_end(pPng, pInfo);
 
