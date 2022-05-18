@@ -66,9 +66,9 @@ namespace drsdk
 
 		virtual void block() {
 			this->initThreadContext();
-
+#ifdef WIN32
 			auto hdc = ::GetDC(m_hWnd);
-
+#endif
 			std::unique_lock<std::mutex> lck(m_threadMtx);
 			while (!m_bStop) {
 				m_cv.wait(lck);
@@ -79,7 +79,9 @@ namespace drsdk
 					m_taskQueue.pop();
 					m_taskMtx.unlock();
 					drTask.task(drTask.arg);
+#ifdef WIN32
 					SwapBuffers(hdc);
+#endif
 				}
 			}
 		}

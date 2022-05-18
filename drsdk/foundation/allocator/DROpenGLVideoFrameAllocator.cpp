@@ -78,7 +78,7 @@ namespace drsdk
 
 	std::shared_ptr<IDRVideoFrame> drsdk::DROpenGLVideoFrameAllocator::allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t* data)
 	{		
-		DROpenGLTextureInfo reqInfo{ -1, size.nWidth, size.nHeight, pixfmt, false };
+		DROpenGLTextureInfo reqInfo{ (unsigned int)-1, size.nWidth, size.nHeight, pixfmt, false };
 		auto iter = std::find_if(m_texPool.begin(), m_texPool.end(), [&reqInfo](const DROpenGLTextureInfo& info) {
 			return info.height == reqInfo.height && info.width == reqInfo.width && info.fmt == reqInfo.fmt && !info.bUsed;
 			});

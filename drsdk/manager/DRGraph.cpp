@@ -28,11 +28,11 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     std::shared_ptr<DRVideoReaderUnit> readerUnit = std::make_shared<DRVideoReaderUnit>();
     readerUnit->init();
 
-    std::shared_ptr<DRRenderUnit> renderUnit = std::make_shared<DRRenderUnit>();
+    std::shared_ptr<IDRBaseUnit> renderUnit = std::make_shared<DRRenderUnit>();
     renderUnit->init();
 
     //connect unit
-    readerUnit->connectUnit("render unit", std::dynamic_pointer_cast<IDRBaseUnit>(renderUnit));
+    readerUnit->connectUnit("render unit", renderUnit);
 
     //put unit into map
     m_units["reader unit"] = std::move(readerUnit);

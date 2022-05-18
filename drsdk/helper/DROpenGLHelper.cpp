@@ -53,7 +53,6 @@ namespace drsdk
 
 			bSuccess = DRWritePng(size, fmt, buffer.data(), path);
 
-			delete buffer;
 		}
 
 		
