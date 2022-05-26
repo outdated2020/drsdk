@@ -6,6 +6,7 @@
 #include "DRBaseThread.h"
 #include "DRBaseAllocator.h"
 #include "DRMessage.h"
+#include "DROpenGLContext.h"
 
 namespace drsdk
 {
@@ -32,6 +33,8 @@ namespace drsdk
 
 		void postMessage(const DRMessage& msg);
 
+		std::shared_ptr<DROpenGLContext> getGLContext() const;
+
 	private:
 		void processMessage(const DRMessage& msg);
 
@@ -48,6 +51,7 @@ namespace drsdk
 		std::shared_ptr<IDRBaseAllocater> m_pVideoFrameTexAllocater = nullptr;
 		std::atomic_bool m_bStop = { false };
 		DRGraph* m_pCurrentGraph = nullptr;
+		std::shared_ptr<DROpenGLContext> m_glContext = nullptr;
 	};
 }
 

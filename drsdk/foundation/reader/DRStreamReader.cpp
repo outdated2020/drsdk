@@ -1,6 +1,7 @@
 #include "DRStreamReader.h"
 #include "DRFFmpegDemuxer.h"
 #include "DRFFMpegSwVideoDecoder.h"
+#include "DRFFMpegHwVideoDecoder.h"
 #include "DRLog.h"
 
 
@@ -49,10 +50,12 @@ namespace drsdk
 			return DRR_OK;
 		}
 
-		m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+		//m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+		m_pDecoder = std::make_shared<DRFFmpegHwVideoDecoder>("decoder_1");
 		auto demuxer = pkt->getDemuxer();
 		
-		m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()));
+		m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_DX11);
+		//m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
 
 		return DRR_OK;
 	}

@@ -40,6 +40,12 @@ namespace drsdk
 		T height;
 	};
 
+	template<class T>
+	struct DRBoundingBox : public DRRect<T> {
+		float angle;
+	};
+
+
 	enum DRDecodeType {
 		DRDECODE_VIDEO_TYPE_AUTO,
 		DRDECODE_VIDEO_TYPE_FFMPEG,

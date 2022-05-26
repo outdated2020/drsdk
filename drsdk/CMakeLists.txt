@@ -40,7 +40,9 @@ include_directories(foundation/demuxer)
 include_directories(foundation/thread)
 include_directories(foundation/videoRender)
 include_directories(foundation/videoRender/OpenGLRender)
+include_directories(foundation/audioRender)
 include_directories(foundation/frame)
+include_directories(foundation/sample)
 include_directories(foundation/packet)
 include_directories(foundation/log)
 include_directories(foundation/reader)
@@ -75,17 +77,31 @@ link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
 
-set(DRSDK_GLAD_SRC ${THIRDPARTY_ROOT_DIR}/glad/src/glad.c)
+set(DRSDK_GLAD_SRC 
+    ${THIRDPARTY_ROOT_DIR}/glad/src/glad.c
+    ${THIRDPARTY_ROOT_DIR}/glad/src/glad_wgl.c)
 
 set(DRSDK_INTERFACE_SRC_FILES
     interface/DRSDKImpl.cpp
     interface/DRPlayerImpl.cpp
 )
 
-set(DRSDK_RENDER_SRC_FILES
-    foundation/videoRender/OpenGLRender/DROpenGLRender.cpp
+set(DRSDK_VIDEO_RENDER_SRC_FILES
+    foundation/videoRender/OpenGLRender/DROpenGLTextureUpLinkRender.cpp
     foundation/videoRender/OpenGLRender/DROpenGLShader.cpp
+    foundation/videoRender/OpenGLRender/DROpenGLShaderFactory.cpp
+    foundation/videoRender/OpenGLRender/DROpenGLShaderRender.cpp
+    foundation/videoRender/OpenGLRender/DRYuv420ToRgbaShader.cpp
 )
+
+set(DRSDK_AUDIO_RENDER_SRC_FILES
+    foundation/audioRender/DROpenALAudioRender.cpp
+)
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+    set(DRSDK_AUDIO_RENDER_SRC_FILES
+        ${DRSDK_AUDIO_RENDER_SRC_FILES}
+        foundation/audioRender/DRWindowsAudioRender.cpp)
+endif()
 
 set(DRSDK_SHADER_SRC_FILES
     foundation/videoRender/OpenGLRender/DRYuv420ToRgbaShader.cpp
@@ -109,11 +125,13 @@ set(DRSDK_NET_SRC_FILES
 
 set(DRSDK_DECODER_SRC_FILES
     foundation/decoder/DRFFMpegSwVideoDecoder.cpp
+    foundation/decoder/DRFFMpegHwVideoDecoder.cpp
 )
 
 set(DRSDK_MANAGER_SRC_FILE
     manager/DRGraph.cpp
     manager/DRGraphContext.cpp
+    manager/DROpenGLContext.cpp
 )
 
 set(DRSDK_INTERFACE_FILES
@@ -148,7 +166,8 @@ set(DRSDK_HELPER_SRC_FILES
 )
 
 set(DRSDK_FOUNDATION_SRC_FILES
-    ${DRSDK_RENDER_SRC_FILES}
+    ${DRSDK_VIDEO_RENDER_SRC_FILES}
+    ${DRSDK_AUDIO_RENDER_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}
     ${DRSDK_DEMUXER_SRC_FILES}
     ${DRSDK_FRAME_SRC_FILES}
@@ -182,6 +201,7 @@ add_library(drsdk SHARED
     ${DRSDK_GLAD_SRC}
     ${DRSDK_MANAGER_SRC_FILE}
     ${DRSDK_HELPER_SRC_FILES})
+
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
 target_link_libraries(drsdk ${LIBZ_LIBRARY_NAME})

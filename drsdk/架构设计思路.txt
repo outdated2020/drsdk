@@ -35,12 +35,11 @@ bug:
 reader模块读取10个packet，有些文件视频与音频不是相互交织的
 实现reader工厂
 
-4.28
-TODO：
-	实现解码和渲染线程分离
-	实现离屏渲染
-	实现音频播放
-	实现音画同步
-	实现贴纸效果
+
+5.18：
+重构ShaderUnit和ShaderRender
+实现DROpenGLShaderFactory
+实现DROpenGLContext
+实现硬解并上屏
 
 

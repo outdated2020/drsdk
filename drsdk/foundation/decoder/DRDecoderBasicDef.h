@@ -33,6 +33,7 @@ namespace drsdk
 	enum DRPixelFormat {
 		DRPIXFMT_NONE = 0,
 		DRPIXFMT_RED,
+		DRPIXFMT_RED_ALPHA,
 		DRPIXFMT_YUV420P,
 		DRPIXFMT_NV12,
 		DRPIXFMT_NV21,
@@ -68,17 +69,17 @@ namespace drsdk
 		DRAUDIO_SAMPLE_S64P
 	};
 
-	enum class DRDecoderType {
-		DRDECODER_TYPE_FFMPEG_SW,
-		DRDECODER_TYPE_FFMPEG_DXVA,
-	};
+	//enum class DRDecoderType {
+	//	DRDECODER_TYPE_FFMPEG_SW,
+	//	DRDECODER_TYPE_FFMPEG_DXVA,
+	//};
 
 	typedef struct DRRational {
 		int num; ///< Numerator
 		int den; ///< Denominator
 	} DRRational;
 
-	enum class DRColorRange {
+	enum DRColorRange {
 		DRCOL_RANGE_UNSPECIFIED = 0,
 		DRCOL_RANGE_MPEG = 1,
 		DRCOL_RANGE_JPEG = 2,

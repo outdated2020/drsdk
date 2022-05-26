@@ -28,6 +28,8 @@ namespace drsdk
 
 		virtual DRResult bindAttributeLocation(const std::string& name, int value);
 
+		virtual int GetAttributeLocation(const std::string& name);
+
 	private:
 		void checkCompileErrors(unsigned int shader, std::string type);
 

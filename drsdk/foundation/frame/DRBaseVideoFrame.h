@@ -30,6 +30,10 @@ namespace drsdk {
 
 		virtual DRPixelFormat getPixelFormat() const = 0;
 
+		virtual void updatePixelFormat(DRPixelFormat pixfmt) {
+			m_pixFmt = pixfmt;
+		}
+
 		void getSize(DRSizei size) {
 			m_frameSize = size;
 		}

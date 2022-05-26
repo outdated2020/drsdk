@@ -4,6 +4,8 @@
 #include <chrono>
 #include "DRGLThread.h"
 #include "glad/glad.h"
+#include "glad/glad_wgl.h"
+#include "DROpenGLContext.h"
 #ifdef WIN32
 #include <Windows.h>
 #include <wingdi.h>
@@ -17,7 +19,8 @@ namespace drsdk
 {
 	struct DRGLThreadInitParam : public IDRBaseThreadInitParam
 	{
-		void* hWnd;
+		void* hWnd = nullptr;
+		std::shared_ptr<DROpenGLContext> glContext = nullptr;
 	};
 
 	class DRGLThread : public IDRBaseThread
@@ -25,32 +28,26 @@ namespace drsdk
 	public:
 		DRGLThread(IDRBaseThreadInitParam* param) : IDRBaseThread(param){
 			auto glThreadParam = static_cast<DRGLThreadInitParam*>(param);
-#ifdef WIN32
-			m_hWnd = reinterpret_cast<HWND>(glThreadParam->hWnd);
-#endif // WIN32
-
+			m_glContext = glThreadParam->glContext;
 		};
 		~DRGLThread() {
 #ifdef WIN32
-			if (m_hGLRC) {
-				wglDeleteContext(m_hGLRC);
-			}
+			m_glContext->stop();
 #endif // WIN32
 			stop();
 		};
 
 		virtual void initThreadContext() {
-			makeGLContext();
-			gladLoadGL();
-#ifdef WIN32
-			tagRECT Rect;
-			GetClientRect(m_hWnd, &Rect);
-			glViewport(0, 0, Rect.right - Rect.left, Rect.bottom - Rect.top);
-			glClearColor(0.5F, 0.5F, 0.5F, 1.0F);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-			glFlush();
-			::SwapBuffers(::GetDC(m_hWnd));
-#endif // WIN32
+			m_glContext->createGLContext();
+			m_glContext->makeCurrentGLContext();
+			m_glContext->loadGLInterface();
+			m_glContext->setSwapIntervalEXT(false);
+			m_glContext->resize();
+			m_glContext->setColor(DRColor<float>(0.5F, 0.5F, 0.5F, 1.0F));
+			m_glContext->clearColor();
+			m_glContext->flush();
+			m_glContext->swapBuffer();
+
 			m_bInitRenderContext = true;
 		};
 
@@ -66,9 +63,7 @@ namespace drsdk
 
 		virtual void block() {
 			this->initThreadContext();
-#ifdef WIN32
-			auto hdc = ::GetDC(m_hWnd);
-#endif
+
 			std::unique_lock<std::mutex> lck(m_threadMtx);
 			while (!m_bStop) {
 				m_cv.wait(lck);
@@ -79,9 +74,7 @@ namespace drsdk
 					m_taskQueue.pop();
 					m_taskMtx.unlock();
 					drTask.task(drTask.arg);
-#ifdef WIN32
-					SwapBuffers(hdc);
-#endif
+					//m_glContext->swapBuffer();
 				}
 			}
 		}
@@ -96,56 +89,9 @@ namespace drsdk
 		}
 
 	private:
-		bool makeGLContext() {	//公共接口，各平台实现放在这里，统一调用
-#ifdef WIN32
-			auto hdc = ::GetDC(m_hWnd);
-
-			PIXELFORMATDESCRIPTOR pixelDesc = { 0 };
-			pixelDesc.nSize = sizeof(PIXELFORMATDESCRIPTOR);
-			pixelDesc.nVersion = 1;
-			pixelDesc.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-			pixelDesc.iPixelType = PFD_TYPE_RGBA;
-			pixelDesc.cDepthBits = 24;
-			pixelDesc.cRedBits = 0;
-			pixelDesc.cRedShift = 0;
-			pixelDesc.cGreenBits = 0;
-			pixelDesc.cGreenShift = 0;
-			pixelDesc.cBlueBits = 0;
-			pixelDesc.cBlueShift = 0;
-			pixelDesc.cAlphaBits = 0;
-			pixelDesc.cAlphaShift = 0;
-			pixelDesc.cAccumBits = 0;
-			pixelDesc.cAccumRedBits = 0;
-			pixelDesc.cAccumGreenBits = 0;
-			pixelDesc.cAccumBlueBits = 0;
-			pixelDesc.cAccumAlphaBits = 0;
-			pixelDesc.cDepthBits = 32;
-			pixelDesc.cStencilBits = 0;
-			pixelDesc.cAuxBuffers = 0;
-			pixelDesc.iLayerType = PFD_MAIN_PLANE;
-			pixelDesc.bReserved = 0;
-			pixelDesc.dwLayerMask = 0;
-			pixelDesc.dwVisibleMask = 0;
-			pixelDesc.dwDamageMask = 0;
-
-			INT Format = ::ChoosePixelFormat(hdc, &pixelDesc);
-			auto bSuccess =  ::SetPixelFormat(hdc, Format, &pixelDesc);
-			m_hGLRC = wglCreateContext(hdc);
-			if (!wglMakeCurrent(hdc, m_hGLRC)) {
-				return false;
-			}
-#endif // WIN32
-
-			return true;
-		};
-
-	private:
-#ifdef WIN32
-		HWND m_hWnd = nullptr;
-		HGLRC m_hGLRC = nullptr;
-#endif // WIN32
 		std::thread m_thread;
 		std::atomic_bool m_bInitRenderContext = { false };
+		std::shared_ptr<DROpenGLContext> m_glContext = nullptr;
 	};
 }
 

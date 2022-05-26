@@ -8,7 +8,10 @@ namespace drsdk
 	}
 	DRFFmpegVideoFrame::~DRFFmpegVideoFrame()
 	{
-		av_frame_free(&m_FFmpegFrame);
+		if (m_FFmpegFrame) {
+			av_frame_unref(m_FFmpegFrame);
+			av_frame_free(&m_FFmpegFrame);
+		}
 	}
 	DRResult DRFFmpegVideoFrame::getImageBuffer(DRImageBuffer& buf)
 	{
@@ -34,7 +37,7 @@ namespace drsdk
 
 	DRPixelFormat DRFFmpegVideoFrame::getPixelFormat() const
 	{
-		return DRPixelFormat();
+		return m_pixFmt;
 	}
 
 	DRResult DRFFmpegVideoFrame::uploadHostMemoryToTexture(uint8_t* data)
@@ -57,4 +60,10 @@ namespace drsdk
 		}
 		return DRResult::DRR_FAIL;
 	}
+
+	AVFrame* DRFFmpegVideoFrame::getAVFrame()
+	{
+		return m_FFmpegFrame;
+	}
+
 }

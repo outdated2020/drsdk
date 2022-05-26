@@ -52,7 +52,6 @@ namespace drsdk
 			glBindTexture(GL_TEXTURE_2D, 0);
 
 			bSuccess = DRWritePng(size, fmt, buffer.data(), path);
-
 		}
 
 		

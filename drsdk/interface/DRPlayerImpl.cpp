@@ -3,7 +3,7 @@
 using namespace drsdk;
 
 DRPlayerInitParam::DRPlayerInitParam() {
-	videoDeocdeType = DRDECODE_VIDEO_TYPE_FFMPEG;
+	videoDeocdeType = DRDECODE_VIDEO_TYPE_FFMPEG_SW;
 	videoRenderType = DRRENDER_VIDEO_TYPE_OPENGL;
 	audioDecodeType = DRDECODE_AUDIO_TYPE_FFMPEG;
 	audioRenderType = DRRENDER_AUDIO_TYPE_WSAAPI;

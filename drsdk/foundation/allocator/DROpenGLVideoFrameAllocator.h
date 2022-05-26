@@ -29,12 +29,12 @@ namespace drsdk
 
 		~DROpenGLVideoFrameAllocator();
 
-		virtual std::shared_ptr<IDRVideoFrame> allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t* data) override;
+		virtual std::shared_ptr<IDRVideoFrame> allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t* buffer) override;
 
 		virtual DRResult deallocVideoFrameBuffer(IDRVideoFrame* frame) override;
 
 	private:
-		unsigned int createOpenGLTexture(DRPixelFormat pixfmt, DRSizei size, const uint8_t* data = nullptr);
+		unsigned int createOpenGLTexture(DRPixelFormat pixfmt, DRSizei size, const uint8_t* buffer);
 
 	private:
 		std::mutex m_mtx;

@@ -5,29 +5,27 @@
 #include <memory>
 #include "DRBasicDef.h"
 #include "DRBaseVideoFrame.h"
-#include "DRBaseAllocator.h"
 
 namespace drsdk
 {
 	class IDRBaseVideoRender
 	{
 	public:
-		IDRBaseVideoRender(std::shared_ptr<IDRBaseAllocater> allocater) : m_allocater(allocater){};
+		IDRBaseVideoRender() {};
 		virtual ~IDRBaseVideoRender() {};
 
-		virtual DRResult init(const char* pVertexShader, const char* pFragmetnShader) = 0;
+		virtual DRResult init() = 0;
 
-		virtual DRResult setBackGroupColor(DRColor<uint8_t> rgba) = 0;
+		virtual DRResult renderTexutre(const std::shared_ptr<IDRVideoFrame>& srcTex, const std::shared_ptr<IDRVideoFrame>& dstTex) { return DRR_OK; };
 
-		virtual DRResult renderTexutre(const std::shared_ptr<IDRVideoFrame> &frame, std::shared_ptr<IDRVideoFrame> &texture) = 0;
-
-		virtual DRResult renderBackGroupColor()= 0;
-
-		virtual DRResult resize(int nWidth, int nHeight) = 0;
-
-	public:
-		DRColor<uint8_t> m_bgColor{ 0,0,0,0 };
-		std::shared_ptr<IDRBaseAllocater> m_allocater = nullptr;
+		/*
+		用于上行纹理并转换成RGBA
+		*/
+		virtual DRResult renderTexture(const std::shared_ptr<IDRVideoFrame>& frame,
+			const std::shared_ptr<IDRVideoFrame>& texture,
+			const std::shared_ptr<IDRBaseAllocater>& glAllocater) {
+			return DRR_OK;
+		};
 	};
 }
 

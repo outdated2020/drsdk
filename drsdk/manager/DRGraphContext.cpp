@@ -4,6 +4,7 @@
 #include "DRGLThread.h"
 #include "DROpenGLVideoFrameAllocator.h"
 #include "DRGraph.h"
+#include "DROpenGLContext.h"
 
 #define SAFE_STOP_AND_DELETE(X) if(X){X->stop(); X = nullptr;}
 #define  SAFE_DELETE(X) if(X){X = nullptr;}
@@ -13,6 +14,8 @@ namespace drsdk
 
 	DRGraphContext::DRGraphContext(const DRGraphContextInitParam& param)
 	{
+		m_glContext = std::make_shared<DROpenGLContext>(param.hWnd);
+
 		DRTaskThreadInitParam taskInitParm = {};
 		taskInitParm.threadName = "task thread";
 		taskInitParm.threadNum = 2;
@@ -22,6 +25,7 @@ namespace drsdk
 		DRGLThreadInitParam glInitParam = {};
 		glInitParam.threadName = "gl render thread";
 		glInitParam.hWnd = param.hWnd;
+		glInitParam.glContext = m_glContext;
 		m_pRenderThread = std::make_shared<DRGLThread>(&glInitParam);
 		m_pRenderThread->start();
 
@@ -100,6 +104,11 @@ namespace drsdk
 		if (iter != msgMap.end()) {
 			(this->*(iter->second))(msg);
 		}
+	}
+
+	std::shared_ptr<DROpenGLContext> DRGraphContext::getGLContext() const
+	{
+		return m_glContext;
 	}
 
 	void DRGraphContext::_infoGraph(const DRMessage& msg)

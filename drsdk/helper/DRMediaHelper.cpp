@@ -118,5 +118,9 @@ namespace drsdk
 
 		return ret;
 	}
+
+	int calcBitsPerPixel(DRPixelFormat fmt) {
+		return 0;
+	}
 }
 

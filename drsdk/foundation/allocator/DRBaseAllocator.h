@@ -5,6 +5,7 @@
 #include <memory>
 #include "DRBasicDef.h"
 #include "DRDecoderBasicDef.h"
+#include "DRBaseVideoFrameDef.h"
 
 namespace drsdk
 {
@@ -16,7 +17,7 @@ namespace drsdk
 		IDRBaseAllocater() {};
 		virtual ~IDRBaseAllocater() {};
 
-		virtual std::shared_ptr<IDRVideoFrame> allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t* data) = 0;
+		virtual std::shared_ptr<IDRVideoFrame> allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t *buffer) = 0;
 
 		virtual DRResult deallocVideoFrameBuffer(IDRVideoFrame *frame) = 0;
 

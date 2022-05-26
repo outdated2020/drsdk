@@ -11,6 +11,10 @@ namespace drsdk
 
 	DROpenGLVideoFrameAllocator::~DROpenGLVideoFrameAllocator()
 	{
+		for (auto iter : m_texPool) {
+			glDeleteBuffers(1, &iter.texId);
+		}
+		m_texPool.clear();
 	}
 
 	DRResult DROpenGLVideoFrameAllocator::deallocVideoFrameBuffer(IDRVideoFrame* frame)
@@ -38,7 +42,7 @@ namespace drsdk
 		return DRR_OK;
 	}
 
-	unsigned int DROpenGLVideoFrameAllocator::createOpenGLTexture(DRPixelFormat pixfmt, DRSizei size, const uint8_t* data)
+	unsigned int DROpenGLVideoFrameAllocator::createOpenGLTexture(DRPixelFormat pixfmt, DRSizei size, const uint8_t* buffer)
 	{
 		unsigned int id = 0;
 		glGenBuffers(1, &id);
@@ -56,6 +60,9 @@ namespace drsdk
 		case drsdk::DRPIXFMT_RGB:
 			glFmt = GL_RGB;
 			break;
+		case drsdk::DRPIXFMT_RED_ALPHA:
+			glFmt = GL_LUMINANCE_ALPHA;
+			break;
 		case drsdk::DRPIXFMT_RGBA:
 			glFmt = GL_RGBA;
 			break;
@@ -69,14 +76,19 @@ namespace drsdk
 		glBindTexture(GL_TEXTURE_2D, id);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexImage2D(GL_TEXTURE_2D, 0, glFmt, size.nWidth, size.nHeight, 0, glFmt, GL_UNSIGNED_BYTE, nullptr);
+		if (buffer) {
+			glTexImage2D(GL_TEXTURE_2D, 0, glFmt, size.nWidth, size.nHeight, 0, glFmt, GL_UNSIGNED_BYTE, buffer);
+		}
+		else {
+			glTexImage2D(GL_TEXTURE_2D, 0, glFmt, size.nWidth, size.nHeight, 0, glFmt, GL_UNSIGNED_BYTE, nullptr);
+		}
 
 		glBindTexture(GL_TEXTURE_2D, 0);
 
 		return id;
 	}
 
-	std::shared_ptr<IDRVideoFrame> drsdk::DROpenGLVideoFrameAllocator::allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t* data)
+	std::shared_ptr<IDRVideoFrame> drsdk::DROpenGLVideoFrameAllocator::allocVideoFrameBuffer(DRPixelFormat pixfmt, DRSizei size, const uint8_t* buffer)
 	{		
 		DROpenGLTextureInfo reqInfo{ (unsigned int)-1, size.nWidth, size.nHeight, pixfmt, false };
 		auto iter = std::find_if(m_texPool.begin(), m_texPool.end(), [&reqInfo](const DROpenGLTextureInfo& info) {
@@ -92,7 +104,7 @@ namespace drsdk
 			param.texId = iter->texId;
 		}
 		else {
-			if (auto id = createOpenGLTexture(pixfmt, size, data)) {
+			if (auto id = createOpenGLTexture(pixfmt, size, buffer)) {
 				param.texId = id;
 				reqInfo.bUsed = true;
 				reqInfo.texId = id;

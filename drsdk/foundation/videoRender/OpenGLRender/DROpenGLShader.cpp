@@ -63,8 +63,13 @@ namespace drsdk
 
 	DRResult DROpenGLShader::setFloat(const std::string& name, float value)
 	{
-		glUniform1f(glGetUniformLocation(m_programID, name.c_str()), value);
+		auto loc = glGetUniformLocation(m_programID, name.c_str());
+		glUniform1f(loc, value);
 		return DRR_OK;
+	}
+
+	int DROpenGLShader::GetAttributeLocation(const std::string& name) {
+		return glGetAttribLocation(m_programID, name.c_str());
 	}
 
 	DRResult DROpenGLShader::bindAttributeLocation(const std::string& name, int value)

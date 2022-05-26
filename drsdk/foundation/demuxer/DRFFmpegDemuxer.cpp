@@ -10,7 +10,26 @@ namespace drsdk
 	{
 		static char buffer[1024] = { 0 };
 		vsnprintf(buffer, 1024, fmt, vl);
-		LOG_DEBUG("%s", buffer);
+		switch (level)
+		{
+		case AV_LOG_DEBUG:
+			LOG_DEBUG("%s", buffer);
+			break;
+		case AV_LOG_WARNING:
+			LOG_WARN("%s", buffer);
+			break;
+		case AV_LOG_INFO:
+			LOG_INFO("%s", buffer);
+			break;
+		case AV_LOG_ERROR:
+			LOG_ERROR("%s", buffer);
+			break;
+		case AV_LOG_FATAL:
+			LOG_ERROR("%s", buffer);
+			break;
+		default:
+			break;
+		}
 	}
 
 	DRFFmpegDemuxer::DRFFmpegDemuxer()
@@ -26,9 +45,9 @@ namespace drsdk
 	{
 		std::lock_guard<std::mutex> lk(m_mtx);
 
-		av_log_set_level(AV_LOG_WARNING);
+		av_log_set_level(AV_LOG_QUIET);
 
-		av_log_set_callback(log_callback);
+		//av_log_set_callback(log_callback);
 
 		if (m_fmtCtx) {
 			avformat_close_input(&m_fmtCtx);

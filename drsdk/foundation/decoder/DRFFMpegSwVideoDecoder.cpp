@@ -19,8 +19,12 @@ namespace drsdk
 		}
 	}
 
-	DRResult DRFFmpegSwVideoDecoder::init(const AVCodecParameters* codecpar)
+	DRResult DRFFmpegSwVideoDecoder::init(const AVCodecParameters* codecpar, DRDecodeType hwType)
 	{
+		if (hwType != DRDECODE_VIDEO_TYPE_FFMPEG_SW) {
+			return DRR_INVALID_PARAM;
+		}
+
 		if (m_pFFCodecCtx) {
 			avcodec_close(m_pFFCodecCtx);
 			avcodec_free_context(&m_pFFCodecCtx);
@@ -29,17 +33,17 @@ namespace drsdk
 
 		m_pFFCodec = avcodec_find_decoder(codecpar->codec_id);
 		if (!m_pFFCodec) {
-			return DRR_INVALID_PARAM;
+			return DRR_CODER_ERROR;
 		}
 
 		m_pFFCodecCtx = avcodec_alloc_context3(m_pFFCodec);
 		if (!m_pFFCodecCtx) {
-			return DRR_INVALID_PARAM;
+			return DRR_CODER_ERROR;
 		}
 		
 		avcodec_parameters_to_context(m_pFFCodecCtx, codecpar);
 
-		m_pFFCodecCtx->thread_count = 4;
+		m_pFFCodecCtx->thread_count = 12;
 
 		int ret = avcodec_open2(m_pFFCodecCtx, m_pFFCodec, nullptr);
 		if (ret < 0) {

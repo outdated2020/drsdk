@@ -36,6 +36,8 @@ namespace drsdk
 
 		virtual DRResult refFFmpegFrame(AVFrame* pFrame);
 
+		virtual AVFrame* getAVFrame();
+
 	private:
 		AVFrame* m_FFmpegFrame = nullptr;
 

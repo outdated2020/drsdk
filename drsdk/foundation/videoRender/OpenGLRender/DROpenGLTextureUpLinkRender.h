@@ -1,0 +1,43 @@
+#ifndef DRSDK_OPENGL_RENDER_H
+#define DRSDK_OPENGL_RENDER_H
+
+#include "DRBaseVideoRender.h"
+#include "DROpenGLShader.h"
+#include "glad/glad.h"
+
+namespace drsdk
+{
+	class DROpenGLTextureUpLinkRender : public IDRBaseVideoRender
+	{
+	public:
+		DROpenGLTextureUpLinkRender();
+
+		virtual ~DROpenGLTextureUpLinkRender();
+
+		virtual DRResult init() override;
+
+		virtual DRResult renderTexutre(const std::shared_ptr<IDRVideoFrame>& srcTex, 
+			const std::shared_ptr<IDRVideoFrame>& dstTex) override;
+
+		DRResult renderTexture(const std::shared_ptr<IDRVideoFrame>& frame, 
+			const std::shared_ptr<IDRVideoFrame>& texture, 
+			const std::shared_ptr<IDRBaseAllocater>& glAllocater) override;
+
+	private:
+		DRResult uplinkYuv420Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater);
+
+		DRResult uplinkNV12Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater);
+
+		DRResult uplinkYuv422Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater);
+
+		DRResult uplinkYuv444Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater);
+
+		DRResult uplinkRgbFrame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater);
+
+	private:
+		//DROpenGLShader m_shader;
+		unsigned int m_VBO = 0, m_VAO = 0;
+	};
+}
+
+#endif //DRSDK_OPENGL_RENDER_H
