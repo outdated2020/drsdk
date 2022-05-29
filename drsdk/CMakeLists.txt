@@ -103,7 +103,7 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
         foundation/audioRender/DRWindowsAudioRender.cpp)
 
     set(DRSDK_GLAD_SRC
-        $(DRSDK_GLAD_SRC)
+        ${DRSDK_GLAD_SRC}
         ${THIRDPARTY_ROOT_DIR}/glad/src/glad_wgl.c
     )
 endif()
