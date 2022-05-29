@@ -5,7 +5,7 @@ extern "C"
 {
 #include "libavutil/hwcontext.h"
 }
-#include <d3d11.h>
+
 #include <chrono>
 
 std::map<AVCodecContext*, AVPixelFormat> pixfmtMap;
@@ -119,12 +119,6 @@ namespace drsdk
 			return DRR_INVALID_STATE;
 		}
 		else if (ret == 0) {
-			ID3D11Texture2D* texture = reinterpret_cast<ID3D11Texture2D*>(avfrm->data[0]);
-			ID3D11Device* dev = nullptr;
-			texture->GetDevice(&dev);
-			D3D11_TEXTURE2D_DESC desc;
-			texture->GetDesc(&desc);
-
 			DRFFmpegVideoFrameParam param;
 			param.allocator = nullptr;
 			param.fmt = DRPixelFormat::DRPIXFMT_YUV420P;

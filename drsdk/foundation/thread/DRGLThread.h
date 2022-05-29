@@ -3,8 +3,6 @@
 
 #include <chrono>
 #include "DRGLThread.h"
-#include "glad/glad.h"
-#include "glad/glad_wgl.h"
 #include "DROpenGLContext.h"
 #ifdef WIN32
 #include <Windows.h>

@@ -79,7 +79,7 @@ link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
 
 set(DRSDK_GLAD_SRC 
     ${THIRDPARTY_ROOT_DIR}/glad/src/glad.c
-    ${THIRDPARTY_ROOT_DIR}/glad/src/glad_wgl.c)
+)
 
 set(DRSDK_INTERFACE_SRC_FILES
     interface/DRSDKImpl.cpp
@@ -101,6 +101,11 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
     set(DRSDK_AUDIO_RENDER_SRC_FILES
         ${DRSDK_AUDIO_RENDER_SRC_FILES}
         foundation/audioRender/DRWindowsAudioRender.cpp)
+
+    set(DRSDK_GLAD_SRC
+        $(DRSDK_GLAD_SRC)
+        ${THIRDPARTY_ROOT_DIR}/glad/src/glad_wgl.c
+    )
 endif()
 
 set(DRSDK_SHADER_SRC_FILES
