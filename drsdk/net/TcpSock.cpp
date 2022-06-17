@@ -58,8 +58,14 @@ bool TcpSocket::CloseSock()
 {
 	if (m_connectStat == CSEstablished)
 	{
+		
+#ifdef _WIN32
 		shutdown(m_sock, SD_BOTH);
 		closesocket(m_sock);
+#else
+		shutdown(m_sock, SHUT_RDWR);
+		close(m_sock);
+#endif
 		if (m_acceptCount > 0)
 		{
 			m_connectStat = CSWaitClose;
@@ -81,7 +87,7 @@ void TcpSocket::onCloseSock()
 		m_pHandler->onClose(this);
 	}
 	m_connectStat = CSUninitialize;
-	m_sock = INVALID_SOCKET;
+	m_sock = -1;
 	if(m_deleteFlag != SockDelUninitialize)
 	{
 		DestorySocket(this);

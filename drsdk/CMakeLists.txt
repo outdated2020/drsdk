@@ -124,6 +124,7 @@ set(DRSDK_DEMUXER_SRC_FILES
 
 set(DRSDK_NET_SRC_FILES
     net/SockBase.cpp
+	net/TcpSock.cpp
     net/iocp/AutoBuffer.cpp
     net/iocp/PerIoContext.cpp
     net/iocp/SelectorIOCP.cpp)

@@ -1,6 +1,13 @@
 #ifndef _TCP_SOCK_H_
 #define _TCP_SOCK_H_
 
+#ifdef _WIN32
+
+#else
+#include<sys/socket.h>
+#include<unistd.h>
+#endif
+
 #include "SockBase.h"
 #include "SelectorBase.h"
 
