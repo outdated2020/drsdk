@@ -2,9 +2,11 @@
 #define _SOCK_BASE_H_
 #include <string>
 #include <atomic>
+#include "DRLog.h"
 #include "SockDef.h"
 
 class SockHandler;
+using namespace drsdk;
 
 enum ConnectStatus
 {

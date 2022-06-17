@@ -26,7 +26,7 @@ namespace drsdk {
         }
     }
     //异步需要设置阻塞队列的长度，同步不需要设置
-    bool DRLog::init(const char* file_name, int close_log, int max_file, int log_buf_size, int split_lines, int max_queue_size)
+    bool DRLog::init(const char* file_name, int close_log, int console_log, int max_file, int log_buf_size, int split_lines, int max_queue_size)
     {
         if (m_is_init_ok ||
             nullptr == file_name || strnlen(file_name, 11) == 0)
@@ -44,6 +44,7 @@ namespace drsdk {
         }
 
         m_close_log = close_log;
+		m_console_log = console_log;
         m_log_buf_size = log_buf_size;
         m_buf = new char[m_log_buf_size];
         memset(m_buf, '\0', m_log_buf_size);
@@ -79,79 +80,85 @@ namespace drsdk {
         return true;
     }
 
-    void DRLog::write_log(int level, const char* format, ...)
-    {
-        if (m_close_log) return;
+	void DRLog::write_log(int level, const char* format, ...)
+	{
+		if (m_close_log) return;
 
-        timeb timer;
-        ftime(&timer);
-        struct tm* sysTime = localtime(&timer.time);
-        struct tm my_tm = *sysTime;
-        char s[16] = { 0 };
-        switch (level)
-        {
-        case 0:
-            strcpy(s, "[debug]:");
-            break;
-        case 1:
-            strcpy(s, "[info]:");
-            break;
-        case 2:
-            strcpy(s, "[warn]:");
-            break;
-        case 3:
-            strcpy(s, "[erro]:");
-            break;
-        default:
-            strcpy(s, "[info]:");
-            break;
-        }
-        //写入一个log，对m_count++, m_split_lines最大行数
-        m_mutex.lock();
-        m_count++;
+		timeb timer;
+		ftime(&timer);
+		struct tm* sysTime = localtime(&timer.time);
+		struct tm my_tm = *sysTime;
+		char s[16] = { 0 };
+		switch (level)
+		{
+		case 0:
+			strcpy(s, "[debug]:");
+			break;
+		case 1:
+			strcpy(s, "[info]:");
+			break;
+		case 2:
+			strcpy(s, "[warn]:");
+			break;
+		case 3:
+			strcpy(s, "[erro]:");
+			break;
+		default:
+			strcpy(s, "[info]:");
+			break;
+		}
+		//写入一个log，对m_count++, m_split_lines最大行数
+		m_mutex.lock();
+		m_count++;
 
-        if (m_today != my_tm.tm_mday || m_count % m_split_lines == 0) //everyday log
-        {
+		if (m_today != my_tm.tm_mday || m_count % m_split_lines == 0) //everyday log
+		{
 
-            char new_log[256] = { 0 };
-            fflush(m_fp);
-            fclose(m_fp);
-            char tail[16] = { 0 };
+			char new_log[256] = { 0 };
+			fflush(m_fp);
+			fclose(m_fp);
+			char tail[16] = { 0 };
 
-            snprintf(tail, 16, "%d_%02d_%02d_", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday);
+			snprintf(tail, 16, "%d_%02d_%02d_", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday);
 
-            if (m_today != my_tm.tm_mday)
-            {
-                snprintf(new_log, 255, "%s%s%s", dir_name, tail, log_name);
-                m_today = my_tm.tm_mday;
-                m_count = 0;
-            }
-            else
-            {
-                snprintf(new_log, 255, "%s%s%s.%lld", dir_name, tail, log_name, m_count / m_split_lines);
-            }
-            m_fp = fopen(new_log, "a");
-        }
+			if (m_today != my_tm.tm_mday)
+			{
+				snprintf(new_log, 255, "%s%s%s", dir_name, tail, log_name);
+				m_today = my_tm.tm_mday;
+				m_count = 0;
+			}
+			else
+			{
+				snprintf(new_log, 255, "%s%s%s.%lld", dir_name, tail, log_name, m_count / m_split_lines);
+			}
+			m_fp = fopen(new_log, "a");
+		}
 
-        m_mutex.unlock();
+		m_mutex.unlock();
 
-        va_list valst;
-        va_start(valst, format);
+		va_list valst;
+		va_start(valst, format);
 
-        std::string log_str;
-        m_mutex.lock();
+		std::string log_str;
+		m_mutex.lock();
 
-        //写入的具体时间内容格式
-        int n = snprintf(m_buf, 48, "%d-%02d-%02d %02d:%02d:%02d%06d %s ",
-            my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday,
-            my_tm.tm_hour, my_tm.tm_min, my_tm.tm_sec, timer.millitm, s);
+		//写入的具体时间内容格式
+		int n = snprintf(m_buf, 48, "%d-%02d-%02d %02d:%02d:%02d%06d %s ",
+			my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday,
+			my_tm.tm_hour, my_tm.tm_min, my_tm.tm_sec, timer.millitm, s);
 
-        int m = vsnprintf(m_buf + n, m_log_buf_size - 1, format, valst);
-        m_buf[n + m] = '\n';
-        m_buf[n + m + 1] = '\0';
-        log_str = m_buf;
+		int m = vsnprintf(m_buf + n, m_log_buf_size - 1, format, valst);
+		m_buf[n + m] = '\n';
+		m_buf[n + m + 1] = '\0';
+		log_str = m_buf;
 
-        m_mutex.unlock();
+		m_mutex.unlock();
+
+		if (level >= m_console_log)
+		{ 
+			printf(log_str.c_str());
+			fflush(stdout);
+		}
 
         if (m_is_async && !m_log_queue->full())
         {

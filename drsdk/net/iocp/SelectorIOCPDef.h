@@ -14,40 +14,6 @@
 #define MAX_POST_ACCEPT 10
 #define EXIT_SIGNAL NULL
 
-#define LINFO  0
-#define LDEBUG 1
-#define LERROR 2
-#define LWARN  3
-
-#include <sstream>
-#define LOG(level, msg) {\
-	LOG_##level(msg)\
-}\
-
-#define LOG_LINFO(msg) { \
-	std::stringstream ss; \
-	ss << msg; \
-	std::cout << "[Info] " << ss.str() << std::endl;\
-}\
-
-#define LOG_LDEBUG(msg) { \
-	std::stringstream ss; \
-	ss << msg; \
-	std::cout << "[Debug] " << ss.str() << std::endl;\
-}\
-
-#define LOG_LERROR(msg) { \
-	std::stringstream ss; \
-	ss << msg; \
-	std::cout << "[Error] " << ss.str() << std::endl;\
-}\
-
-#define LOG_LWARN(msg) { \
-	std::stringstream ss; \
-	ss << msg; \
-	std::cout << "[Warning] " << ss.str() << std::endl;\
-}\
-
 struct SockKeepAliveParam
 {
 	bool keepalive;

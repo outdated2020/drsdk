@@ -53,9 +53,10 @@ public:
 		SockContext* pSockCtx = static_cast<SockContext*>(s->GetSockCtx());
 		char peerAddrBuf[32] = { 0 }; //255.255.255.255:36660
 		inet_ntop(AF_INET, &pSockCtx->remoteAddr.sin_addr, peerAddrBuf, sizeof(peerAddrBuf));
-		LOG(LINFO, "closed peer " << peerAddrBuf << ":" << ntohs(pSockCtx->remoteAddr.sin_port) << " disconnect!");
+		LOG_DEBUG("closed peer %s:%d disconnect!",peerAddrBuf, ntohs(pSockCtx->remoteAddr.sin_port));
 		static std::atomic<int> disconnect_count = 1;
-		LOG(LINFO, "disconnect_count:" << disconnect_count++);
+		LOG_INFO("closed peer %s:%d disconnect!",peerAddrBuf, ntohs(pSockCtx->remoteAddr.sin_port));
+		LOG_DEBUG("disconnect_count:%d", disconnect_count++);
 	}
 	virtual SockBase* OnConnection(SockBase* s, uint64_t socket, SockIoType sockIoType, int32_t error)
 	{

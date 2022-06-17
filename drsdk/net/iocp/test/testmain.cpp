@@ -10,6 +10,8 @@
 
 int main(int argc, char** argv)
 {
+	auto log = DRLog::get_instance();
+	auto ret = log->init("E:/sdk/drsdk/net/iocp/test/build/Debug/my.log", 0);
 #ifdef _WIN32
 	doctest::Context context;
 

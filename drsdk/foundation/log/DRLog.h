@@ -7,6 +7,12 @@
 #include <mutex>
 #include "DRBlockQueue.h"
 
+#define LOG_LEVEL_DEBUG		0 
+#define LOG_LEVEL_INFO		1
+#define LOG_LEVEL_WARN		2
+#define LOG_LEVEL_ERROR		3
+#define LOG_LEVEL_FATAL		4
+
 namespace drsdk {
     class DRLog
     {
@@ -22,7 +28,7 @@ namespace drsdk {
             DRLog::get_instance()->async_write_log();
         }
 
-        bool init(const char* file_name, int close_log, int max_log_size = 10 * 1024 * 1024, int log_buf_size = 8192, int split_lines = 5000000, int max_queue_size = 0);
+        bool init(const char* file_name, int close_log, int console_log = LOG_LEVEL_INFO, int max_log_size = 10 * 1024 * 1024, int log_buf_size = 8192, int split_lines = 5000000, int max_queue_size = 0);
 
         void write_log(int level, const char* format, ...);
 
@@ -57,12 +63,13 @@ namespace drsdk {
         bool m_is_async;                  //是否同步标志位
         std::mutex m_mutex;
         int m_close_log; //关闭日志
+		int m_console_log;//控制台日志
     };
 
-#define LOG_DEBUG(format, ...) do {DRLog::get_instance()->write_log(0, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
-#define LOG_INFO(format, ...)  do {DRLog::get_instance()->write_log(1, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
-#define LOG_WARN(format, ...)  do {DRLog::get_instance()->write_log(2, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
-#define LOG_ERROR(format, ...) do {DRLog::get_instance()->write_log(3, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_DEBUG(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_DEBUG, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_INFO(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_INFO, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_WARN(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_WARN, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_ERROR(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_ERROR, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
 
 }
 
