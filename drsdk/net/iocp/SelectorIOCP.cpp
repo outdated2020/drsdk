@@ -360,46 +360,6 @@ IO_HANDLE SelectorIOCP::Connect(const std::string& ip, short port, bool async)
 	//return (void*)pConnectCtx;
 }
 
-int32_t SelectorIOCP::DisconnectConnect(SockBase* s)
-{	
-	SockContext* pSockCtx = static_cast<SockContext*>(s->GetSockCtx());
-	if(pSockCtx == nullptr)
-	{
-		return -1;
-	}
-	if (pSockCtx->sockIoType == SockIoType::SockIoTypeListen)
-	{
-		auto iter = pSockCtx->acceptIoCtxList.begin();
-		while (iter != pSockCtx->acceptIoCtxList.end())
-		{
-			closesocket((*iter)->acceptSock);
-			iter++;
-		}
-	}
-	while(1)
-	{
-		if (pSockCtx->sendIoCtx->GetRefCnt() == 0)
-		{
-			shutdown(s->m_sock, SHUTDOWN_FORCE_SELF);
-			break;
-		}
-	}
-
-	// if (pSockCtx->sockIoType == SockIoType::SockIoTypeAccept)
-	// {
-	// 	RemoveClientCtx(pSockCtx);
-	// }
-	// else if (pSockCtx->sockIoType == SockIoType::SockIoTypeConnect)
-	// {
-	// 	RemoveServerCtx(pSockCtx);
-	// }
-	// else
-	// {
-	// 	return -2;
-	// }
-	return 0;
-}
-
 void SelectorIOCP::SetKeepAlive(bool keepalive, int time, int interval)
 {
 	m_keepaliveParam.keepalive = keepalive;
@@ -838,7 +798,6 @@ bool SelectorIOCP::DoSend(SockBase* s, SockContext* pSockCtx, IoContext* pSendIo
 			ReleaseClientContext(pSockCtx);
 		}
 	}
-	pSockCtx->sendIoCtx->UnRefIo();
 	return true;
 }
 
@@ -849,7 +808,6 @@ void SelectorIOCP::PostMsg(PostMsgKey msg,  void* ptr)
 
 bool SelectorIOCP::DoPostAccept(SockContext* pListenSockCtx, SOCKET ListenSock, eSockType sockType, AcceptIoContext* pAcceptIoCtx)
 {
-	pAcceptIoCtx->AddIoRef();
 	do
 	{		
 		if(!pListenSockCtx || INVALID_SOCKET == ListenSock)
@@ -890,7 +848,6 @@ bool SelectorIOCP::DoPostAccept(SockContext* pListenSockCtx, SOCKET ListenSock, 
 		return true;
 	} while (0);
 
-	pAcceptIoCtx->UnRefIo();
 	return false;
 }
 

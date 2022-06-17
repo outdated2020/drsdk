@@ -28,15 +28,10 @@ public:
 	IoContext(ePostType type);
 	virtual ~IoContext();
 	virtual void ResetBuffer();
-	IoContext* AddIoRef();
-	void UnRefIo();
-	int GetRefCnt();
 public:
 	OVERLAPPED			overlapped;
 	ePostType			postType;
 	WSABUF				wsaBuf;
-private:
-	std::atomic<int>	refCnt;
 };
 
 struct AcceptIoContext : public IoContext
@@ -70,22 +65,6 @@ struct ConnectIoContext : public IoContext
 	ConnectIoContext(SOCKET connectSock = INVALID_SOCKET);
 	~ConnectIoContext();
 	void ResetBuffer();
-};
-
-class AutoIoContex
-{
-public:
-	AutoIoContex(IoContext*p)
-	{
-		p->AddIoRef();
-		pIoCtx = p;
-	}
-	~AutoIoContex()
-	{
-		pIoCtx->UnRefIo();
-	}
-private:
-	IoContext* pIoCtx;
 };
 
 #endif

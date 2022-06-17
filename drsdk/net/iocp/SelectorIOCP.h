@@ -43,7 +43,6 @@ public:
 	virtual void SetKeepAlive(bool keepalive, int time, int interval);
 	virtual short Listen(SockBase* s,const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
 	virtual IO_HANDLE Connect(const std::string& ip, short port, bool async);
-	virtual int32_t DisconnectConnect(SockBase* s);
 	
 	virtual bool SendData(SockBase* s, const uint8_t* data, int32_t size);
 	virtual bool SendData(SockBase* s, const std::string& data);
