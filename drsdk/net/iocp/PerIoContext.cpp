@@ -3,6 +3,7 @@
 
 IoContext::IoContext(ePostType type) 
 	: postType(type)
+	, refCnt(0)
 {
 	memset(&overlapped, 0, sizeof(OVERLAPPED));
 }
@@ -15,6 +16,22 @@ IoContext::~IoContext()
 void IoContext::ResetBuffer()
 {
 	memset(&overlapped, 0, sizeof(OVERLAPPED));
+}
+
+IoContext* IoContext::AddIoRef()
+{
+	refCnt++;
+	return this;
+}
+
+void IoContext::UnRefIo()
+{
+	refCnt--;
+}
+
+int IoContext::GetRefCnt()
+{
+	return refCnt;
 }
 
 AcceptIoContext::AcceptIoContext(SOCKET acceptSocket)

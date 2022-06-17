@@ -1,42 +1,114 @@
 #ifndef _SOCK_BASE_H_
 #define _SOCK_BASE_H_
 #include <string>
+#include <atomic>
 #include "SockDef.h"
 
 class SockHandler;
 
-	uint32_t	m_ip;
-	uint32_t	m_timeout;
-	int32_t		m_sock;
-	uint16_t	m_port;
-	bool		m_enable;
-	eSockType	m_sockType;
+enum ConnectStatus
+{
+	CSUninitialize,
+	CSEstablished,
+	CSWaitClose,
+	CSWaitClear,
+};
 
-	SockHandler* m_pHandler;
+enum SockIoType
+{
+	SockIoTypeUnknow = -1,
+	SockIoTypeAccept = 0,
+	SockIoTypeConnect = 1,
+	SockIoTypeListen = 2,
+	SockIoTypeKeepAlive = 3,
+};
+
+enum SockDeleteFlag
+{
+	SockDelUninitialize,
+	SockDelNomal,
+	SockDelNeed,
+	SockDelClose
+};
+
 class SockBase
 {
 public:
-	SockBase():m_ip(0),m_timeout(0),m_sock(-1),m_port(0),m_enable(true),m_sockType(SOCK_TYPE_UNKNOW),m_pHandler(NULL){};
-	SockBase(eSockType type):m_ip(0),m_timeout(0),m_sock(-1),m_port(0),m_enable(true),m_sockType(type),m_pHandler(NULL){};
-	virtual ~SockBase() {};
+	SockBase()
+		: m_sock(-1)
+		, m_ip(0)
+		, m_timeout(0)
+		, m_port(0)
+		, m_enable(true)
+		, m_sockType(SOCK_TYPE_UNKNOW)
+		, m_connectStat(CSUninitialize)
+		, m_acceptCount(0)
+		, m_pHandler(nullptr)
+		, m_pSockCtx(nullptr)
+		, m_deleteFlag(SockDelUninitialize)
+	{
+	}
+
+	SockBase(eSockType type)
+		: m_sock(-1)
+		, m_ip(0)
+		, m_timeout(0)
+		, m_port(0)
+		, m_enable(true)
+		, m_sockType(type)
+		, m_connectStat(CSUninitialize)
+		, m_acceptCount(0)
+		, m_pHandler(nullptr)
+		, m_pSockCtx(nullptr)
+		, m_deleteFlag(SockDelUninitialize)
+	{
+	}
+	virtual ~SockBase()
+	{
+		
+	}
 public:
 	virtual void CloseTimeout(uint32_t tNow) = 0;
 	virtual int  onReadSock() = 0;
 	virtual int  onWriteSock() = 0;
 	virtual void onError() = 0;
-	virtual void onCloseScok() = 0;
+	virtual void onCloseSock() = 0;
 	virtual int  SendBin(uint32_t ip, uint16_t port, const std::string& data) = 0;
+	virtual bool CloseSock() = 0;
+	virtual void onClear() = 0;
+	virtual SockBase* onConnect(uint64_t sock, bool accept) = 0;
 
-	virtual void SetTimeout(uint32_t ms) { m_timeout = ms; };
+	virtual void SetTimeout(uint32_t ms)
+	{
+		m_timeout = ms;
+	}
+	void SetSocketHandler(SockHandler* pHandler)
+	{
+		m_pHandler = pHandler;
+	}
+	void SetSockCtx(void* pSockCtx)
+	{
+		m_pSockCtx = pSockCtx;
+	}
+	void* GetSockCtx()
+	{
+		return m_pSockCtx;
+	}
 public:
-	uint32_t	m_ip;
-	uint32_t	m_timeout;
-	int32_t		m_sock;
-	uint16_t	m_port;
-	bool		m_enable;
-	eSockType	m_sockType;
+	uint64_t		m_sock;
+	uint32_t		m_ip;
+	uint32_t		m_timeout;
+	uint16_t		m_port;
+	bool			m_enable;
+	eSockType		m_sockType;
+	ConnectStatus 	m_connectStat;
+	std::atomic_int m_acceptCount;
 
-	SockHandler* m_pHandler;
+	SockHandler* 	m_pHandler;
+protected:
+	SockDeleteFlag	m_deleteFlag;
+private:
+	void*			m_pSockCtx;
 };
 
 class SockHandler

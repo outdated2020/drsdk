@@ -2,6 +2,7 @@
 #define _PER_IO_CONTEXT_H_
 #ifdef _WIN32
 #include <WinSock2.h>
+#include <atomic>
 
 #define MAX_BUFFER_LEN (2 << 12)
 
@@ -21,22 +22,28 @@ enum ePostRes
 	PostResInvalidSocket
 };
 
-struct IoContext
+class IoContext
 {
-	OVERLAPPED	overlapped;
-	ePostType	postType;
-	WSABUF		wsaBuf;
-
+public:
 	IoContext(ePostType type);
-	~IoContext();
-	void ResetBuffer();
+	virtual ~IoContext();
+	virtual void ResetBuffer();
+	IoContext* AddIoRef();
+	void UnRefIo();
+	int GetRefCnt();
+public:
+	OVERLAPPED			overlapped;
+	ePostType			postType;
+	WSABUF				wsaBuf;
+private:
+	std::atomic<int>	refCnt;
 };
 
 struct AcceptIoContext : public IoContext
 {
 	SOCKET	acceptSock;
-	bool    keepalive;
-	int     time;
+	bool	keepalive;
+	int		time;
 	int		interval;
 	BYTE	acceptBuf[MAX_BUFFER_LEN];
 
@@ -65,5 +72,22 @@ struct ConnectIoContext : public IoContext
 	void ResetBuffer();
 };
 
+class AutoIoContex
+{
+public:
+	AutoIoContex(IoContext*p)
+	{
+		p->AddIoRef();
+		pIoCtx = p;
+	}
+	~AutoIoContex()
+	{
+		pIoCtx->UnRefIo();
+	}
+private:
+	IoContext* pIoCtx;
+};
+
 #endif
+
 #endif

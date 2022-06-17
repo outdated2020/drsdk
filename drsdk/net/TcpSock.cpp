@@ -1,22 +1,25 @@
 #include "TcpSock.h"
 
+#ifdef _WIN32
+#include "iocp/SelectorIOCP.h"
+#else
+#endif
+
 TcpSocket::TcpSocket()
-	: m_selector(nullptr)
+	: SockBase(SOCK_TYPE_TCP)
+	, m_selector(nullptr)
 {
 #ifdef _WIN32
-	m_selector = new SelectorIOCP(SOCK_TYPE_TCP);
+	m_selector = SelectorIOCP::GetInstance();
 #else
 
 #endif
+	m_selector->Init();
+	m_selector->Start();
 }
 
 TcpSocket::~TcpSocket()
 {
-	if(m_selector)
-	{
-		delete m_selector;
-		m_selector = nullptr;
-	}
 }
 
 void TcpSocket::SetKeepAlive(bool keepalive, int time, int interval)
@@ -26,20 +29,67 @@ void TcpSocket::SetKeepAlive(bool keepalive, int time, int interval)
 
 short TcpSocket::Listen(const std::string& ip, short port, bool tryNext)
 {
-	return this->Listen(ip, port, DEFAULT_MAX_CONNECTION_CNT, tryNext, 1);
+	return Listen(ip, port, DEFAULT_MAX_CONNECTION_CNT, tryNext, 1);
 }
 
 short TcpSocket::Listen(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep)
 {
-	return m_selector->Listen(ip, port, maxConnectionCnt, tryNext, tryStep);
+	return m_selector->Listen(this, ip, port, maxConnectionCnt, tryNext, tryStep);
 }
 
-IO_HANDLE TcpSocket::Connect(const std::string& ip, short port, bool async = true)
+IO_HANDLE TcpSocket::Connect(const std::string& ip, short port, bool async)
 {
 	return m_selector->Connect(ip, port, async);
 }
 
-int32_t TcpSocket::CloseConnect(IO_HANDLE pHandle)
+SockBase* TcpSocket::onConnect(uint64_t sock, bool accept)
 {
-	return m_selector->CloseConnect(pHandle);
+	TcpSocket* tcpSock = nullptr;
+	if(accept)
+	{
+		tcpSock = AllocSocket();
+		tcpSock->m_deleteFlag = SockDelNomal;
+		tcpSock->m_sock = sock;
+	}
+	return tcpSock;
+}
+
+bool TcpSocket::CloseSock()
+{
+	if (m_connectStat == CSEstablished)
+	{
+		shutdown(m_sock, SD_BOTH);
+		closesocket(m_sock);
+		if (m_acceptCount > 0)
+		{
+			m_connectStat = CSWaitClose;
+		}
+		else
+		{
+			m_connectStat = CSWaitClear;
+			m_selector->PostMsg(PMSG_ACCEPT_CLOSE, this);
+		}
+		return true;
+	}
+	return false;
+}
+
+void TcpSocket::onCloseSock()
+{
+	if (m_pHandler)
+	{
+		m_pHandler->onClose(this);
+	}
+	m_connectStat = CSUninitialize;
+	m_sock = INVALID_SOCKET;
+	if(m_deleteFlag != SockDelUninitialize)
+	{
+		DestorySocket(this);
+	}
+}
+
+void TcpSocket::onClear()
+{
+	m_connectStat = CSWaitClear;
+	m_selector->PostMsg(PMSG_ACCEPT_CLOSE, this);
 }

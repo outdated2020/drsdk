@@ -17,12 +17,9 @@ else()
 endif()
 set(CMAKE_CXX_STANDARD 17)
 
-set(CMAKE_CXX_FLAGS_DEBUG "$ENV{CXXFLAGS} -O0 -Wall -g2 -ggdb")  
-set(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS} -Os -Wall -s")  
-
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
-include_directories(${PROJECT_SOURCE_DIR}/../../../../thirdparty/doctest ${PROJECT_SOURCE_DIR}/../)
+include_directories(${PROJECT_SOURCE_DIR}/../../../../thirdparty/doctest ${PROJECT_SOURCE_DIR}/../ ${PROJECT_SOURCE_DIR}/../../)
 
 set(TEST_MODULE_FILES ${PROJECT_SOURCE_DIR}/../../../../thirdparty/doctest/parts/doctest.cpp)
 
@@ -31,12 +28,14 @@ set(TEST_SRC_FILES
 	testmain.cpp
 	../AutoBuffer.cpp
 	../PerIoContext.cpp
-	../SelectorIOCP.cpp)
+	../SelectorIOCP.cpp
+	../../TcpSock.cpp
+)
 
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
 
 if(WIN32)
-    link_libraries(Ws2_32.lib)
+	link_libraries(Ws2_32.lib)
 endif()
 
 add_executable(testIOCP ${TEST_SRC_FILES})

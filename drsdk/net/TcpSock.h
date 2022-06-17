@@ -3,10 +3,7 @@
 
 #include "SockBase.h"
 #include "SelectorBase.h"
-#ifdef _WIN32
-#include "iocp/SelectorIOCP.h"
-#else
-#endif
+
 class TcpSocket : public SockBase
 {
 public:
@@ -17,9 +14,32 @@ public:
 	short Listen(const std::string& ip, short port, bool tryNext);
 	short Listen(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
 	IO_HANDLE Connect(const std::string& ip, short port, bool async = true);
-	int32_t CloseConnect(IO_HANDLE pHandle);
+
+	virtual SockBase* onConnect(uint64_t sock, bool accept);
+
+	virtual bool CloseSock();
+	virtual void onClear();
+	virtual void CloseTimeout(uint32_t tNow) {};
+	virtual int  onReadSock() { return 0; };
+	virtual int  onWriteSock() { return 0; };
+	virtual void onError() {};
+	virtual void onCloseSock();
+	virtual int  SendBin(uint32_t ip, uint16_t port, const std::string& data) { return 0; };
+protected:
+	static TcpSocket* AllocSocket()
+	{
+		return new TcpSocket;
+	}
+	static void DestorySocket(TcpSocket* s)
+	{
+		if(s)
+		{
+			delete s;
+			s = nullptr;
+		}
+	}
 private:
-	SelectorBase* m_selector;
+	SelectorBase* 	m_selector;
 };
 
 #endif 

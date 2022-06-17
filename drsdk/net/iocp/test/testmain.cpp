@@ -1,10 +1,12 @@
 #include <iostream>
 
+#include "TcpSock.h"
 #include "SelectorIOCP.h"
 #include "doctest.h"
 
 
 #define DOCTEST_CONFIG_IMPLEMENT
+
 
 int main(int argc, char** argv)
 {
@@ -40,46 +42,53 @@ int main(int argc, char** argv)
 }
 
 #ifdef _WIN32
-TEST_CASE("check init")
-{
-	SelectorIOCP iocp;
-	CHECK(iocp.Start() != 0);
-	CHECK(iocp.Stop() != 0);
-	CHECK(iocp.Uninit() != 0);
+// TEST_CASE("check init")
+// {
+// 	SelectorIOCP iocp(SOCK_TYPE_TCP);
+// 	CHECK(iocp.Start() != 0);
+// 	CHECK(iocp.Stop() != 0);
+// 	CHECK(iocp.Uninit() != 0);
 
-	CHECK(iocp.Init() == 0);
-	CHECK(iocp.Start() == 0);
-	CHECK(iocp.Stop() == 0);
-	CHECK(iocp.Uninit() == 0);
-}
+// 	CHECK(iocp.Init() == 0);
+// 	CHECK(iocp.Start() == 0);
+// 	CHECK(iocp.Stop() == 0);
+// 	CHECK(iocp.Uninit() == 0);
+// }
+
+ TEST_CASE("check listen")
+ {
+ 	TcpSocket tcp;
+ 	auto listenPort = tcp.Listen("0", 8888, 10000, true, 1);
+	CHECK(listenPort > 0);
+	getchar();
+	std::cout << "close sock1" << std::endl;
+	tcp.CloseSock();
+	std::cout << "close sock2" << std::endl;
+	getchar();
+ 	//CHECK(tcp.CloseSock() == 0);
+ }
+
+// TEST_CASE("check connect")
+// {
+// 	SelectorIOCP iocp(SOCK_TYPE_TCP);
+// 	CHECK(iocp.Init() == 0);
+// 	CHECK(iocp.Start() == 0);
+// 	auto listenPort = iocp.Listen("0", 8888, 10000, true);
+// 	CHECK(listenPort > 0);
+
+// 	auto handle = iocp.Connect("127.0.0.1", listenPort);
+// 	CHECK(handle != nullptr);
+// 	iocp.CloseConnect(handle);
+// 	CHECK(iocp.Stop() == 0);
+// 	CHECK(iocp.Uninit() == 0);
+// }
 
 TEST_CASE("check listen")
 {
-	SelectorIOCP iocp;
-	CHECK(iocp.Init() == 0);
-	CHECK(iocp.Start() == 0);
-	auto listenPort = iocp.Listen("0", 8888, 10000, true);
+	TcpSocket tcp;
+	auto listenPort = tcp.Listen("0", 8888, true);
 	CHECK(listenPort > 0);
-	
-	CHECK(iocp.Listen("0", listenPort, 10000, false) < 0);
-	CHECK(iocp.Listen("0", listenPort, 10000, true) > 0);
-	CHECK(iocp.Stop() == 0);
-	CHECK(iocp.Uninit() == 0);
-}
-
-TEST_CASE("check connect")
-{
-	SelectorIOCP iocp;
-	CHECK(iocp.Init() == 0);
-	CHECK(iocp.Start() == 0);
-	auto listenPort = iocp.Listen("0", 8888, 10000, true);
-	CHECK(listenPort > 0);
-
-	auto handle = iocp.Connect("127.0.0.1", listenPort);
-	CHECK(handle != nullptr);
-	iocp.CloseConnect(handle);
-	CHECK(iocp.Stop() == 0);
-	CHECK(iocp.Uninit() == 0);
+	getchar();
 }
 
 #endif
