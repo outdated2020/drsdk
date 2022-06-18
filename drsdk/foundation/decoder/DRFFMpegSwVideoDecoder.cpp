@@ -71,7 +71,7 @@ namespace drsdk
 		else if (ret == 0) {
 			DRFFmpegVideoFrameParam param;
 			param.allocator = nullptr;
-			param.fmt = DRPixelFormat::DRPIXFMT_YUV420P;
+			param.fmt = convertFromAVPixFmt(static_cast<AVPixelFormat>(avfrm->format));
 			param.size = { avfrm->width, avfrm->height };
 			auto videoFrame = std::make_shared<DRFFmpegVideoFrame>(&param);
 			videoFrame->refFFmpegFrame(avfrm);

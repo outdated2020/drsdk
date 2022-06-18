@@ -43,10 +43,13 @@ namespace drsdk
 
 		switch (index) {
 		case generateShaderIndex(DRPIXFMT_YUV420P, 8, COLORSPACE_REC_709, DRCOL_RANGE_UNSPECIFIED, COLORSPACE_REC_709):
-			shader->init(pYuv420ToRgbaVertexShader.c_str(), pYuv420ToRgbaFragmentShader.c_str());
+			shader->init(pYuv420ToRgbaVertexShader, pYuv420ToRgbaFragmentShader);
 			break;
 		case generateShaderIndex(DRPIXFMT_NV12, 8, COLORSPACE_REC_709, DRCOL_RANGE_UNSPECIFIED, COLORSPACE_REC_709):
-			shader->init(pNV12ToRgbaVertexShader.c_str(), pNV12ToRgbaFragmentShader.c_str());
+			shader->init(pNV12ToRgbaVertexShader, pNV12ToRgbaFragmentShader);
+			break;
+		case generateShaderIndex(DRPIXFMT_YUV422P10LE, 10, COLORSPACE_REC_709, DRCOL_RANGE_UNSPECIFIED, COLORSPACE_REC_709):
+			shader->init(pYuv420ToRgbaVertexShader, pYuv422P10LEToRgbaFragmentShader);
 			break;
 		default:
 			break;

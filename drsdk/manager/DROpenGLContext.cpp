@@ -119,11 +119,11 @@ namespace drsdk
 		pixelDesc.nVersion = 1;
 		pixelDesc.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
 		pixelDesc.iPixelType = PFD_TYPE_RGBA;
-		pixelDesc.cRedBits = 0;
+		pixelDesc.cRedBits = 16;
 		pixelDesc.cRedShift = 0;
-		pixelDesc.cGreenBits = 0;
+		pixelDesc.cGreenBits = 16;
 		pixelDesc.cGreenShift = 0;
-		pixelDesc.cBlueBits = 0;
+		pixelDesc.cBlueBits = 16;
 		pixelDesc.cBlueShift = 0;
 		pixelDesc.cAlphaBits = 0;
 		pixelDesc.cAlphaShift = 0;
@@ -140,6 +140,8 @@ namespace drsdk
 		pixelDesc.dwLayerMask = 0;
 		pixelDesc.dwVisibleMask = 0;
 		pixelDesc.dwDamageMask = 0;
+		pixelDesc.cColorBits = 32;
+		
 
 		INT Format = ::ChoosePixelFormat(m_hDC, &pixelDesc);
 		auto bSuccess = ::SetPixelFormat(m_hDC, Format, &pixelDesc);

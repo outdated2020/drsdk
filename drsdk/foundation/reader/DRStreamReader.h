@@ -25,7 +25,7 @@ namespace drsdk
 		virtual DRResult getSeekFrame(int64_t timestamp, std::shared_ptr<IDRVideoFrame>& frame) override;
 
 	private:
-		virtual DRResult initDecoder(std::shared_ptr<IDRBasePacket>& pkt);
+		virtual DRResult initDecoder(std::shared_ptr<IDRBasePacket>& pkt, bool bEnableHWDecoder = false);
 
 		virtual std::shared_ptr<IDRVideoFrame> decodeOneFrame();
 

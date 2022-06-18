@@ -47,10 +47,15 @@ namespace drsdk
 		unsigned int id = 0;
 		glGenBuffers(1, &id);
 
-		int glFmt = GL_NONE;
+		GLenum format = GL_NONE;
+		GLenum type = GL_UNSIGNED_BYTE;
 		switch (pixfmt){
 		case drsdk::DRPIXFMT_RED:
-			glFmt = GL_RED;
+			format = GL_RED;
+			break;
+		case drsdk::DRPIXFMT_RED16:
+			format = GL_R16;
+			type = GL_UNSIGNED_SHORT;
 			break;
 		case drsdk::DRPIXFMT_NONE:
 		case drsdk::DRPIXFMT_YUV420P:
@@ -58,16 +63,20 @@ namespace drsdk
 		case drsdk::DRPIXFMT_NV21:
 			break;
 		case drsdk::DRPIXFMT_RGB:
-			glFmt = GL_RGB;
+			format = GL_RGB;
 			break;
 		case drsdk::DRPIXFMT_RED_ALPHA:
-			glFmt = GL_LUMINANCE_ALPHA;
+			format = GL_LUMINANCE_ALPHA;
+			break;
+		case drsdk::DRPIXFMT_RED_ALPHA16:
+			format = GL_RG16;
+			type = GL_UNSIGNED_SHORT;
 			break;
 		case drsdk::DRPIXFMT_RGBA:
-			glFmt = GL_RGBA;
+			format = GL_RGBA;
 			break;
 		case drsdk::DRPIXFMT_BGRA:
-			glFmt = GL_BGRA;
+			format = GL_BGRA;
 			break;
 		default:
 			break;
@@ -77,11 +86,16 @@ namespace drsdk
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		if (buffer) {
-			glTexImage2D(GL_TEXTURE_2D, 0, glFmt, size.nWidth, size.nHeight, 0, glFmt, GL_UNSIGNED_BYTE, buffer);
+			glTexImage2D(GL_TEXTURE_2D, 0, format, size.nWidth, size.nHeight, 0, format, type, buffer);
 		}
 		else {
-			glTexImage2D(GL_TEXTURE_2D, 0, glFmt, size.nWidth, size.nHeight, 0, glFmt, GL_UNSIGNED_BYTE, nullptr);
+			glTexImage2D(GL_TEXTURE_2D, 0, format, size.nWidth, size.nHeight, 0, format, type, nullptr);
 		}
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 		glBindTexture(GL_TEXTURE_2D, 0);
 

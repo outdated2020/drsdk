@@ -20,6 +20,8 @@ namespace drsdk
 
 		virtual DRResult decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRVideoFrame>& frame, int64_t timeout = 500000) override;
 
+		virtual bool isHWDecoder() override { return true; }
+
 	private:
 		DRResult initHwDecoder(AVHWDeviceType type = AV_HWDEVICE_TYPE_NONE);
 

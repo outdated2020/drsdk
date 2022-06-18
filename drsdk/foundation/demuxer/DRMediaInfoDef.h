@@ -22,6 +22,7 @@ namespace drsdk
 		DRPixelFormat pix_fmt;
 		DRRational frameRate;
 		DRColorRange colorRange;
+		DRColorSpace colorSpace;
 	};
 
 	struct DRAudioStreamInfo : DRBasicStreamInfo {

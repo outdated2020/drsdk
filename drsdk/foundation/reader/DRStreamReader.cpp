@@ -4,6 +4,18 @@
 #include "DRFFMpegHwVideoDecoder.h"
 #include "DRLog.h"
 
+bool enableHWDecode(AVPixelFormat fmt) {
+	bool bEnable = false;
+	switch (fmt)
+	{
+	case AV_PIX_FMT_YUV420P:
+		bEnable = true;
+	default:
+		break;
+	}
+
+	return bEnable;
+}
 
 namespace drsdk
 {
@@ -44,18 +56,22 @@ namespace drsdk
 		throw std::logic_error("The method or operation is not implemented.");
 	}
 
-	DRResult DRStreamReader::initDecoder(std::shared_ptr<IDRBasePacket>& pkt)
+	DRResult DRStreamReader::initDecoder(std::shared_ptr<IDRBasePacket>& pkt, bool bEnableHWDecoder)
 	{
 		if (m_pDecoder) {
 			return DRR_OK;
 		}
 
-		//m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
-		m_pDecoder = std::make_shared<DRFFmpegHwVideoDecoder>("decoder_1");
 		auto demuxer = pkt->getDemuxer();
-		
-		m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_DX11);
-		//m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
+
+		if (bEnableHWDecoder) {
+			m_pDecoder = std::make_shared<DRFFmpegHwVideoDecoder>("decoder_1");
+			m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_DX11);
+		}
+		else {
+			m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+			m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
+		}
 
 		return DRR_OK;
 	}
@@ -73,15 +89,21 @@ namespace drsdk
 			}
 
 			if (!m_pDecoder) {
-				initDecoder(pkt);
+				initDecoder(pkt, true);
 			}
 
 			ret = m_pDecoder->decode(pkt, frame);
 			if (ret == DRR_NEED_MORE_DATA) {
 				continue;
-			}
-			else if (ret == DRR_OK) {
+			} else if (ret == DRR_OK) {
 				break;
+			}
+			else if (ret == DRR_INVALID_STATE) {
+				if (m_pDecoder->isHWDecoder()) {
+					m_pDecoder = nullptr;
+					initDecoder(pkt, false);
+					m_pDecoder->decode(pkt, frame);
+				}
 			}
 		}
 

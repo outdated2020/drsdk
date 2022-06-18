@@ -10,6 +10,12 @@ namespace drsdk
 		case AV_PIX_FMT_YUV420P:
 			ret = DRPIXFMT_YUV420P;
 			break;
+		case AV_PIX_FMT_YUV420P10LE:
+			ret = DRPIXFMT_YUV420P10LE;
+			break;
+		case AV_PIX_FMT_YUV422P10LE:
+			ret = DRPIXFMT_YUV422P10LE;
+			break;
 		case AV_PIX_FMT_RGBA:
 			ret = DRPIXFMT_RGBA;
 			break;
@@ -30,6 +36,7 @@ namespace drsdk
 		case drsdk::DRPIXFMT_NONE:
 			break;
 		case drsdk::DRPIXFMT_YUV420P:
+			ret = AV_PIX_FMT_YUV420P;
 			break;
 		case drsdk::DRPIXFMT_NV12:
 			ret = AV_PIX_FMT_NV12;

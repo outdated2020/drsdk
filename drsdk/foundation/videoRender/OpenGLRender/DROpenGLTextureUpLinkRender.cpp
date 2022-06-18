@@ -123,6 +123,7 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTexture(const std::shared_ptr
 	case drsdk::DRPIXFMT_YUV420P:
 		uplinkYuv420Frame(frame, texture, glAllocater);
 		break;
+
 	case drsdk::DRPIXFMT_NV12:
 		uplinkNV12Frame(frame, texture, glAllocater);
 		break;
@@ -133,6 +134,9 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTexture(const std::shared_ptr
 	case drsdk::DRPIXFMT_RGBA:
 		break;
 	case drsdk::DRPIXFMT_BGRA:
+		break;
+	case drsdk::DRPIXFMT_YUV422P10LE:
+		uplinkYuv422P10Frame(frame, texture, glAllocater);
 		break;
 	default:
 		break;
@@ -190,6 +194,48 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv420Frame(const std::shared
 	return DRR_OK;
 }
 
+DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv420P10LEFrame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)
+{
+	std::shared_ptr<DROpenGLShader> shader;
+	GLShaderContext ctx;
+	ctx.pixfmt = DRPIXFMT_YUV420P10LE;
+	ctx.nDepthBit = 10;
+	ctx.frmColSpace = COLORSPACE_REC_2020;
+	ctx.canvasColSpace = COLORSPACE_REC_2020;
+	ctx.frmColRange = DRCOL_RANGE_UNSPECIFIED;
+	DROpenGLShaderFactory::getOpenGLShader(ctx, shader);
+	shader->use();
+	init();
+
+	auto size = frame->getFrameSize();
+	DRImageBuffer buffer;
+	frame->getImageBuffer(buffer);
+	std::shared_ptr<DROpenGLVideoFrame> tex_y = nullptr, tex_u = nullptr, tex_v = nullptr;
+	tex_y = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size, buffer.data[0]));
+	tex_u = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size / 2, buffer.data[1]));
+	tex_v = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size / 2, buffer.data[2]));
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, tex_y->getTextureId());
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth, size.nHeight, GL_RED, GL_UNSIGNED_BYTE, buffer.data[0]);
+	shader->setInt("tex_y", 0);
+
+	glActiveTexture(GL_TEXTURE1);
+	glBindTexture(GL_TEXTURE_2D, tex_u->getTextureId());
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth / 2, size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[1]);
+	shader->setInt("tex_u", 1);
+
+	glActiveTexture(GL_TEXTURE2);
+	glBindTexture(GL_TEXTURE_2D, tex_v->getTextureId());
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth / 2, size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[2]);
+	shader->setInt("tex_v", 2);
+
+	//m_shader.use();
+	glBindVertexArray(m_VAO);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+	return DRR_OK;
+}
+
 DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkNV12Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)
 {
 	std::shared_ptr<DROpenGLShader> shader;
@@ -208,7 +254,7 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkNV12Frame(const std::shared_p
 	frame->getImageBuffer(buffer);
 	std::shared_ptr<DROpenGLVideoFrame> tex_y = nullptr, tex_uv = nullptr;
 	tex_y = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size, buffer.data[0]));
-	tex_uv = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED_ALPHA, size / 2, buffer.data[1]));
+	tex_uv = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED_ALPHA, {size.nWidth / 2, size.nHeight / 2}, buffer.data[1]));
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, tex_y->getTextureId());
@@ -228,6 +274,47 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkNV12Frame(const std::shared_p
 DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv422Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)
 {
 	return DRResult();
+}
+
+DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv422P10Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)
+{
+	std::shared_ptr<DROpenGLShader> shader;
+	GLShaderContext ctx;
+	ctx.pixfmt = DRPIXFMT_YUV422P10LE;
+	ctx.nDepthBit = 10;
+	ctx.frmColSpace = COLORSPACE_REC_709;
+	ctx.canvasColSpace = COLORSPACE_REC_709;
+	ctx.frmColRange = DRCOL_RANGE_UNSPECIFIED;
+	DROpenGLShaderFactory::getOpenGLShader(ctx, shader);
+	shader->use();
+	init();
+
+	auto size = frame->getFrameSize();
+	DRImageBuffer buffer;
+	frame->getImageBuffer(buffer);
+	std::shared_ptr<DROpenGLVideoFrame> tex_y = nullptr, tex_u = nullptr, tex_v = nullptr;
+	tex_y = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED16, size, buffer.data[0]));
+	tex_u = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED16, DRSizei(size.nWidth / 2, size.nHeight), buffer.data[1]));
+	tex_v = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED16, DRSizei(size.nWidth / 2, size.nHeight), buffer.data[2]));
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, tex_y->getTextureId());
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_R16, size.nWidth, size.nHeight, 0, GL_RED, GL_UNSIGNED_SHORT, buffer.data[0]);
+	shader->setInt("tex_y", 0);
+
+	glActiveTexture(GL_TEXTURE1);
+	glBindTexture(GL_TEXTURE_2D, tex_u->getTextureId());
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_R16, size.nWidth / 2, size.nHeight, 0, GL_RED, GL_UNSIGNED_SHORT, buffer.data[1]);
+	shader->setInt("tex_u", 1);
+
+	glActiveTexture(GL_TEXTURE2);
+	glBindTexture(GL_TEXTURE_2D, tex_v->getTextureId());
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_R16, size.nWidth / 2, size.nHeight, 0, GL_RED, GL_UNSIGNED_SHORT, buffer.data[2]);
+	shader->setInt("tex_v", 2);
+
+	glBindVertexArray(m_VAO);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+	return DRR_OK;
 }
 
 DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv444Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)

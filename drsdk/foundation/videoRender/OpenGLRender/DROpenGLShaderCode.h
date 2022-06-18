@@ -5,13 +5,15 @@
 
 namespace drsdk
 {
-	extern const std::string pYuv420ToRgbaVertexShader;
+	extern const char* pYuv420ToRgbaVertexShader;
 
-	extern const std::string pYuv420ToRgbaFragmentShader;
+	extern const char* pYuv420ToRgbaFragmentShader;
 
-	extern const std::string pNV12ToRgbaVertexShader;
+	extern const char* pNV12ToRgbaVertexShader;
 
-	extern const std::string pNV12ToRgbaFragmentShader;
+	extern const char* pNV12ToRgbaFragmentShader;
+
+	extern const char* pYuv422P10LEToRgbaFragmentShader;
 }
 
 #endif // DRSDK_YUV420_TO_RGBA_SHADER_H

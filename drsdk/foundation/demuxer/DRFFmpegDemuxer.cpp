@@ -76,6 +76,9 @@ namespace drsdk
 				info.level = stream->codecpar->level;
 				info.duration = stream->duration;
 				info.pix_fmt = convertFromAVPixFmt(static_cast<AVPixelFormat>(stream->codecpar->format));
+				if (stream->codecpar->color_space == AVColorSpace::AVCOL_SPC_BT709) {
+					info.colorSpace = DRColorSpace::COLORSPACE_REC_709;
+				}
 				
 				this->addVideoInfo(i, info);
 			}
