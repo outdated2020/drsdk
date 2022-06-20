@@ -20,7 +20,7 @@ public:
 	void SetKeepAlive(bool keepalive = true, int time = DEFAULT_TIMEOUT, int interval = DEFAULT_TIMEOUT_INTEVAL);
 	short Listen(const std::string& ip, short port, bool tryNext);
 	short Listen(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
-	IO_HANDLE Connect(const std::string& ip, short port, bool async = true);
+	int32_t Connect(const std::string& ip, short port, bool async = true);
 
 	virtual SockBase* onConnect(uint64_t sock, bool accept);
 

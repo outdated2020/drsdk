@@ -82,6 +82,7 @@ SelectorRes SelectorIOCP::Start()
 	m_nCpuThreadNums = 2 * m_nProcessors;
 	m_phWorkerThreads = new HANDLE[m_nCpuThreadNums];
 
+	LOG_INFO("Start iocp thread's num:%d", m_nCpuThreadNums);
 	for (auto i = 0; i < m_nCpuThreadNums; i++)
 	{
 		WorkerThreadParam* pThreadParams = new WorkerThreadParam;
@@ -116,7 +117,7 @@ SelectorRes SelectorIOCP::Stop()
 		CloseHandle(m_phWorkerThreads[i]);
 		m_phWorkerThreads[i] = nullptr;
 	}
-	ClearClientCtx();
+	ClearSockCtx();
 	delete [] m_phWorkerThreads;
 	m_phWorkerThreads = nullptr;
 	m_bStart = false;
@@ -162,14 +163,7 @@ short SelectorIOCP::Listen(SockBase* s, const std::string& ip, short port, int32
 	SockContext* pListenCtx = new SockContext(SockIoTypeListen);
 	do
 	{
-		if (SOCK_TYPE_TCP == s->m_sockType)
-		{
-			ListenSocket = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, WSA_FLAG_OVERLAPPED);
-		}
-		else
-		{
-			ListenSocket = WSASocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP, nullptr, 0, WSA_FLAG_OVERLAPPED);
-		}
+		ListenSocket = SetSocketProtocol(s->m_sockType);
 
 		if(INVALID_SOCKET == ListenSocket)
 		{
@@ -219,7 +213,7 @@ short SelectorIOCP::Listen(SockBase* s, const std::string& ip, short port, int32
 			break;
 		}
 		LOG_INFO("listen ip:%s, port:%d" , ip.c_str(), m_listenPort);
-		s->m_connectStat = ConnectStatus::CSEstablished;
+		s->SetConnectStatus(ConnectStatus::CSEstablished);
 
 		m_lpfnAcceptEx = GetAcceptExPtr(ListenSocket);
 		if (!m_lpfnAcceptEx)
@@ -241,8 +235,8 @@ short SelectorIOCP::Listen(SockBase* s, const std::string& ip, short port, int32
 			pAcceptIoCtx->keepalive = m_keepaliveParam.keepalive;
 			pAcceptIoCtx->time = m_keepaliveParam.time;
 			pAcceptIoCtx->interval = m_keepaliveParam.interval;
-			pListenCtx->acceptIoCtxList.emplace_back(pAcceptIoCtx);
-			if (!DoPostAccept(pListenCtx, ListenSocket, s->m_sockType, pAcceptIoCtx))
+			pListenCtx->acceptIoCtxList.push_back(pAcceptIoCtx);
+			if (!DoPostAccept(ListenSocket, s->m_sockType, pAcceptIoCtx))
 			{
 				errCode = -8;
 				break;
@@ -267,97 +261,118 @@ short SelectorIOCP::Listen(SockBase* s, const std::string& ip, short port, int32
 		return errCode;
 	}
 
-	ReleaseClientContext(static_cast<SockContext*>(s->GetSockCtx()));
+	ReleaseSockContext(static_cast<SockContext*>(s->GetSockCtx()));
 	s->SetSockCtx(pListenCtx);
 	s->m_sock = ListenSocket;
 	return m_listenPort;
 }
 
-IO_HANDLE SelectorIOCP::Connect(const std::string& ip, short port, bool async)
+int32_t SelectorIOCP::Connect(SockBase* s, const std::string& ip, short port, bool async)
 {
-	return nullptr;
-	//int errCode = -1;
-	//auto pConnectCtx = AllocServerContext();
-	//do
-	//{
-	//	//IPPROTO ipproto = SOCK_TYPE_TCP == m_sockType ? IPPROTO_TCP : IPPROTO_UDP;
-	//	pConnectCtx->sock = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, WSA_FLAG_OVERLAPPED);
+	int errCode = -1;
+	SOCKET connectSocket = INVALID_SOCKET;
+	SockContext *pConnectCtx = nullptr;
+	do
+	{
+		connectSocket = SetSocketProtocol(s->m_sockType);
+		if (INVALID_SOCKET == connectSocket)
+		{
+			LOG_ERROR("Connect WSASocket err:%d", WSAGetLastError());
+			errCode = -1;
+			break;
+		}
 
-	//	if (INVALID_SOCKET == pConnectCtx->sock)
-	//	{
-	//		LOG(LERROR, "WSASocket err:" << WSAGetLastError());
-	//		break;
-	//	}
+		if (NULL == CreateIoCompletionPort((HANDLE)connectSocket, m_hIOCP, (ULONG_PTR)s, 0))
+		{
+			LOG_ERROR("bind iocp err:%d", WSAGetLastError());
+			errCode = -2;
+			break;
+		}
 
-	//	if (NULL == CreateIoCompletionPort((HANDLE)pConnectCtx->sock, m_hIOCP, (ULONG_PTR)pConnectCtx, 0))
-	//	{
-	//		LOG(LERROR, "bind iocp err:" << WSAGetLastError());
-	//		break;
-	//	}
+		sockaddr_in localAddr;
+		memset(&localAddr, 0, sizeof(sockaddr_in));
+		localAddr.sin_family = AF_INET;
+		localAddr.sin_addr.s_addr = htonl(ADDR_ANY);
+		localAddr.sin_port = htons(0);
+		if (SOCKET_ERROR == bind(connectSocket, (struct sockaddr *)&localAddr, sizeof(localAddr)))
+		{
+			errCode = -3;
+			break;
+		}
+		s->SetConnectStatus(ConnectStatus::CSEstablished);
 
-	//	sockaddr_in localAddr;
-	//	memset(&localAddr, 0, sizeof(sockaddr_in));
-	//	localAddr.sin_family = AF_INET;
-	//	localAddr.sin_addr.s_addr = htonl(ADDR_ANY);
-	//	localAddr.sin_port = htons(0);
-	//	if (SOCKET_ERROR == bind(pConnectCtx->sock, (struct sockaddr *)&localAddr, sizeof(localAddr)))
-	//	{
-	//		break;
-	//	}
+		pConnectCtx = AllocSockContext(connectSocket);
+		if (!pConnectCtx)
+		{
+			errCode = -4;
+			break;
+		}
+		int localAddrLen = sizeof(sockaddr_in);
+		if (0 != getsockname(connectSocket, (struct sockaddr *)&pConnectCtx->localAddr, &localAddrLen))
+		{
+			LOG_ERROR("getsockname err:%d", WSAGetLastError());
+			errCode = -5;
+			break;
+		}
 
-	//	int localAddrLen = sizeof(sockaddr_in);
-	//	if (0 != getsockname(pConnectCtx->sock, (struct sockaddr *)&pConnectCtx->localAddr, &localAddrLen))
-	//	{
-	//		LOG(LERROR, "WSASocket err:" << WSAGetLastError());
-	//		break;
-	//	}
+		m_lpfnConnectEx = GetConnectExPtr(connectSocket);
+		if (!m_lpfnConnectEx)
+		{
+			errCode = -6;
+			break;
+		}
 
+		m_lpfnGetAcceptExSockAddrs = GetAcceptExSockaddrsPtr(connectSocket);
+		if (!m_lpfnGetAcceptExSockAddrs)
+		{
+			errCode = -7;
+			break;
+		}
 
-	//	m_lpfnConnectEx = GetConnectExPtr(pConnectCtx->sock);
-	//	if (!m_lpfnConnectEx)
-	//	{
-	//		break;
-	//	}
+		if (m_keepaliveParam.keepalive)
+		{
+			if (!SetKeepAlive(connectSocket, &pConnectCtx->recvIoCtx->overlapped, m_keepaliveParam.time, m_keepaliveParam.interval))
+			{
+				errCode = -8;
+				break;
+			}
+		}
 
-	//	m_lpfnGetAcceptExSockAddrs = GetAcceptExSockaddrsPtr(pConnectCtx->sock);
-	//	if (!m_lpfnGetAcceptExSockAddrs)
-	//	{
-	//		break;
-	//	}
-	//	if (m_keepaliveParam.keepalive)
-	//	{
-	//		if (!SetKeepAlive(pConnectCtx, &pConnectCtx->recvIoCtx->overlapped, m_keepaliveParam.time, m_keepaliveParam.interval))
-	//		{
-	//			break;
-	//		}
-	//	}
-	//	sockaddr_in serverAddr;
-	//	memset(&serverAddr, 0, sizeof(sockaddr_in));
-	//	serverAddr.sin_family = AF_INET;
-	//	serverAddr.sin_addr.s_addr = inet_addr(ip.c_str());
-	//	serverAddr.sin_port = htons(port);
-	//	memcpy(&pConnectCtx->remoteAddr, &serverAddr, sizeof(SOCKADDR_IN));
-	//	DWORD bytes = 0;
-	//	if (!DoPostConnect(pConnectCtx, pConnectCtx->connectIoCtx, serverAddr))
-	//	{
-	//		int err = WSAGetLastError();
-	//		if (WSA_IO_PENDING != err)
-	//		{
-	//			LOG(LERROR, "post connectex failed, err:" << err);
-	//			break;
-	//		}
-	//	}
-	//	errCode = 0;
-	//} while (0);
-	//if (errCode != 0)
-	//{
-	//	delete pConnectCtx;
-	//	pConnectCtx = nullptr;
-	//	return nullptr;
-	//}
-	////如何清理
-	//AddServerCtx(pConnectCtx);
-	//return (void*)pConnectCtx;
+		memset(&pConnectCtx->remoteAddr, 0, sizeof(sockaddr_in));
+		pConnectCtx->remoteAddr.sin_family = AF_INET;
+		pConnectCtx->remoteAddr.sin_addr.s_addr = inet_addr(ip.c_str());
+		pConnectCtx->remoteAddr.sin_port = htons(port);
+		DWORD bytes = 0;
+		if (!DoPostConnect(connectSocket, pConnectCtx->connectIoCtx, pConnectCtx->remoteAddr))
+		{
+			int err = WSAGetLastError();
+			if (WSA_IO_PENDING != err)
+			{
+				LOG_ERROR("post connectex failed, err:%d", err);
+				errCode = -9;
+				break;
+			}
+		}
+
+		errCode = 0;
+	} while (0);
+
+	if (errCode != 0)
+	{
+		if (INVALID_SOCKET != connectSocket)
+		{
+			closesocket(connectSocket);
+			connectSocket = INVALID_SOCKET;
+		}
+		DoClose(pConnectCtx);
+	}
+	else
+	{
+		ReleaseSockContext(static_cast<SockContext*>(s->GetSockCtx()));
+		s->SetSockCtx(pConnectCtx);
+		s->m_sock = connectSocket;
+	}
+	return errCode;
 }
 
 void SelectorIOCP::SetKeepAlive(bool keepalive, int time, int interval)
@@ -393,7 +408,6 @@ bool SelectorIOCP::SendData(SockBase* s, const uint8_t* data, int32_t size)
 		 if (ePostRes::PostResSuccssed != res)
 		 {
 		 	DoClose(pSockCtx);
-		 	ReleaseClientContext(pSockCtx);
 		 	return false;
 		 }
 	}
@@ -431,7 +445,7 @@ DWORD WINAPI SelectorIOCP::Run(LPVOID lpParam)
 	const int threadNum = pParam->nThreadNum;
 	const int threadId  = pParam->nThreadId;
 
-	LOG_ERROR("worker run No:%d, id:%d", threadNum, threadId);
+	LOG_INFO("worker run No:%d, id:%d", threadNum, threadId);
 	while(WAIT_OBJECT_0 != WaitForSingleObject(pIOCP->m_hShutdownEvent, 0))
 	{
 		DWORD dwBytesTransfered = 0;
@@ -518,7 +532,7 @@ DWORD WINAPI SelectorIOCP::Run(LPVOID lpParam)
 					}
 					case ePostType::CONNECT:
 					{
-						pIOCP->DoConnect(pSockCtx, dwBytesTransfered);
+						pIOCP->DoConnect(pSock, pSockCtx, dwBytesTransfered);
 						break;
 					}
 					default:
@@ -559,7 +573,7 @@ bool SelectorIOCP::HandleIoError(SockBase* s, SockContext* pSockCtx, IoContext* 
 	}
 	else if(ERROR_NETNAME_DELETED == err)
 	{
-		OnConnection(pSockCtx->pUser, s->m_sock, pSockCtx->sockIoType, err);
+		OnConnection(s, s->m_sock, pSockCtx->sockIoType, err);
 		if(!DoClose(pSockCtx))
 		{
 			LOG_ERROR("check exception!");
@@ -584,14 +598,18 @@ bool SelectorIOCP::HandleIoError(SockBase* s, SockContext* pSockCtx, IoContext* 
 		inet_ntop(AF_INET, &pSockCtx->localAddr.sin_addr, localAddrBuf, sizeof(localAddrBuf));
 		if (ERROR_CONNECTION_REFUSED == err)
 		{
-			LOG_ERROR("remote reject connection ,from %s:%d to %s:%d", localAddrBuf, ntohs(pSockCtx->localAddr.sin_port), ntohs(pSockCtx->remoteAddr.sin_port), remoteAddrBuf);
+			LOG_ERROR("remote reject connection ,from %s:%d to %s:%d", localAddrBuf, ntohs(pSockCtx->localAddr.sin_port), remoteAddrBuf, ntohs(pSockCtx->remoteAddr.sin_port));
+		}
+		else if (ERROR_INVALID_NETNAME == err)
+		{
+			LOG_ERROR("network name:%s is invalid", remoteAddrBuf);
 		}
 		else
 		{ 
 			LOG_ERROR("iocp error, err:%d", err);
 			ret = false;
 		}
-		OnConnection(pSockCtx->pUser, s->m_sock, pSockCtx->sockIoType, err);
+		OnConnection(s, s->m_sock, pSockCtx->sockIoType, err);
 		DoClose(pSockCtx);
 	}
 	return ret;
@@ -627,7 +645,7 @@ bool SelectorIOCP::DoClose(SockContext* pSockCtx)
 	if(pSockCtx->sockIoType == SockIoType::SockIoTypeAccept)
 	{ 
 		m_connectCount--;
-		ReleaseClientContext(pSockCtx);
+		ReleaseSockContext(pSockCtx);
 		return true;
 	}
 	else if(pSockCtx->sockIoType == SockIoType::SockIoTypeListen)
@@ -636,7 +654,7 @@ bool SelectorIOCP::DoClose(SockContext* pSockCtx)
 	}
 	else if(pSockCtx->sockIoType == SockIoType::SockIoTypeConnect)
 	{
-		ReleaseClientContext(pSockCtx);
+		ReleaseSockContext(pSockCtx);
 		return true;
 	}
 	else
@@ -656,14 +674,14 @@ bool SelectorIOCP::DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoCo
 			LOG_WARN("over max connect: %d", m_maxConnectionCount);
 			closesocket(pAcceptIoCtx->acceptSock);
 			pAcceptIoCtx->acceptSock = INVALID_SOCKET;
-			DoPostAccept(pListenSockCtx, s->m_sock, s->m_sockType, pAcceptIoCtx);
+			DoPostAccept(s->m_sock, s->m_sockType, pAcceptIoCtx);
 			s->m_acceptCount++;
 			bRet = true;
 			break;
 		}
 		m_connectCount++;
 		SOCKET acceptSock = pAcceptIoCtx->acceptSock;
-		SockContext* pSockCtx = AllocClientContext(acceptSock);
+		SockContext* pSockCtx = AllocSockContext(acceptSock);
 
 		SOCKADDR_IN* remoteAddr = NULL;
 		SOCKADDR_IN* localAddr  = NULL;
@@ -675,7 +693,7 @@ bool SelectorIOCP::DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoCo
 			&localLen, (LPSOCKADDR*)&remoteAddr, &remoteLen);
 		memcpy(&pSockCtx->remoteAddr, remoteAddr, sizeof(SOCKADDR_IN));
 
-		DoPostAccept(pListenSockCtx, s->m_sock, s->m_sockType, pAcceptIoCtx);
+		DoPostAccept(s->m_sock, s->m_sockType, pAcceptIoCtx);
 		s->m_acceptCount++;
 
 		if (pAcceptIoCtx->keepalive)
@@ -693,7 +711,6 @@ bool SelectorIOCP::DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoCo
 			|| ePostRes::PostResInvalidSocket == ret)
 		{
 			DoClose(pSockCtx);
-			ReleaseClientContext(pSockCtx);
 			bRet = false;
 			break;
 		}
@@ -701,7 +718,6 @@ bool SelectorIOCP::DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoCo
 		if (pConnectSocket == nullptr)
 		{
 			DoClose(pSockCtx);
-			ReleaseClientContext(pSockCtx);
 			bRet = false;
 			break;
 		}
@@ -710,7 +726,7 @@ bool SelectorIOCP::DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoCo
 			bRet = false;
 			break;
 		}
-		ReleaseClientContext(static_cast<SockContext*>(pConnectSocket->GetSockCtx()));
+		ReleaseSockContext(static_cast<SockContext*>(pConnectSocket->GetSockCtx()));
 		pConnectSocket->SetSockCtx(pSockCtx);
 
 		bRet = true;
@@ -719,32 +735,31 @@ bool SelectorIOCP::DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoCo
 	return bRet;
 }
 
-bool SelectorIOCP::DoConnect(SockContext* pSockCtx, DWORD dwBytesTransferred)
+bool SelectorIOCP::DoConnect(SockBase* s, SockContext* pSockCtx, DWORD dwBytesTransferred)
 {
-	//SOCKADDR_IN* pRemoteAddr = &pSockCtx->remoteAddr;
-	//char peerAddrBuf[32] = { 0 }; 
-	//inet_ntop(AF_INET, &pSockCtx->remoteAddr.sin_addr, peerAddrBuf, sizeof(peerAddrBuf));
+#if SelectorDebug
+	SOCKADDR_IN* pRemoteAddr = &pSockCtx->remoteAddr;
+	char peerAddrBuf[32] = { 0 };
+	inet_ntop(AF_INET, &pSockCtx->remoteAddr.sin_addr, peerAddrBuf, sizeof(peerAddrBuf));
 
-	//SOCKADDR_IN* pLocalAddr = &pSockCtx->localAddr;
-	//char localAddrBuf[32] = { 0 };
-	//inet_ntop(AF_INET, &pSockCtx->localAddr.sin_addr, localAddrBuf, sizeof(localAddrBuf));
-	///*std::cout << "local:" << localAddrBuf << ":" << ntohs(pSockCtx->localAddr.sin_port) << \
-	//	" connect to " << peerAddrBuf << ":" << ntohs(pSockCtx->remoteAddr.sin_port) << " successful!" << std::endl;*/
-	//OnConnection(pSockCtx->pUser, pSockCtx->sock, pSockCtx->sockIoType, 0);
-	////if(IsAlive(pSockCtx->sock))
-	////{
-	//ePostRes res = DoPostRecv(pSockCtx);
-	//if (ePostRes::PostResFailed == res
-	//	|| ePostRes::PostResInvalidSocket == res)
-	//{
-	//}
-	//else
-	//{
-	//	return true;
-	//}
-	////}
+	SOCKADDR_IN* pLocalAddr = &pSockCtx->localAddr;
+	char localAddrBuf[32] = { 0 };
+	inet_ntop(AF_INET, &pSockCtx->localAddr.sin_addr, localAddrBuf, sizeof(localAddrBuf));
+	LOG_DEBUG("local:%s:%d connect to %s:%d successful!", localAddrBuf, ntohs(pSockCtx->localAddr.sin_port), peerAddrBuf, ntohs(pSockCtx->remoteAddr.sin_port));
+#endif
 
-	//RemoveServerCtx(pSockCtx);
+	OnConnection(s, s->m_sock, pSockCtx->sockIoType, 0);
+
+	ePostRes res = DoPostRecv(pSockCtx, s->m_sock);
+	if (ePostRes::PostResFailed == res
+		|| ePostRes::PostResInvalidSocket == res)
+	{
+	}
+	else
+	{
+		return true;
+	}
+
 	return false;
 }
 
@@ -754,13 +769,12 @@ bool SelectorIOCP::DoRecv(SockBase* s, SockContext* pSockCtx, RecvIoContext* pRe
 
 	LOG_DEBUG("recv:%s", pRecvIoCtx->recvBuf);
 	pSockCtx->inBuf.Write(pRecvIoCtx->recvBuf, dwBytesTransferred);
-	OnRecvCompleted(pSockCtx->pUser);
+	OnRecvCompleted(s);
 	ePostRes res = DoPostRecv(pSockCtx, s->m_sock);
 	if (ePostRes::PostResFailed == res
 		|| ePostRes::PostResInvalidSocket == res)
 	{
 		DoClose(pSockCtx);
-		ReleaseClientContext(pSockCtx);
 	}
 	return true;
 }
@@ -781,7 +795,7 @@ bool SelectorIOCP::DoSend(SockBase* s, SockContext* pSockCtx, IoContext* pSendIo
 		}
 		else
 		{
-			ReleaseClientContext(pSockCtx);
+			DoClose(pSockCtx);
 		}
 	}
 
@@ -794,7 +808,6 @@ bool SelectorIOCP::DoSend(SockBase* s, SockContext* pSockCtx, IoContext* pSendIo
 		if (ePostRes::PostResSuccssed != res)
 		{
 			DoClose(pSockCtx);
-			ReleaseClientContext(pSockCtx);
 		}
 	}
 	return true;
@@ -805,24 +818,18 @@ void SelectorIOCP::PostMsg(PostMsgKey msg,  void* ptr)
 	PostQueuedCompletionStatus(m_hIOCP, 0, msg,(LPOVERLAPPED)(ptr));
 }
 
-bool SelectorIOCP::DoPostAccept(SockContext* pListenSockCtx, SOCKET ListenSock, eSockType sockType, AcceptIoContext* pAcceptIoCtx)
+bool SelectorIOCP::DoPostAccept(SOCKET listenSock, eSockType sockType, AcceptIoContext* pAcceptIoCtx)
 {
 	do
 	{		
-		if(!pListenSockCtx || INVALID_SOCKET == ListenSock)
+		if(INVALID_SOCKET == listenSock)
 		{
 			LOG_ERROR("listenctx or sock is invalid");
 			break;
 		}
 		pAcceptIoCtx->ResetBuffer();
-		if (SOCK_TYPE_TCP == sockType)
-		{
-			pAcceptIoCtx->acceptSock = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, WSA_FLAG_OVERLAPPED);
-		}
-		else
-		{
-			pAcceptIoCtx->acceptSock = WSASocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP, nullptr, 0, WSA_FLAG_OVERLAPPED);
-		}
+
+		pAcceptIoCtx->acceptSock = SetSocketProtocol(sockType);
 
 		if(INVALID_SOCKET == pAcceptIoCtx->acceptSock)
 		{
@@ -831,7 +838,7 @@ bool SelectorIOCP::DoPostAccept(SockContext* pListenSockCtx, SOCKET ListenSock, 
 		}
 		DWORD bytes = 0, addrLen = (sizeof(SOCKADDR_IN) + 16);
 		WSABUF* pWsaBuf = &pAcceptIoCtx->wsaBuf;
-		if(!m_lpfnAcceptEx(ListenSock,
+		if(!m_lpfnAcceptEx(listenSock,
 			pAcceptIoCtx->acceptSock, pWsaBuf->buf,
 			0,
 			addrLen, addrLen, &bytes,
@@ -850,33 +857,33 @@ bool SelectorIOCP::DoPostAccept(SockContext* pListenSockCtx, SOCKET ListenSock, 
 	return false;
 }
 
-bool SelectorIOCP::DoPostConnect(SockContext* pSockCtx, ConnectIoContext* pConncetIoCtx, sockaddr_in &addrInfo)
+bool SelectorIOCP::DoPostConnect(SOCKET connectSock, ConnectIoContext* pConncetIoCtx, sockaddr_in &addrInfo)
 {
-	//if (NULL == pSockCtx || INVALID_SOCKET == pSockCtx->sock)
-	//{
-	//	LOG(LERROR, "connectex or sock is invalid");
-	//	return false;
-	//}
-	//pConncetIoCtx->ResetBuffer();
-	//DWORD bytes = 0, addrLen = (sizeof(SOCKADDR_IN) + 16);
+	if (INVALID_SOCKET == connectSock)
+	{
+		LOG_ERROR("connectex or sock is invalid");
+		return false;
+	}
+	pConncetIoCtx->ResetBuffer();
+	DWORD bytes = 0, addrLen = (sizeof(SOCKADDR_IN) + 16);
 
-	//WSABUF* pWsaBuf = &pConncetIoCtx->wsaBuf;
-	//if (!m_lpfnConnectEx(pSockCtx->sock,
-	//	(sockaddr*)&addrInfo,
-	//	sizeof(addrInfo),
-	//	pWsaBuf->buf,
-	//	0,
-	//	&bytes,
-	//	&pConncetIoCtx->overlapped))
-	//{
-	//	int err = WSAGetLastError();
-	//	if (WSA_IO_PENDING != err)
-	//	{
-	//		LOG(LERROR, "post connectex failed, err:" << err);
-	//		return false;
-	//	}
-	//}
-	////connect++;
+	WSABUF* pWsaBuf = &pConncetIoCtx->wsaBuf;
+	if (!m_lpfnConnectEx(connectSock,
+		(sockaddr*)&addrInfo,
+		sizeof(addrInfo),
+		pWsaBuf->buf,
+		0,
+		&bytes,
+		&pConncetIoCtx->overlapped))
+	{
+		int err = WSAGetLastError();
+		if (WSA_IO_PENDING != err)
+		{
+			LOG_ERROR("post connectex failed, err:%d", err);
+			return false;
+		}
+	}
+	//connect++;
 	return true;
 }
 
@@ -956,61 +963,53 @@ bool SelectorIOCP::AssociateWithIOCP(SockBase* s, SOCKET sock)
 	if(NULL == hHandle)
 	{
 		LOG_ERROR("bind iocp err:%d" , GetLastError());
-		//DoClose(pSockCtx);
 		return false;
 	}
 	return true;
 }
 
-void SelectorIOCP::ClearClientCtx()
+void SelectorIOCP::ClearSockCtx()
 {
-	std::lock_guard<std::mutex> lock(m_clientCtxLock);
-	for (size_t i = 0; i < m_freeClientCtxGroup.size(); i++)
+	std::lock_guard<std::mutex> lock(m_sockCtxLock);
+	for (size_t i = 0; i < m_freeSockCtxGroup.size(); i++)
 	{
-		delete m_freeClientCtxGroup[i];
+		delete m_freeSockCtxGroup[i];
 	}
-	m_freeClientCtxGroup.clear();
+	m_freeSockCtxGroup.clear();
 }
 
-SockContext* SelectorIOCP::AllocClientContext(SOCKET sock)
+SockContext* SelectorIOCP::AllocSockContext(SOCKET sock)
 {
-	std::lock_guard<std::mutex> lock(m_clientCtxLock);
-	SockContext* pSockClientCtx = nullptr;
-	if (m_freeClientCtxGroup.empty())
+	std::lock_guard<std::mutex> lock(m_sockCtxLock);
+	SockContext* pSockCtx = nullptr;
+	if (m_freeSockCtxGroup.empty())
 	{
-		pSockClientCtx = new SockContext(SockIoType::SockIoTypeAccept, sock);
+		pSockCtx = new SockContext(SockIoType::SockIoTypeAccept, sock);
 	}
 	else
 	{
 		//定时清理?
-		while (m_freeClientCtxGroup.size() > MAX_FREE_CLIENT_CTX)
+		while (m_freeSockCtxGroup.size() > MAX_FREE_CLIENT_CTX)
 		{
-			auto freeClientIter = m_freeClientCtxGroup.begin();
-			delete *freeClientIter;
-			*freeClientIter = nullptr;
-			freeClientIter = m_freeClientCtxGroup.erase(freeClientIter);
+			auto freeSockIter = m_freeSockCtxGroup.begin();
+			delete *freeSockIter;
+			*freeSockIter = nullptr;
+			freeSockIter = m_freeSockCtxGroup.erase(freeSockIter);
 		}
-		pSockClientCtx = m_freeClientCtxGroup.front();
-		m_freeClientCtxGroup.pop_front();
-		//pSockClientCtx->ioCtxCount = 0;
-		//if (INVALID_SOCKET != pSockClientCtx->sock)
-		//{
-		//	closesocket(pSockClientCtx->sock);
-		//	pSockClientCtx->sock = INVALID_SOCKET;
-		//}
-		//pSockClientCtx->sock = sock;
+		pSockCtx = m_freeSockCtxGroup.front();
+		m_freeSockCtxGroup.pop_front();
 	}
-	pSockClientCtx->Reset();
-	return pSockClientCtx;
+	pSockCtx->Reset();
+	return pSockCtx;
 }
 
-void SelectorIOCP::ReleaseClientContext(SockContext* pSockCtx)
+void SelectorIOCP::ReleaseSockContext(SockContext* pSockCtx)
 {
 	if(pSockCtx)
 	{
 		//push_back to freeGroup
-		std::lock_guard<std::mutex> lock(m_clientCtxLock);
-		m_freeClientCtxGroup.emplace_back(pSockCtx);
+		std::lock_guard<std::mutex> lock(m_sockCtxLock);
+		m_freeSockCtxGroup.emplace_back(pSockCtx);
 	}
 }
 
@@ -1085,6 +1084,23 @@ bool SelectorIOCP::SetKeepAlive(SOCKET sock, LPOVERLAPPED lpOverlapped, int time
 		return false;
 	}
 	return true;
+}
+
+SOCKET SelectorIOCP::SetSocketProtocol(eSockType sockType)
+{
+	switch(sockType)
+	{
+		case SOCK_TYPE_TCP:
+			return WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, WSA_FLAG_OVERLAPPED);
+		case SOCK_TYPE_UDP:
+			return WSASocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP, nullptr, 0, WSA_FLAG_OVERLAPPED);
+		default:
+		{
+			LOG_ERROR("Not supported this socktype:%d", sockType);
+			break;
+		}
+	}
+	return INVALID_SOCKET;
 }
 
 bool SelectorIOCP::LoadSockLib()

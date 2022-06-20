@@ -32,31 +32,22 @@ struct SockKeepAliveParam
 struct SockContext
 {
 	SockIoType						sockIoType;
-	//SOCKET							sock;
 	SOCKADDR_IN						remoteAddr;
 	SOCKADDR_IN						localAddr;
-	//std::atomic<uint64_t>			ioCtxCount;
 	RecvIoContext*					recvIoCtx;
 	ConnectIoContext*				connectIoCtx;
 	IoContext*						sendIoCtx;
-	SockBase*						pUser;
 	AutoBuffer						inBuf;
 	AutoBuffer						outBuf;
-    std::vector<AcceptIoContext*>	acceptIoCtxList;
-	//std::set<SockContext*>		sockCtxSet;
-	//std::list<SockContext*>		freeSockCtxList;
-	//std::mutex					sockCtxLock;
+	std::vector<AcceptIoContext*>	acceptIoCtxList;
 	std::queue<AutoBuffer>			outBufQue;
 	std::mutex						bufLock;
 
 	SockContext(SockIoType sockIoType = SockIoTypeUnknow, const SOCKET &socket = INVALID_SOCKET)
 		: sockIoType(sockIoType)
-		//, sock(socket)
-		//, ioCtxCount(0)
 		, recvIoCtx(new RecvIoContext())
 		, connectIoCtx(new ConnectIoContext())
 		, sendIoCtx(new IoContext(ePostType::SEND))
-		, pUser(nullptr)
 	{
 		Reset();
 	}
@@ -78,13 +69,10 @@ struct SockContext
 			delete connectIoCtx;
 			connectIoCtx = nullptr;
 		}
-		//ClearSockCtx();
 	}
 
 	void Reset()
 	{
-		pUser = nullptr;
-		//ioCtxCount = 0;
 		memset(&remoteAddr, 0, sizeof(remoteAddr));
 		memset(&localAddr, 0, sizeof(localAddr));
 		std::unique_lock<std::mutex> lock(bufLock);
@@ -93,97 +81,6 @@ struct SockContext
 			outBufQue.pop();
 		}
 	}
-
-	//void addsockctx(sockcontext* psockctx)
-	//{
-	//	std::lock_guard<std::mutex> lock(sockctxlock);
-	//	auto iter = sockctxset.find(psockctx);
-	//	if(iter == sockctxset.end())
-	//	{
-	//		sockctxset.insert(psockctx);
-	//	}
-	//}
-
-	//sockcontext* findsockctx(sockcontext* psockctx)
-	//{
-	//	std::lock_guard<std::mutex> lock(sockctxlock);
-	//	auto iter = sockctxset.find(psockctx);
-	//	if(iter != sockctxset.end())
-	//	{
-	//		return *iter;
-	//	}
-	//}
-
-	//void removesockctx(sockcontext* psockctx)
-	//{
-	//	std::lock_guard<std::mutex> lock(sockctxlock);
-	//	auto iter = sockctxset.find(psockctx);
-	//	if(iter != sockctxset.end())
-	//	{
-	//		iter = sockctxset.erase(iter);
-
-	//		psockctx->ioctxcount = 0;
-	//		freesockctxlist.emplace_back(psockctx);
-	//	}
-	//}
-
-	//void clearsockctx()
-	//{
-	//	std::unique_lock<std::mutex> lock(sockctxlock);
-	//	auto sockiter = sockctxset.begin();
-	//	while(sockiter != sockctxset.end())
-	//	{
-	//		delete *sockiter;
-	//		sockiter = sockctxset.erase(sockiter);
-	//	}
-	//	auto freesockiter = freesockctxlist.begin();
-	//	while(freesockiter != freesockctxlist.end())
-	//	{
-	//		delete *freesockiter;
-	//		freesockiter = freesockctxlist.erase(freesockiter);
-	//	}
-	//}
-
-	//sockcontext* allocsockctx(socket sock)
-	//{
-	//	std::unique_lock<std::mutex> lock(sockctxlock);
-	//	sockcontext* psockctx = nullptr;
-	//	if (freesockctxlist.empty())
-	//	{
-	//		psockctx = new sockcontext(sockiotype::sockiotypeaccept, sock);
-	//	}
-	//	else
-	//	{
-	//		//定时清理?
-	//		while (freesockctxlist.size() > max_free_client_ctx)
-	//		{
-	//			auto freeclientiter = freesockctxlist.begin();
-	//			delete *freeclientiter;
-	//			*freeclientiter = nullptr;
-	//			freeclientiter = freesockctxlist.erase(freeclientiter);
-	//		}
-	//		psockctx = freesockctxlist.front();
-	//		freesockctxlist.pop_front();
-	//		psockctx->ioctxcount = 0;
-	//		if (invalid_socket != psockctx->sock)
-	//		{
-	//			closesocket(psockctx->sock);
-	//			psockctx->sock = invalid_socket;
-	//		}
-	//		psockctx->sock = sock;
-	//		psockctx->reset();
-	//	}
-	//	return psockctx;
-	//}
-	//void releasesockcontext(sockcontext* psockctx)
-	//{
-	//	psockctx->ioctxcount--;
-	//	if (psockctx->ioctxcount <= 0)
-	//	{
-	//		push_back to freegroup
-	//		removesockctx(psockctx);
-	//	}
-	//}
 };
 
 

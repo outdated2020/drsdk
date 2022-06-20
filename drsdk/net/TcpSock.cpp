@@ -37,9 +37,9 @@ short TcpSocket::Listen(const std::string& ip, short port, int32_t maxConnection
 	return m_selector->Listen(this, ip, port, maxConnectionCnt, tryNext, tryStep);
 }
 
-IO_HANDLE TcpSocket::Connect(const std::string& ip, short port, bool async)
+int32_t TcpSocket::Connect(const std::string& ip, short port, bool async)
 {
-	return m_selector->Connect(ip, port, async);
+	return m_selector->Connect(this, ip, port, async);
 }
 
 SockBase* TcpSocket::onConnect(uint64_t sock, bool accept)

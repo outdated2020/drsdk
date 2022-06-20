@@ -33,7 +33,7 @@ public:
 	virtual void SetKeepAlive(bool keepalive = true, int time = DEFAULT_TIMEOUT, int interval = DEFAULT_TIMEOUT_INTEVAL) = 0;
 	virtual short Listen(SockBase* s, const std::string& ip, short port, \
 		int32_t maxConnectionCnt = DEFAULT_MAX_CONNECTION_CNT, bool tryNext = false, uint8_t tryStep = 1) = 0;
-	virtual IO_HANDLE Connect(const std::string& ip, short port, bool async = true) = 0;
+	virtual int32_t Connect(SockBase* s, const std::string& ip, short port, bool async = true) = 0;
 	virtual void PostMsg(PostMsgKey msg, void* ptr) = 0;
 	
 	virtual bool SendData(SockBase* s, const std::string& data) = 0;

@@ -66,10 +66,10 @@ namespace drsdk {
 		int m_console_log;//控制台日志
     };
 
-#define LOG_DEBUG(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_DEBUG, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
-#define LOG_INFO(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_INFO, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
-#define LOG_WARN(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_WARN, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
-#define LOG_ERROR(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_ERROR, format, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_DEBUG(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_DEBUG, "[%s:%d]: " format, __FUNCTION__, __LINE__, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_INFO(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_INFO,  "[%s:%d]: " format, __FUNCTION__, __LINE__, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_WARN(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_WARN,  "[%s:%d]: " format, __FUNCTION__, __LINE__, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
+#define LOG_ERROR(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_ERROR, "[%s:%d]: " format, __FUNCTION__, __LINE__, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
 
 }
 

@@ -18,6 +18,8 @@
 #include "SelectorBase.h"
 #include "SelectorIOCPDef.h"
 
+#define SelectorDebug 1
+
 class SelectorIOCP;
 
 struct WorkerThreadParam
@@ -41,8 +43,8 @@ public:
 	virtual SelectorRes	Stop();
 
 	virtual void SetKeepAlive(bool keepalive, int time, int interval);
-	virtual short Listen(SockBase* s,const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
-	virtual IO_HANDLE Connect(const std::string& ip, short port, bool async);
+	virtual short Listen(SockBase* s, const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
+	virtual int32_t Connect(SockBase* s, const std::string& ip, short port, bool async);
 	
 	virtual bool SendData(SockBase* s, const uint8_t* data, int32_t size);
 	virtual bool SendData(SockBase* s, const std::string& data);
@@ -64,16 +66,10 @@ public:
 	}
 	virtual void OnRecvCompleted(SockBase* s)
 	{
-		if(s && s->m_pHandler)
-		{
-			s->m_pHandler->SockRead(s);
-			SendData(s, "test");
-		}
-#if SelectorDebug
-		SendData(s, "test");
-		Sleep(5000);
-		gTcp->CloseSock();
-#endif
+		//if(s->m_pHandler)
+		//{
+		//	s->m_pHandler->onDataRecv();
+		//}
 	}
 	virtual void OnSendCompleted(IO_HANDLE pHandle){}
 protected:
@@ -83,27 +79,28 @@ protected:
 	bool IsAlive(SOCKET s);
 	bool DoClose(SockContext* pSockCtx);
 	bool DoAccept(SockBase* s, SockContext* pListenSockCtx, AcceptIoContext* pAcceptIoCtx, DWORD dwBytesTransferred);
-	bool DoConnect(SockContext* pSockCtx, DWORD dwBytesTransferred);
+	bool DoConnect(SockBase* s, SockContext* pSockCtx, DWORD dwBytesTransferred);
 	bool DoRecv(SockBase* s, SockContext* pSockCtx, RecvIoContext* pRecvIoCtx, DWORD dwBytesTransferred);
 	bool DoSend(SockBase* s, SockContext* pSockCtx, IoContext* pSendIoCtx, DWORD dwBytesTransferred);
 
 	void PostMsg(PostMsgKey msg,  void* ptr);
 
-	bool DoPostAccept(SockContext* pListenSockCtx, SOCKET ListenSock, eSockType sockType, AcceptIoContext* pAcceptIoCtx);
-	bool DoPostConnect(SockContext* pSockCtx, ConnectIoContext* pConncetIoCtx, sockaddr_in &addrInfo);
+	bool DoPostAccept(SOCKET listenSock, eSockType sockType, AcceptIoContext* pAcceptIoCtx);
+	bool DoPostConnect(SOCKET connectSock, ConnectIoContext* pConncetIoCtx, sockaddr_in &addrInfo);
 	ePostRes DoPostRecv(SockContext* pSockCtx, SOCKET sock);
 	ePostRes DoPostSend(SockContext* pSockCtx, SOCKET sock);
 	bool AssociateWithIOCP(SockBase* s, SOCKET sock);
 
-	void ClearClientCtx();
-	SockContext* AllocClientContext(SOCKET sock);
-	void ReleaseClientContext(SockContext* pSockCtx);
+	void ClearSockCtx();
+	SockContext* AllocSockContext(SOCKET sock);
+	void ReleaseSockContext(SockContext* pSockCtx);
 
 	LPFN_ACCEPTEX				GetAcceptExPtr(SOCKET sock);
 	LPFN_GETACCEPTEXSOCKADDRS	GetAcceptExSockaddrsPtr(SOCKET sock);
 	LPFN_CONNECTEX				GetConnectExPtr(SOCKET sock);
 
 	bool SetKeepAlive(SOCKET sock, LPOVERLAPPED lpOverlapped, int time = 1, int interval = 1);
+	SOCKET SetSocketProtocol(eSockType sockType);
 private:
 	bool LoadSockLib();
 	void UnloadSocketLib() noexcept;
@@ -120,8 +117,8 @@ private:
 	HANDLE						m_hShutdownEvent;
 	HANDLE*						m_phWorkerThreads;
 
-	std::deque<SockContext*>	m_freeClientCtxGroup;
-	std::mutex					m_clientCtxLock;
+	std::deque<SockContext*>	m_freeSockCtxGroup;
+	std::mutex					m_sockCtxLock;
 	std::mutex					m_postLock;
 	SockKeepAliveParam			m_keepaliveParam;
 	LPFN_GETACCEPTEXSOCKADDRS	m_lpfnGetAcceptExSockAddrs;

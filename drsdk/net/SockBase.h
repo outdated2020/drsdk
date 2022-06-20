@@ -96,6 +96,10 @@ public:
 	{
 		return m_pSockCtx;
 	}
+	void SetConnectStatus(ConnectStatus stat)
+	{
+		m_connectStat = stat;
+	}
 public:
 	uint64_t		m_sock;
 	uint32_t		m_ip;
@@ -103,12 +107,12 @@ public:
 	uint16_t		m_port;
 	bool			m_enable;
 	eSockType		m_sockType;
-	ConnectStatus 	m_connectStat;
 	std::atomic_int m_acceptCount;
 
 	SockHandler* 	m_pHandler;
 protected:
 	SockDeleteFlag	m_deleteFlag;
+	ConnectStatus 	m_connectStat;
 private:
 	void*			m_pSockCtx;
 };
