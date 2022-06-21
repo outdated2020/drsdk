@@ -22,7 +22,8 @@ enum SockIoType
 	SockIoTypeAccept = 0,
 	SockIoTypeConnect = 1,
 	SockIoTypeListen = 2,
-	SockIoTypeKeepAlive = 3,
+	SockIoTypeBind = 3,
+	SockIoTypeKeepAlive = 4,
 };
 
 enum SockDeleteFlag
@@ -38,9 +39,11 @@ class SockBase
 public:
 	SockBase()
 		: m_sock(-1)
-		, m_ip(0)
 		, m_timeout(0)
+		, m_ip("")
 		, m_port(0)
+		, m_remoteIp("")
+		, m_remotePort(0)
 		, m_enable(true)
 		, m_sockType(SOCK_TYPE_UNKNOW)
 		, m_connectStat(CSUninitialize)
@@ -53,9 +56,11 @@ public:
 
 	SockBase(eSockType type)
 		: m_sock(-1)
-		, m_ip(0)
 		, m_timeout(0)
+		, m_ip("")
 		, m_port(0)
+		, m_remoteIp("")
+		, m_remotePort(0)
 		, m_enable(true)
 		, m_sockType(type)
 		, m_connectStat(CSUninitialize)
@@ -75,11 +80,18 @@ public:
 	virtual int  onWriteSock() = 0;
 	virtual void onError() = 0;
 	virtual void onCloseSock() = 0;
-	virtual int  SendBin(uint32_t ip, uint16_t port, const std::string& data) = 0;
 	virtual bool CloseSock() = 0;
 	virtual void onClear() = 0;
 	virtual SockBase* onConnect(uint64_t sock, bool accept) = 0;
 
+	virtual bool SendData(const std::string& data)
+	{
+		return false;
+	}
+	virtual bool SendData(const std::string& ip, uint16_t port, const std::string& data)
+	{
+		return false;
+	}
 	virtual void SetTimeout(uint32_t ms)
 	{
 		m_timeout = ms;
@@ -102,9 +114,11 @@ public:
 	}
 public:
 	uint64_t		m_sock;
-	uint32_t		m_ip;
 	uint32_t		m_timeout;
+	std::string		m_ip;
 	uint16_t		m_port;
+	std::string		m_remoteIp;
+	uint16_t		m_remotePort;
 	bool			m_enable;
 	eSockType		m_sockType;
 	std::atomic_int m_acceptCount;

@@ -89,6 +89,7 @@ protected:
 	bool DoPostConnect(SOCKET connectSock, ConnectIoContext* pConncetIoCtx, sockaddr_in &addrInfo);
 	ePostRes DoPostRecv(SockContext* pSockCtx, SOCKET sock);
 	ePostRes DoPostSend(SockContext* pSockCtx, SOCKET sock);
+	ePostRes DoPostSendTo(SockContext* pSockCtx, SOCKET sock);
 	bool AssociateWithIOCP(SockBase* s, SOCKET sock);
 
 	void ClearSockCtx();
@@ -107,7 +108,7 @@ private:
 private:
 	std::atomic<int64_t>		m_connectCount;
 	std::atomic<int64_t>		m_errorCount;
-	std::atomic<int64_t>		m_acceptPostCount;      
+	std::atomic<int64_t>		m_acceptPostCount;
 	int32_t						m_nCpuThreadNums;
 	int32_t						m_maxConnectionCount;
 	short						m_listenPort;

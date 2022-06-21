@@ -21,6 +21,7 @@ public:
 	short Listen(const std::string& ip, short port, bool tryNext);
 	short Listen(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep);
 	int32_t Connect(const std::string& ip, short port, bool async = true);
+	virtual bool SendData(const std::string& data);
 
 	virtual SockBase* onConnect(uint64_t sock, bool accept);
 
@@ -31,7 +32,6 @@ public:
 	virtual int  onWriteSock() { return 0; };
 	virtual void onError() {};
 	virtual void onCloseSock();
-	virtual int  SendBin(uint32_t ip, uint16_t port, const std::string& data) { return 0; };
 protected:
 	static TcpSocket* AllocSocket()
 	{

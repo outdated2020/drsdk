@@ -160,7 +160,7 @@ short SelectorIOCP::Listen(SockBase* s, const std::string& ip, short port, int32
 		return errCode;
 	}
 	SOCKET ListenSocket = INVALID_SOCKET;
-	SockContext* pListenCtx = new SockContext(SockIoTypeListen);
+	SockContext* pListenCtx = new SockContext();
 	do
 	{
 		ListenSocket = SetSocketProtocol(s->m_sockType);
@@ -205,43 +205,62 @@ short SelectorIOCP::Listen(SockBase* s, const std::string& ip, short port, int32
 			break;
 		}
 		memcpy(&pListenCtx->localAddr, &localAddress, sizeof(SOCKADDR_IN));
-		//listen
-		if(SOCKET_ERROR == listen(ListenSocket, SOMAXCONN))
-		{
-			LOG_ERROR("listen err:%d", WSAGetLastError());
-			errCode = -5;
-			break;
-		}
-		LOG_INFO("listen ip:%s, port:%d" , ip.c_str(), m_listenPort);
-		s->SetConnectStatus(ConnectStatus::CSEstablished);
 
-		m_lpfnAcceptEx = GetAcceptExPtr(ListenSocket);
-		if (!m_lpfnAcceptEx)
+		if (s->m_sockType == SOCK_TYPE_UDP)
 		{
-			errCode = -6;
-			break;
-		}
-
-		m_lpfnGetAcceptExSockAddrs = GetAcceptExSockaddrsPtr(ListenSocket);
-		if (!m_lpfnGetAcceptExSockAddrs)
-		{
-			errCode = -7;
-			break;
-		}
-
-		for(auto i = 0; i < MAX_POST_ACCEPT; i++)
-		{
-			AcceptIoContext* pAcceptIoCtx = new AcceptIoContext;
-			pAcceptIoCtx->keepalive = m_keepaliveParam.keepalive;
-			pAcceptIoCtx->time = m_keepaliveParam.time;
-			pAcceptIoCtx->interval = m_keepaliveParam.interval;
-			pListenCtx->acceptIoCtxList.push_back(pAcceptIoCtx);
-			if (!DoPostAccept(ListenSocket, s->m_sockType, pAcceptIoCtx))
+			//udp bind
+			pListenCtx->sockIoType = SockIoTypeBind;
+			s->SetConnectStatus(ConnectStatus::CSEstablished);
+			LOG_INFO("bind udp ip:%s, port:%d", ip.c_str(), m_listenPort);
+			ePostRes res = DoPostRecv(pListenCtx, ListenSocket);
+			if (ePostRes::PostResFailed == res
+				|| ePostRes::PostResInvalidSocket == res)
 			{
-				errCode = -8;
+				errCode = -5;
 				break;
 			}
-			s->m_acceptCount++;
+		}
+		else
+		{
+			//listen
+			pListenCtx->sockIoType = SockIoTypeListen;
+			if(SOCKET_ERROR == listen(ListenSocket, SOMAXCONN))
+			{
+				LOG_ERROR("listen err:%d", WSAGetLastError());
+				errCode = -5;
+				break;
+			}
+			LOG_INFO("listen ip:%s, port:%d" , ip.c_str(), m_listenPort);
+			s->SetConnectStatus(ConnectStatus::CSEstablished);
+
+			m_lpfnAcceptEx = GetAcceptExPtr(ListenSocket);
+			if (!m_lpfnAcceptEx)
+			{
+				errCode = -6;
+				break;
+			}
+
+			m_lpfnGetAcceptExSockAddrs = GetAcceptExSockaddrsPtr(ListenSocket);
+			if (!m_lpfnGetAcceptExSockAddrs)
+			{
+				errCode = -7;
+				break;
+			}
+
+			for(auto i = 0; i < MAX_POST_ACCEPT; i++)
+			{
+				AcceptIoContext* pAcceptIoCtx = new AcceptIoContext;
+				pAcceptIoCtx->keepalive = m_keepaliveParam.keepalive;
+				pAcceptIoCtx->time = m_keepaliveParam.time;
+				pAcceptIoCtx->interval = m_keepaliveParam.interval;
+				pListenCtx->acceptIoCtxList.push_back(pAcceptIoCtx);
+				if (!DoPostAccept(ListenSocket, s->m_sockType, pAcceptIoCtx))
+				{
+					errCode = -8;
+					break;
+				}
+				s->m_acceptCount++;
+			}
 		}
 
 		errCode = 0;
@@ -392,24 +411,29 @@ bool SelectorIOCP::SendData(SockBase* s, const uint8_t* data, int32_t size)
 	std::lock_guard<std::mutex> lock(pSockCtx->bufLock);
 	if (0 == pSockCtx->outBuf.GetBufferLen())
 	{
-		//pSockCtx->ioCtxCount++;
 		pSockCtx->outBuf.Write(data, size);
 		pSockCtx->sendIoCtx->wsaBuf.buf = (PCHAR)pSockCtx->outBuf.GetBuffer();
 		pSockCtx->sendIoCtx->wsaBuf.len = pSockCtx->outBuf.GetBufferLen();
 
-		//auto ret = PostQueuedCompletionStatus(m_hIOCP, size, (ULONG_PTR)pSockCtx, &pSockCtx->sendIoCtx->overlapped);
-		//if(ret != TRUE)
-		//{
-		//	DoClose(pSockCtx);
-		//	ReleaseClientContext(pSockCtx);
-		//	return false;
-		//}
-		 ePostRes res = DoPostSend(pSockCtx, s->m_sock);
-		 if (ePostRes::PostResSuccssed != res)
-		 {
-		 	DoClose(pSockCtx);
-		 	return false;
-		 }
+		ePostRes res = ePostRes::PostResFailed;
+		if (s->m_sockType == eSockType::SOCK_TYPE_TCP)
+		{
+			res = DoPostSend(pSockCtx, s->m_sock);
+		}
+		else
+		{
+			memset(&pSockCtx->remoteAddr, 0, sizeof(pSockCtx->remoteAddr));
+			pSockCtx->remoteAddr.sin_family = AF_INET;
+			pSockCtx->remoteAddr.sin_addr.s_addr = inet_addr(s->m_remoteIp.c_str());;
+			pSockCtx->remoteAddr.sin_port = htons(s->m_remotePort);
+			res = DoPostSendTo(pSockCtx, s->m_sock);
+		}
+
+		if (ePostRes::PostResSuccssed != res)
+		{
+			DoClose(pSockCtx);
+			return false;
+		}
 	}
 	else
 	{
@@ -434,7 +458,6 @@ bool SelectorIOCP::RecvData(IO_HANDLE pHandle, IoContext* pIoCtx)
 {
 	return true;
 }
-
 
 DWORD WINAPI SelectorIOCP::Run(LPVOID lpParam)
 {
@@ -804,7 +827,16 @@ bool SelectorIOCP::DoSend(SockBase* s, SockContext* pSockCtx, IoContext* pSendIo
 		pSendIoCtx->wsaBuf.buf = (PCHAR)pSockCtx->outBuf.GetBuffer();
 		pSendIoCtx->wsaBuf.len = pSockCtx->outBuf.GetBufferLen();
 
-		ePostRes res = DoPostSend(pSockCtx, s->m_sock);
+		ePostRes res = ePostRes::PostResFailed;
+		if(s->m_sockType == SOCK_TYPE_TCP)
+		{
+			res = DoPostSend(pSockCtx, s->m_sock);
+		}
+		else
+		{
+			res = DoPostSendTo(pSockCtx, s->m_sock);
+		}
+		
 		if (ePostRes::PostResSuccssed != res)
 		{
 			DoClose(pSockCtx);
@@ -813,7 +845,7 @@ bool SelectorIOCP::DoSend(SockBase* s, SockContext* pSockCtx, IoContext* pSendIo
 	return true;
 }
 
-void SelectorIOCP::PostMsg(PostMsgKey msg,  void* ptr)
+void SelectorIOCP::PostMsg(PostMsgKey msg, void* ptr)
 {
 	PostQueuedCompletionStatus(m_hIOCP, 0, msg,(LPOVERLAPPED)(ptr));
 }
@@ -941,6 +973,7 @@ ePostRes SelectorIOCP::DoPostSend(SockContext* pSockCtx, SOCKET sock)
 				if (WSA_IO_PENDING != err)
 				{
 					LOG_ERROR("post WSASend err :%d", err);
+					ret = ePostRes::PostResFailed;
 					break;
 				}
 			}
@@ -952,6 +985,36 @@ ePostRes SelectorIOCP::DoPostSend(SockContext* pSockCtx, SOCKET sock)
 		}
 		ret = ePostRes::PostResSuccssed;
 	}while(0);
+
+	return ret;
+}
+
+ePostRes SelectorIOCP::DoPostSendTo(SockContext* pSockCtx, SOCKET sock)
+{
+	ePostRes ret = ePostRes::PostResFailed;
+	do
+	{
+		if (INVALID_SOCKET != sock)
+		{
+			DWORD dwBytesSent;
+			DWORD dwFlags = 0;
+			if (WSASendTo(sock, &pSockCtx->sendIoCtx->wsaBuf, 1, &dwBytesSent, dwFlags, (sockaddr*)&pSockCtx->remoteAddr, sizeof(pSockCtx->remoteAddr), &pSockCtx->sendIoCtx->overlapped, nullptr) != 0)
+			{
+				if (WSAGetLastError() != WSA_IO_PENDING)
+				{
+					LOG_ERROR("WSASendTo failed and ERRCODE!=ERROR_IO_PENDING, socket=%d, ERRCODE=%d", sock, WSAGetLastError());
+					ret = ePostRes::PostResFailed;
+					break;
+				}
+			}
+		}
+		else
+		{
+			ret = ePostRes::PostResInvalidSocket;
+			break;
+		}
+		ret = ePostRes::PostResSuccssed;
+	}while (0);
 
 	return ret;
 }

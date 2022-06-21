@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "TcpSock.h"
+#include "UdpSock.h"
 #include "SelectorIOCP.h"
 #include "doctest.h"
 
@@ -45,22 +46,41 @@ int main(int argc, char** argv)
 
 #ifdef _WIN32
 
-//TEST_CASE("check listen")
+//TEST_CASE("check tcp listen")
 //{
 //	TcpSocket tcp;
 //	auto listenPort = tcp.Listen("0", 8888, 10000, true, 1);
 //	CHECK(listenPort > 0);
+//	getchar();
 //	CHECK(tcp.CloseSock() == true);
 //}
 
-TEST_CASE("check connect")
+//TEST_CASE("check tcp connect")
+//{
+//	TcpSocket tcp;
+//	auto ret = tcp.Connect("127.0.0.1", 12345, true);
+//	getchar();
+//	CHECK(ret == 0);
+//	tcp.CloseSock();
+//	getchar();
+//}
+
+//TEST_CASE("check udp listen")
+//{
+//	UdpSocket udp;
+//	auto listenPort = udp.Listen("0", 8888, 10000, true, 1);
+//	CHECK(listenPort > 0);
+//	getchar();
+//	CHECK(udp.CloseSock() == true);
+//}
+
+TEST_CASE("check udp listen")
 {
-	TcpSocket tcp;
-	auto ret = tcp.Connect("127.0.0.1", 12345, true);
+	UdpSocket udp;
+	CHECK(udp.Listen("0", 8888, 10000, true, 1) > 0);
+	CHECK(udp.SendData("127.0.0.1", 12345, "test msg") == true);
 	getchar();
-	CHECK(ret == 0);
-	tcp.CloseSock();
-	getchar();
+	CHECK(udp.CloseSock() == true);
 }
 
 #endif

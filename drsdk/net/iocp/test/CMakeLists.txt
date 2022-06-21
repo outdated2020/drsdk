@@ -30,6 +30,7 @@ set(TEST_SRC_FILES
 	../PerIoContext.cpp
 	../SelectorIOCP.cpp
 	../../TcpSock.cpp
+	../../UdpSock.cpp
 	../../../foundation/log/DRLog.cpp
 )
 

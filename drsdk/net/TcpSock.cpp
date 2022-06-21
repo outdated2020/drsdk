@@ -42,6 +42,11 @@ int32_t TcpSocket::Connect(const std::string& ip, short port, bool async)
 	return m_selector->Connect(this, ip, port, async);
 }
 
+bool TcpSocket::SendData(const std::string& data)
+{
+	return m_selector->SendData(this, data);
+}
+
 SockBase* TcpSocket::onConnect(uint64_t sock, bool accept)
 {
 	TcpSocket* tcpSock = nullptr;
