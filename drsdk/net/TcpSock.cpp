@@ -20,6 +20,7 @@ TcpSocket::TcpSocket()
 
 TcpSocket::~TcpSocket()
 {
+	CloseSock();
 }
 
 void TcpSocket::SetKeepAlive(bool keepalive, int time, int interval)

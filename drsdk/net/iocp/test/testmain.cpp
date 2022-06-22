@@ -77,7 +77,7 @@ int main(int argc, char** argv)
 TEST_CASE("check udp listen")
 {
 	UdpSocket udp;
-	CHECK(udp.Listen("0", 8888, 10000, true, 1) > 0);
+	CHECK(udp.Bind("0", 8888, 10000, true, 1) > 0);
 	CHECK(udp.SendData("127.0.0.1", 12345, "test msg") == true);
 	getchar();
 	CHECK(udp.CloseSock() == true);

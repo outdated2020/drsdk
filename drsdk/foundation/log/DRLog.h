@@ -5,6 +5,7 @@
 #include <string>
 #include <stdarg.h>
 #include <mutex>
+#include <atomic>
 #include "DRBlockQueue.h"
 
 #define LOG_LEVEL_DEBUG		0 
@@ -55,7 +56,7 @@ namespace drsdk {
         char log_name[128]; //log文件名
         int m_split_lines;  //日志最大行数
         int m_log_buf_size; //日志缓冲区大小
-        long long m_count;  //日志行数记录
+        std::atomic<long long> m_count;  //日志行数记录
         int m_today;        //因为按天分类,记录当前时间是那一天
         FILE* m_fp;         //打开log的文件指针
         char* m_buf;

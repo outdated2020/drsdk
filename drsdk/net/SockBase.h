@@ -19,11 +19,11 @@ enum ConnectStatus
 enum SockIoType
 {
 	SockIoTypeUnknow = -1,
-	SockIoTypeAccept = 0,
-	SockIoTypeConnect = 1,
-	SockIoTypeListen = 2,
-	SockIoTypeBind = 3,
-	SockIoTypeKeepAlive = 4,
+	SockIoTypeAccept,
+	SockIoTypeConnect,
+	SockIoTypeListen,
+	SockIoTypeBind,
+	SockIoTypeKeepAlive,
 };
 
 enum SockDeleteFlag
@@ -76,14 +76,15 @@ public:
 	}
 public:
 	virtual void CloseTimeout(uint32_t tNow) = 0;
-	virtual int  onReadSock() = 0;
-	virtual int  onWriteSock() = 0;
 	virtual void onError() = 0;
 	virtual void onCloseSock() = 0;
 	virtual bool CloseSock() = 0;
 	virtual void onClear() = 0;
-	virtual SockBase* onConnect(uint64_t sock, bool accept) = 0;
-
+	
+	virtual SockBase* onConnect(uint64_t sock, bool accept)
+	{
+		return nullptr;
+	}
 	virtual bool SendData(const std::string& data)
 	{
 		return false;

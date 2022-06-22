@@ -21,44 +21,27 @@ UdpSocket::UdpSocket()
 
 UdpSocket::~UdpSocket()
 {
+	CloseSock();
 }
 
-short UdpSocket::Listen(const std::string& ip, short port, bool tryNext)
+short UdpSocket::Bind(const std::string& ip, short port, bool tryNext)
 {
-	return Listen(ip, port, DEFAULT_MAX_CONNECTION_CNT, tryNext, 1);
+	return Bind(ip, port, DEFAULT_MAX_CONNECTION_CNT, tryNext, 1);
 }
 
-short UdpSocket::Listen(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep)
+short UdpSocket::Bind(const std::string& ip, short port, int32_t maxConnectionCnt, bool tryNext, uint8_t tryStep)
 {
 	return m_selector->Listen(this, ip, port, maxConnectionCnt, tryNext, tryStep);
 }
 
-int32_t UdpSocket::Connect(const std::string& ip, short port, bool async)
-{
-	return m_selector->Connect(this, ip, port, async);
-}
-
 bool UdpSocket::SendData(const std::string& ip, uint16_t port, const std::string& data)
 {
-	if(m_remoteIp.compare(ip) != 0 || m_remotePort != port)
+	if(m_remoteIp.compare(ip) != 0)
 	{
 		m_remoteIp = ip;
-
 	}
-			m_remotePort = port;
+	m_remotePort = port;
 	return m_selector->SendData(this, data);
-}
-
-SockBase* UdpSocket::onConnect(uint64_t sock, bool accept)
-{
-	UdpSocket* tcpSock = nullptr;
-	if(accept)
-	{
-		tcpSock = AllocSocket();
-		tcpSock->m_deleteFlag = SockDelNomal;
-		tcpSock->m_sock = sock;
-	}
-	return tcpSock;
 }
 
 bool UdpSocket::CloseSock()

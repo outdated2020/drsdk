@@ -16,8 +16,9 @@ namespace drsdk {
 
     DRLog::~DRLog()
     {
-        if (m_buf) {
-            free(m_buf);
+        if (m_buf) 
+        {
+            delete [] m_buf;
         }
 
         if (m_fp != nullptr)
@@ -44,7 +45,7 @@ namespace drsdk {
         }
 
         m_close_log = close_log;
-		m_console_log = console_log;
+        m_console_log = console_log;
         m_log_buf_size = log_buf_size;
         m_buf = new char[m_log_buf_size];
         memset(m_buf, '\0', m_log_buf_size);
@@ -108,7 +109,6 @@ namespace drsdk {
 			break;
 		}
 		//写入一个log，对m_count++, m_split_lines最大行数
-		m_mutex.lock();
 		m_count++;
 
 		if (m_today != my_tm.tm_mday || m_count % m_split_lines == 0) //everyday log
@@ -131,17 +131,16 @@ namespace drsdk {
 			{
 				snprintf(new_log, 255, "%s%s%s.%lld", dir_name, tail, log_name, m_count / m_split_lines);
 			}
+			std::unique_lock<std::mutex> lock(m_mutex);
 			m_fp = fopen(new_log, "a");
 		}
-
-		m_mutex.unlock();
 
 		va_list valst;
 		va_start(valst, format);
 
 		std::string log_str;
-		m_mutex.lock();
 
+		std::unique_lock<std::mutex> lock(m_mutex);
 		//写入的具体时间内容格式
 		int n = snprintf(m_buf, 48, "%d-%02d-%02d %02d:%02d:%02d%06d %s ",
 			my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday,
@@ -150,35 +149,29 @@ namespace drsdk {
 		int m = vsnprintf(m_buf + n, m_log_buf_size - 1, format, valst);
 		m_buf[n + m] = '\n';
 		m_buf[n + m + 1] = '\0';
-		log_str = m_buf;
-
-		m_mutex.unlock();
 
 		if (level >= m_console_log)
 		{ 
-			printf(log_str.c_str());
+			printf(m_buf);
 			fflush(stdout);
 		}
 
-        if (m_is_async && !m_log_queue->full())
-        {
-            m_log_queue->push(log_str);
-        }
-        else
-        {
-            m_mutex.lock();
-            fputs(log_str.c_str(), m_fp);
-            m_mutex.unlock();
-        }
+		if (m_is_async && !m_log_queue->full())
+		{
+			m_log_queue->push(m_buf);
+		}
+		else
+		{
+			fputs(m_buf, m_fp);
+		}
 
-        va_end(valst);
-    }
+		va_end(valst);
+	}
 
-    void DRLog::flush(void)
-    {
-        m_mutex.lock();
-        //强制刷新写入流缓冲区
-        fflush(m_fp);
-        m_mutex.unlock();
-    }
+	void DRLog::flush(void)
+	{
+		std::unique_lock<std::mutex> lock(m_mutex);
+		//强制刷新写入流缓冲区
+		fflush(m_fp);
+	}
 }

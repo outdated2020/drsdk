@@ -28,8 +28,6 @@ public:
 	virtual bool CloseSock();
 	virtual void onClear();
 	virtual void CloseTimeout(uint32_t tNow) {};
-	virtual int  onReadSock() { return 0; };
-	virtual int  onWriteSock() { return 0; };
 	virtual void onError() {};
 	virtual void onCloseSock();
 protected:

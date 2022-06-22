@@ -13,7 +13,6 @@ SelectorIOCP::SelectorIOCP()
 	, m_lpfnGetAcceptExSockAddrs(NULL)
 	, m_lpfnAcceptEx(NULL)
 {
-
 }
 
 SelectorIOCP::~SelectorIOCP()
