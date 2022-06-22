@@ -44,9 +44,8 @@ namespace drsdk {
             //从阻塞队列中取出一个日志string，写入文件
             while (m_log_queue->pop(single_log, 1))
             {
-                m_mutex.lock();
+                std::unique_lock<std::mutex> lock(m_mutex);
                 fputs(single_log.c_str(), m_fp);
-                m_mutex.unlock();
             }
         }
 

@@ -8,7 +8,7 @@
 namespace drsdk {
 
     DRLog::DRLog() :m_is_init_ok(false), m_split_lines(0), m_log_buf_size(0), m_count(0), m_today(0), m_fp(nullptr),
-        m_buf(nullptr), m_log_queue(nullptr), m_is_async(false),m_close_log(1)
+        m_buf(nullptr), m_log_queue(nullptr), m_is_async(false), m_close_log(1), m_console_log(LOG_LEVEL_FATAL)
     {
         memset(&dir_name, '\0', sizeof(dir_name));
         memset(&log_name, '\0', sizeof(log_name));
@@ -113,10 +113,7 @@ namespace drsdk {
 
 		if (m_today != my_tm.tm_mday || m_count % m_split_lines == 0) //everyday log
 		{
-
 			char new_log[256] = { 0 };
-			fflush(m_fp);
-			fclose(m_fp);
 			char tail[16] = { 0 };
 
 			snprintf(tail, 16, "%d_%02d_%02d_", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday);
@@ -132,6 +129,8 @@ namespace drsdk {
 				snprintf(new_log, 255, "%s%s%s.%lld", dir_name, tail, log_name, m_count / m_split_lines);
 			}
 			std::unique_lock<std::mutex> lock(m_mutex);
+			fflush(m_fp);
+			fclose(m_fp);
 			m_fp = fopen(new_log, "a");
 		}
 
