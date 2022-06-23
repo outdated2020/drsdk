@@ -19,9 +19,9 @@ set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
-include_directories(${PROJECT_SOURCE_DIR}/../../../../thirdparty/doctest ${PROJECT_SOURCE_DIR}/../ ${PROJECT_SOURCE_DIR}/../../ ${PROJECT_SOURCE_DIR}/../../../foundation/log/)
+include_directories(${PROJECT_SOURCE_DIR}/../../../../../thirdparty/doctest ${PROJECT_SOURCE_DIR}/../ ${PROJECT_SOURCE_DIR}/../../ ${PROJECT_SOURCE_DIR}/../../../../log/)
 
-set(TEST_MODULE_FILES ${PROJECT_SOURCE_DIR}/../../../../thirdparty/doctest/parts/doctest.cpp)
+set(TEST_MODULE_FILES ${PROJECT_SOURCE_DIR}/../../../../../../thirdparty/doctest/parts/doctest.cpp)
 
 set(TEST_SRC_FILES
 	${TEST_MODULE_FILES}
@@ -31,7 +31,7 @@ set(TEST_SRC_FILES
 	../SelectorIOCP.cpp
 	../../TcpSock.cpp
 	../../UdpSock.cpp
-	../../../foundation/log/DRLog.cpp
+	../../../../log/DRLog.cpp
 )
 
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)

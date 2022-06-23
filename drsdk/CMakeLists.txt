@@ -47,8 +47,8 @@ include_directories(foundation/packet)
 include_directories(foundation/log)
 include_directories(foundation/reader)
 include_directories(foundation/allocator)
-include_directories(net)
-include_directories(net/iocp)
+include_directories(foundation/net)
+include_directories(foundation/net/socket/iocp)
 
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install/${CMAKE_BUILD_TYPE} CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
@@ -123,11 +123,11 @@ set(DRSDK_DEMUXER_SRC_FILES
 )
 
 set(DRSDK_NET_SRC_FILES
-    net/SockBase.cpp
-	net/TcpSock.cpp
-    net/iocp/AutoBuffer.cpp
-    net/iocp/PerIoContext.cpp
-    net/iocp/SelectorIOCP.cpp)
+    foundation/net/socket/SockBase.cpp
+	foundation/net/socket/TcpSock.cpp
+    foundation/net/socket/iocp/AutoBuffer.cpp
+    foundation/net/socket/iocp/PerIoContext.cpp
+    foundation/net/socket/iocp/SelectorIOCP.cpp)
 
 set(DRSDK_DECODER_SRC_FILES
     foundation/decoder/DRFFMpegSwVideoDecoder.cpp

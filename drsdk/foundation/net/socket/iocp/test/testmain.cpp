@@ -12,7 +12,7 @@
 int main(int argc, char** argv)
 {
 	auto log = DRLog::get_instance();
-	auto ret = log->init("E:/sdk/drsdk/net/iocp/test/build/Debug/my.log", 0, 0);
+	auto ret = log->init("E:/sdk/drsdk/net/iocp/test/build/Debug/my.log", 0, 0, 10 * 1024 * 1024, 8192, 50000000, 1000);
 #ifdef _WIN32
 	doctest::Context context;
 
