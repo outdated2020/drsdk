@@ -4,6 +4,10 @@
 #include <stdarg.h>
 #include "DRLog.h"
 #include <thread>
+#if defined(WIN32)
+#include <windows.h>
+#include <debugapi.h>
+#endif
 
 namespace drsdk {
 
@@ -154,6 +158,10 @@ namespace drsdk {
 			printf(m_buf);
 			fflush(stdout);
 		}
+
+#if defined(WIN32)
+		OutputDebugStringA(m_buf);
+#endif
 
 		if (m_is_async && !m_log_queue->full())
 		{
