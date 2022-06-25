@@ -48,6 +48,7 @@ include_directories(foundation/log)
 include_directories(foundation/reader)
 include_directories(foundation/allocator)
 include_directories(foundation/net)
+include_directories(foundation/net/socket)
 include_directories(foundation/net/socket/iocp)
 
 set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install/${CMAKE_BUILD_TYPE} CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
