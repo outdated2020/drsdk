@@ -31,7 +31,19 @@ namespace drsdk
 			rgb = mat3(1.0, 1.0, 1.0,
 				0.0, -0.1873, 1.8556,
 				1.5748, -0.4681, 0.0) * yuv;
-			gl_FragColor = vec4(rgb, 1.0);
+			
+			/*vec2 midPoint = vec2(0.5, 0.5);
+			float alpha = 1.0 - sqrt(pow(textureOut.x - 0.5, 2) + pow(textureOut.y - 0.5));*/
+
+			if(sqrt(pow(textureOut.x - 0.5, 2) + pow(textureOut.y - 0.5, 2)) < 0.25){
+				gl_FragColor = vec4(rgb, 1.0);
+			}else{
+				gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
+			}
+			
+				
+			
+			
 		}
 	)";
 

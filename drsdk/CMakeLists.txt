@@ -117,6 +117,8 @@ set(DRSDK_UNIT_SRC_FILES
     unit/DRBaseUnit.cpp
     unit/DRRenderUnit.cpp
     unit/DRVideoReaderUnit.cpp
+    unit/DRAudioRenderUnit.cpp
+    unit/DRAudioReaderUnit.cpp
 )
 
 set(DRSDK_DEMUXER_SRC_FILES
@@ -128,11 +130,13 @@ set(DRSDK_NET_SRC_FILES
 	foundation/net/socket/TcpSock.cpp
     foundation/net/socket/iocp/AutoBuffer.cpp
     foundation/net/socket/iocp/PerIoContext.cpp
-    foundation/net/socket/iocp/SelectorIOCP.cpp)
+    foundation/net/socket/iocp/SelectorIOCP.cpp
+)
 
 set(DRSDK_DECODER_SRC_FILES
     foundation/decoder/DRFFMpegSwVideoDecoder.cpp
     foundation/decoder/DRFFMpegHwVideoDecoder.cpp
+    foundation/decoder/DRFFMpegAudioDecoder.cpp
 )
 
 set(DRSDK_MANAGER_SRC_FILE
@@ -170,6 +174,7 @@ set(DRSDK_HELPER_SRC_FILES
     helper/DRMediaHelper.cpp
     helper/DROpenGLHelper.cpp
     helper/DRPngHelper.cpp
+    helper/DRAudioHelper.cpp
 )
 
 set(DRSDK_FOUNDATION_SRC_FILES

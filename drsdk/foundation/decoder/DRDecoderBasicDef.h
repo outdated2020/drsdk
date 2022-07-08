@@ -61,6 +61,7 @@ namespace drsdk
 	};
 
 	enum DRAudioSampleFormat {
+		DRAUDIO_SAMPLE_NONE,
 		DRAUDIO_SAMPLE_U8,
 		DRAUDIO_SAMPLE_S16,
 		DRAUDIO_SAMPLE_S32,

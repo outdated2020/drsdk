@@ -33,6 +33,11 @@ namespace drsdk
 		DRGRAPH_STOP,
 	};
 
+	struct DRUserConfig {
+		bool bEnableHWDecode;
+
+	};
+
 	class DRGraph
 	{
 	public:
@@ -48,6 +53,8 @@ namespace drsdk
 		virtual DRResult insertUnit(std::string afterUnitName, std::string insertUnitName, std::shared_ptr<IDRBaseUnit>);
 
 		virtual DRResult setResource(const std::string& pPath);
+
+		virtual DRResult enableHWDecoder(bool bEnable);
 
 		virtual DRResult ready();
 
@@ -67,12 +74,14 @@ namespace drsdk
 		DRResult setState(DRGraphState state);
 
 	private:
-		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_units;
+		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_videoUnits;
+		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_audioUnits;
 		
 		std::shared_ptr<DRGraphContext> m_pContext = nullptr;
 
 		std::function<void(std::any)> m_seekTask;
-		std::function<void(std::any)> m_playTask;
+		std::function<void(std::any)> m_videoPlayTask;
+		std::function<void(std::any)> m_audioPlayTask;
 
 		void* m_hWin = nullptr;
 

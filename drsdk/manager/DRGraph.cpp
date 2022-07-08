@@ -25,20 +25,23 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     m_hWin = config.hWnd;
 
     //make shared unit
-    std::shared_ptr<DRVideoReaderUnit> readerUnit = std::make_shared<DRVideoReaderUnit>();
-    readerUnit->init();
+    std::shared_ptr<DRVideoReaderUnit> videoReaderUnit = std::make_shared<DRVideoReaderUnit>();
+    videoReaderUnit->init();
 
     std::shared_ptr<IDRBaseUnit> renderUnit = std::make_shared<DRRenderUnit>();
     renderUnit->init();
 
     //connect unit
-    readerUnit->connectUnit("render unit", renderUnit);
+    videoReaderUnit->connectUnit("render unit", renderUnit);
 
     //put unit into map
-    m_units["reader unit"] = std::move(readerUnit);
-    m_units["render unit"] = std::move(renderUnit);
+    m_videoUnits["reader unit"] = std::move(videoReaderUnit);
+    m_videoUnits["render unit"] = std::move(renderUnit);
 
-    return DRResult();
+    //alloc audio unit
+    
+
+    return DRR_OK;
 }
 
 DRResult DRGraph::insertUnit(std::string afterUnitName, std::string insertUnitName, std::shared_ptr<IDRBaseUnit>)
@@ -49,6 +52,11 @@ DRResult DRGraph::insertUnit(std::string afterUnitName, std::string insertUnitNa
 DRResult DRGraph::setResource(const std::string& pPath)
 {
     clips.push_back(pPath);
+    return DRResult();
+}
+
+DRResult drsdk::DRGraph::enableHWDecoder(bool bEnable)
+{
     return DRResult();
 }
 
@@ -68,7 +76,7 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
-    m_pContext->runAsync(nullptr, m_playTask, true);
+    m_pContext->runAsync(nullptr, m_videoPlayTask, true);
     return DRResult();
 }
 
@@ -101,8 +109,8 @@ DRResult DRGraph::setCommand()
 
         setState(DRGRAPH_SEEK);
 
-        auto iter = m_units.find("reader unit");
-        if (iter == m_units.end()) {
+        auto iter = m_videoUnits.find("reader unit");
+        if (iter == m_videoUnits.end()) {
             return;
         }
 
@@ -117,7 +125,7 @@ DRResult DRGraph::setCommand()
         setState(DRGRAPH_PAUSE);
     };
 
-    m_playTask = [this](std::any) {
+    m_videoPlayTask = [this](std::any) {
         auto state = getState();
         if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY && state != DRGRAPH_PLAY) {
             return;
@@ -125,8 +133,8 @@ DRResult DRGraph::setCommand()
 
         setState(DRGRAPH_PLAY);
 
-		auto iter = m_units.find("reader unit");
-		if (iter == m_units.end()) {
+		auto iter = m_videoUnits.find("reader unit");
+		if (iter == m_videoUnits.end()) {
 			return;
 		}
 
@@ -144,8 +152,12 @@ DRResult DRGraph::setCommand()
         }
 
         if (m_pContext) {
-            m_pContext->runAsync(nullptr, m_playTask, true);
+            m_pContext->runAsync(nullptr, m_videoPlayTask, true);
         }
+    };
+
+    m_audioPlayTask = [this](std::any) {
+
     };
 
     return DRR_OK;

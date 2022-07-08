@@ -9,12 +9,13 @@ namespace drsdk
 {
 	class IDRBaseAudioRender
 	{
+	public:
 		IDRBaseAudioRender() {};
 		virtual ~IDRBaseAudioRender() {};
 
 		virtual DRResult init() = 0;
 
-		virtual DRResult renderSample() = 0;
+		virtual DRResult renderSample(std::shared_ptr<IDRAudioSample> samples) = 0;
 	};
 }
 

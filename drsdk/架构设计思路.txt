@@ -42,4 +42,9 @@ reader模块读取10个packet，有些文件视频与音频不是相互交织的
 实现DROpenGLContext
 实现硬解并上屏
 
+7.5
+实现音频链路
+实现DirectX9，11上屏
+实现alpha blend
+
 

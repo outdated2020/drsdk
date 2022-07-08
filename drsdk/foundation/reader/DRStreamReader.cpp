@@ -72,6 +72,8 @@ namespace drsdk
 			m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
 			m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
 		}
+		m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+		m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
 
 		return DRR_OK;
 	}
