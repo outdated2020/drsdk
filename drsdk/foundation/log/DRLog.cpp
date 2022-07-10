@@ -11,30 +11,32 @@
 
 namespace drsdk {
 
-    DRLog::DRLog() :m_is_init_ok(false), m_split_lines(0), m_log_buf_size(0), m_count(0), m_today(0), m_fp(nullptr),
-        m_buf(nullptr), m_log_queue(nullptr), m_is_async(false), m_close_log(1), m_console_log(LOG_LEVEL_FATAL)
+    DRLog::DRLog() :dir_name(""), log_name(""), m_split_lines(0), m_log_buf_size(0), m_count(0), m_today(0), m_fp(nullptr),
+        m_buf(nullptr), m_log_queue(nullptr), m_is_async(false)
     {
-        memset(&dir_name, '\0', sizeof(dir_name));
-        memset(&log_name, '\0', sizeof(log_name));
     }
 
     DRLog::~DRLog()
     {
-        if (m_buf) 
-        {
-            delete [] m_buf;
-        }
+		if (m_log_queue)
+		{
+			delete m_log_queue;
+		}
 
-        if (m_fp != nullptr)
-        {
-            fclose(m_fp);
-        }
+		if (m_buf)
+		{
+			delete[]m_buf;
+		}
+
+		if (m_fp)
+		{
+			fclose(m_fp);
+		}
     }
     //异步需要设置阻塞队列的长度，同步不需要设置
-    bool DRLog::init(const char* file_name, int close_log, int console_log, int max_file, int log_buf_size, int split_lines, int max_queue_size)
+    bool DRLog::init(const std::string &file_name, int log_buf_size, int split_lines, int max_queue_size)
     {
-        if (m_is_init_ok ||
-            nullptr == file_name || strnlen(file_name, 11) == 0)
+        if (file_name.empty())
         {
             return false;
         }
@@ -48,9 +50,10 @@ namespace drsdk {
             std::thread(flush_log_thread, nullptr).detach();
         }
 
-        m_close_log = close_log;
-        m_console_log = console_log;
-        m_log_buf_size = log_buf_size;
+		if (log_buf_size)
+		{
+            m_log_buf_size = log_buf_size;
+		}
         m_buf = new char[m_log_buf_size];
         memset(m_buf, '\0', m_log_buf_size);
         m_split_lines = split_lines;
@@ -58,42 +61,40 @@ namespace drsdk {
         time_t t = time(NULL);
         struct tm* sys_tm = localtime(&t);
         struct tm my_tm = *sys_tm;
+		free(sys_tm);
 
-
-        const char* p = strrchr(file_name, '/');
+        size_t pos = file_name.find_last_of('/');
         char log_full_name[256] = { 0 };
 
-        if (p == NULL)
+        if (pos == std::string::npos)
         {
-            snprintf(log_full_name, 255, "%d_%02d_%02d_%s", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, file_name);
+            snprintf(log_full_name, MAXUINT8, "%d_%02d_%02d_%s", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, file_name.data());
         }
         else
         {
-            strcpy(log_name, p + 1);
-            strncpy(dir_name, file_name, p - file_name + 1);
-            snprintf(log_full_name, 255, "%s%d_%02d_%02d_%s", dir_name, my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, log_name);
+			log_name = file_name.substr(pos + 1);
+			dir_name = file_name.substr(0, pos + 1);
+            snprintf(log_full_name, MAXUINT8, "%s%d_%02d_%02d_%s", dir_name.data(), my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, log_name.data());
         }
 
         m_today = my_tm.tm_mday;
 
         m_fp = fopen(log_full_name, "a");
-        if (m_fp == NULL)
+        if (!m_fp)
         {
             return false;
         }
-        m_is_init_ok = true;
         return true;
     }
 
 	void DRLog::write_log(int level, const char* format, ...)
 	{
-		if (m_close_log) return;
-
 		timeb timer;
 		ftime(&timer);
 		struct tm* sysTime = localtime(&timer.time);
 		struct tm my_tm = *sysTime;
-		char s[16] = { 0 };
+		free(system);
+		char s[16] = {0};
 		switch (level)
 		{
 		case 0:
@@ -124,13 +125,13 @@ namespace drsdk {
 
 			if (m_today != my_tm.tm_mday)
 			{
-				snprintf(new_log, 255, "%s%s%s", dir_name, tail, log_name);
+				snprintf(new_log, MAXUINT8, "%s%s%s", dir_name.data(), tail, log_name.data());
 				m_today = my_tm.tm_mday;
 				m_count = 0;
 			}
 			else
 			{
-				snprintf(new_log, 255, "%s%s%s.%lld", dir_name, tail, log_name, m_count / m_split_lines);
+				snprintf(new_log, MAXUINT8, "%s%s%s.%lld", dir_name.data(), tail, log_name.data(), m_count / m_split_lines);
 			}
 			std::unique_lock<std::mutex> lock(m_mutex);
 			fflush(m_fp);
@@ -141,8 +142,6 @@ namespace drsdk {
 		va_list valst;
 		va_start(valst, format);
 
-		std::string log_str;
-
 		std::unique_lock<std::mutex> lock(m_mutex);
 		//写入的具体时间内容格式
 		int n = snprintf(m_buf, 48, "%d-%02d-%02d %02d:%02d:%02d%06d %s ",
@@ -152,12 +151,6 @@ namespace drsdk {
 		int m = vsnprintf(m_buf + n, m_log_buf_size - 1, format, valst);
 		m_buf[n + m] = '\n';
 		m_buf[n + m + 1] = '\0';
-
-		if (level >= m_console_log)
-		{ 
-			printf(m_buf);
-			fflush(stdout);
-		}
 
 #if defined(WIN32)
 		OutputDebugStringA(m_buf);
