@@ -4,6 +4,7 @@
 #include <memory>
 #include "DRBasicDef.h"
 #include "DRBasePacket.h""
+#include "DRBaseAudioFrame.h"
 extern "C"
 {
 #include "libavcodec/avcodec.h"
@@ -11,9 +12,7 @@ extern "C"
 
 namespace drsdk
 {
-	struct DRAudioBuffer {
-
-	};
+	
 
 	class DRFFMpegAudioDecoder
 	{

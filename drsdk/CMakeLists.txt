@@ -156,6 +156,7 @@ set(DRSDK_FRAME_SRC_FILES
     foundation/frame/DRFFmpegVideoFrame.cpp
     foundation/frame/DRMemoryVideoFrame.cpp
     foundation/frame/DROpenGLVideoFrame.cpp
+    foundation/frame/DRFFmpegAudioFrame.cpp
 )
 
 set(DRSDK_LOG_SRC_FILES
