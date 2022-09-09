@@ -2,6 +2,7 @@
 #define DRSDK_AUDIO_READER_UNIT
 
 #include "DRBaseUnit.h"
+#include "DRBaseAudioReader.h"
 
 namespace drsdk
 {
@@ -22,6 +23,8 @@ namespace drsdk
 
 		DRResult stop() override;
 
+	private:
+		std::shared_ptr<IDRBaseAudioReader> m_pReader = nullptr;
 	};
 }
 

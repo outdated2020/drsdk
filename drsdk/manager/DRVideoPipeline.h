@@ -15,7 +15,7 @@ namespace drsdk
 	{
 	public:
 		DRVideoPipeline() {};
-		~DRVideoPipeline() {};
+		virtual ~DRVideoPipeline() {};
 
 	public:
 		std::shared_ptr<IDRVideoFrame> frame = nullptr;

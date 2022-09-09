@@ -25,6 +25,8 @@ namespace drsdk
 			return DRR_INVALID_PARAM;
 		}
 
+
+		//TODO: ���ǲ������´���
 		if (m_pFFCodecCtx) {
 			avcodec_close(m_pFFCodecCtx);
 			avcodec_free_context(&m_pFFCodecCtx);
@@ -49,6 +51,8 @@ namespace drsdk
 		if (ret < 0) {
 			return DRR_INVALID_PARAM;
 		}
+
+		return DRR_OK;
 	}
 
 	DRResult DRFFmpegSwVideoDecoder::decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRVideoFrame>& frame, int64_t timeout)
@@ -66,6 +70,7 @@ namespace drsdk
 		}
 
 		if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) {
+			av_frame_free(&avfrm);
 			return DRR_NEED_MORE_DATA;
 		}
 		else if (ret == 0) {
@@ -75,6 +80,7 @@ namespace drsdk
 			param.size = { avfrm->width, avfrm->height };
 			auto videoFrame = std::make_shared<DRFFmpegVideoFrame>(&param);
 			videoFrame->refFFmpegFrame(avfrm);
+			av_frame_free(&avfrm);
 			frame = videoFrame;
 		}
 

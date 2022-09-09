@@ -1,3 +1,4 @@
+#include <chrono>
 #include "DRStreamReader.h"
 #include "DRFFmpegDemuxer.h"
 #include "DRFFMpegSwVideoDecoder.h"
@@ -56,24 +57,24 @@ namespace drsdk
 		throw std::logic_error("The method or operation is not implemented.");
 	}
 
-	DRResult DRStreamReader::initDecoder(std::shared_ptr<IDRBasePacket>& pkt, bool bEnableHWDecoder)
+	DRResult DRStreamReader::getOrCreateDecoder(bool bEnableHWDecoder)
 	{
 		if (m_pDecoder) {
 			return DRR_OK;
 		}
 
-		auto demuxer = pkt->getDemuxer();
+		//auto demuxer = pkt->getDemuxer();
 
 		if (bEnableHWDecoder) {
 			m_pDecoder = std::make_shared<DRFFmpegHwVideoDecoder>("decoder_1");
-			m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_DX11);
+			m_pDecoder->init(m_pDemuxer->getDecodeParam(DRMEDIA_VIDEO), DRDECODE_VIDEO_TYPE_CUDA);
 		}
 		else {
 			m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
-			m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
+			m_pDecoder->init(m_pDemuxer->getDecodeParam(DRMEDIA_VIDEO), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
 		}
-		m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
-		m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
+		//m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
+		//m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
 
 		return DRR_OK;
 	}
@@ -91,11 +92,12 @@ namespace drsdk
 			}
 
 			if (!m_pDecoder) {
-				initDecoder(pkt, true);
+				getOrCreateDecoder(false);
 			}
 
 			ret = m_pDecoder->decode(pkt, frame);
 			if (ret == DRR_NEED_MORE_DATA) {
+				std::this_thread::sleep_for(std::chrono::milliseconds(2));
 				continue;
 			} else if (ret == DRR_OK) {
 				break;
@@ -103,7 +105,7 @@ namespace drsdk
 			else if (ret == DRR_INVALID_STATE) {
 				if (m_pDecoder->isHWDecoder()) {
 					m_pDecoder = nullptr;
-					initDecoder(pkt, false);
+					getOrCreateDecoder(false);
 					m_pDecoder->decode(pkt, frame);
 				}
 			}

@@ -12,11 +12,12 @@ namespace drsdk
 		DRCodecId codecId;
 		int64_t duration;
 		int64_t bitRate;
-		int profile;
-		int level;
+		int streamIndex;
 	};
 
 	struct DRVideoStreamInfo : DRBasicStreamInfo {
+		int profile;
+		int level;
 		int width;
 		int height;
 		DRPixelFormat pix_fmt;

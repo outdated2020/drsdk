@@ -125,8 +125,7 @@ namespace drsdk
 			param.size = { avfrm->width, avfrm->height };
 			auto videoFrame = std::make_shared<DRFFmpegVideoFrame>(&param);
 			videoFrame->refFFmpegFrame(avfrm);
-
-			
+			av_frame_free(&avfrm);
 
 			retriveData(videoFrame);
 			frame = videoFrame;

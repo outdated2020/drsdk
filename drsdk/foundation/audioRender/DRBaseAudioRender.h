@@ -4,6 +4,7 @@
 #include "DRBasicDef.h"
 #include "DRBaseAllocator.h"
 #include "DRBaseAudioSample.h"
+#include "DRDecoderBasicDef.h"
 
 namespace drsdk
 {
@@ -15,7 +16,14 @@ namespace drsdk
 
 		virtual DRResult init() = 0;
 
-		virtual DRResult renderSample(std::shared_ptr<IDRAudioSample> samples) = 0;
+		virtual DRResult start() = 0;
+
+		virtual DRResult inputSample(std::shared_ptr<IDRAudioSample> samples) = 0;
+
+	public:
+		int m_sampleRate = 48000;
+		int m_nChannel = 2;
+		DRAudioSampleFormat m_format = DRAUDIO_SAMPLE_FLTP;
 	};
 }
 

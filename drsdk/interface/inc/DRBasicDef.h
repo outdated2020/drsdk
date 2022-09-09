@@ -47,6 +47,11 @@ namespace drsdk
 		float angle;
 	};
 
+	enum DRMediaType {
+		DRMEDIA_VIDEO,
+		DRMEDIA_AUDIO,
+		DRMEDIA_SUBTITLE,
+	};
 
 	enum DRDecodeType {
 		DRDECODE_VIDEO_TYPE_AUTO,

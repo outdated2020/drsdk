@@ -68,6 +68,11 @@ namespace drsdk {
 #define LOG_WARN(format, ...)  do {DRLog::get_instance()->write_log(LOG_LEVEL_WARN,  "[%s:%d]: " format, __FUNCTION__, __LINE__, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
 #define LOG_ERROR(format, ...) do {DRLog::get_instance()->write_log(LOG_LEVEL_ERROR, "[%s:%d]: " format, __FUNCTION__, __LINE__, ##__VA_ARGS__); DRLog::get_instance()->flush();}while(0);
 
+#define DRLOGD(format, ...) LOG_DEBUG(format, ##__VA_ARGS__)
+#define DRLOGI(format, ...) LOG_INFO(format, ##__VA_ARGS__)
+#define DRLOGW(format, ...) LOG_WARN(format, ##__VA_ARGS__)
+#define DRLOGE(format, ...) LOG_ERROR(format, ##__VA_ARGS__)
+
 }
 
 #endif //!DRSDK_LOG_H 

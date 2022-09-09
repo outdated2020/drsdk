@@ -23,16 +23,22 @@ namespace drsdk
 	{
 	public:
 		IDRBaseDemuxer() {};
+
 		virtual ~IDRBaseDemuxer() {};
 
 		virtual DRResult open(const std::string& url, int64_t probeTime = 3000000) = 0;
 
+		virtual void close() = 0;
+
 		virtual DRResult getMediaInfo(DRAVMediaInfo& mediaInfo) const = 0;
 
-		virtual DRResult setTargetStreamIndex(int videoIndex = 0, int audioIndex = 1) {
+		virtual DRResult chooseVideoStreamIndex(int videoIndex = 0) {
 			m_targetVideoIndex = videoIndex;
-			m_targetAudioIndex = audioIndex;
+			return DRR_OK;
+		}
 
+		virtual DRResult chooseAudioStreamIndex(int audioIndex = 1) {
+			m_targetAudioIndex = audioIndex;
 			return DRR_OK;
 		}
 
@@ -80,12 +86,12 @@ namespace drsdk
 			return nullptr;
 		}
 
-		virtual AVCodecParameters* getDecodeParam(int streamIndex) const = 0;
+		virtual AVCodecParameters* getDecodeParam(DRMediaType type) const = 0;
 
 	public:
 		DRAVMediaInfo m_mediaInfo;
-		int m_targetVideoIndex = 0;
-		int m_targetAudioIndex = 1;
+		int m_targetVideoIndex = -1;
+		int m_targetAudioIndex = -1;
 		std::mutex m_mtx;
 		bool m_bHasVideo = false;
 		bool m_bHasAudio = false;

@@ -20,6 +20,7 @@ namespace drsdk {
 	public:
 		IDRVideoFrame(const DRVideoFrameParam* param)
 			: m_pAllocator(param->allocator), m_pixFmt(param->fmt), m_frameSize(param->size){ };
+
 		virtual ~IDRVideoFrame() {};
 
 		virtual DRResult getImageBuffer(DRImageBuffer &buf) = 0;

@@ -4,7 +4,8 @@
 #include <memory>
 #include "DRBasicDef.h"
 #include "DRBasePacket.h""
-#include "DRBaseAudioFrame.h"
+#include "DRBaseAudioSample.h"
+#include "DRBaseAudioDecoder.h"
 extern "C"
 {
 #include "libavcodec/avcodec.h"
@@ -12,18 +13,22 @@ extern "C"
 
 namespace drsdk
 {
-	
-
-	class DRFFMpegAudioDecoder
+	class DRFFMpegAudioDecoder : public IDRBaseAudioDecoder
 	{
 	public:
-		DRFFMpegAudioDecoder();
+		DRFFMpegAudioDecoder(const std::string& id);
 
-		~DRFFMpegAudioDecoder();
+		virtual ~DRFFMpegAudioDecoder();
 
-		virtual DRResult init(const AVCodecParameters* codecpar, DRDecodeType hwType = DRDECODE_VIDEO_TYPE_AUTO) = 0;
+		virtual DRResult init(const AVCodecParameters* codecpar, DRDecodeType hwType = DRDECODE_AUDIO_TYPE_FFMPEG) override;
 
-		virtual DRResult decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRVideoFrame>& frame, int64_t timeout = 500000) = 0;
+		virtual DRResult decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRAudioSample>& samples, int64_t timeout = 500000) override;
+
+		virtual DRResult reset() override;
+
+	private:
+		AVCodecContext* m_pFFCodecCtx = nullptr;
+		AVCodec* m_pFFCodec = nullptr;
 	};
 }
 

@@ -1,9 +1,21 @@
 #include "DRWindowsAudioRender.h"
+#include "DRUtils.h"
 
 namespace drsdk
 {
+	DRWASAPINotify::DRWASAPINotify(DRWindowsAudioRender)
+	{
+	}
+	STDMETHODIMP_(HRESULT __stdcall) DRWASAPINotify::OnDefaultDeviceChanged(EDataFlow flow, ERole role, LPCWSTR id)
+	{
+		render->setDefaultDevice(flow, role, id);
+		return S_OK;
+	}
+
 	DRWindowsAudioRender::DRWindowsAudioRender()
 	{
+		m_hReceiveEvent = CreateEvent(nullptr, false, false, nullptr);
+		m_hStopEvent = CreateEvent(nullptr, true, false, nullptr);
 	}
 
 	DRWindowsAudioRender::~DRWindowsAudioRender()
@@ -12,16 +24,65 @@ namespace drsdk
 
 	DRResult DRWindowsAudioRender::init()
 	{
+		auto hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+
+		DR_ASSERT(hr == S_OK);
+
+		hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, 
+			CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), (void**)(m_pEnumer.GetAddressOf()));
+
+		DR_ASSERT(hr == S_OK);
+
+		//hr = m_pEnumer->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, m_pCollecter.GetAddressOf());
+
+		//DR_ASSERT(hr == S_OK);
+
+		hr = m_pEnumer->GetDefaultAudioEndpoint(eRender, eConsole, m_pDevice.GetAddressOf());
+
+		DR_ASSERT(hr == S_OK);
+
+		hr = m_pDevice->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(m_pAudioClient.GetAddressOf()));
+
+		WAVEFORMATEX* wfmt = nullptr;
+		hr = m_pAudioClient->GetMixFormat(&wfmt);
+
+		auto formatExt = reinterpret_cast<WAVEFORMATEXTENSIBLE*>(wfmt);
+
+		m_sampleRate = formatExt->Format.nSamplesPerSec;
+		m_nChannel = formatExt->Format.nChannels;
+
+		DWORD flag = AUDCLNT_STREAMFLAGS_EVENTCALLBACK;
+		hr = m_pAudioClient->Initialize(AUDCLNT_SHAREMODE_SHARED, flag, 10000000, 0, wfmt, nullptr);
+
+		DR_ASSERT(hr == S_OK);
+
+		m_pAudioClient->GetStreamLatency(&m_hnsLatency);
+
+
+
+
+		CoUninitialize();
 		return DRR_OK;
 	}
 
-	DRResult DRWindowsAudioRender::renderSample(std::shared_ptr<IDRAudioSample> samples)
+	DRResult DRWindowsAudioRender::start()
+	{
+		return DRResult();
+	}
+
+	DRResult DRWindowsAudioRender::inputSample(std::shared_ptr<IDRAudioSample> samples)
 	{
 		return DRR_OK;
+	}
+
+	void DRWindowsAudioRender::setDefaultDevice(EDataFlow flow, ERole role, LPCWSTR id)
+	{
 	}
 
 	DRResult DRWindowsAudioRender::resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples)
 	{
 		return DRResult();
 	}
+
+	
 }

@@ -20,7 +20,7 @@ namespace drsdk
 	{
 	public:
 		IDRBaseVideoDecoder(const std::string& id) : m_id(id){};
-		~IDRBaseVideoDecoder() {};
+		virtual ~IDRBaseVideoDecoder() {};
 
 		virtual DRResult init(const AVCodecParameters* codecpar, DRDecodeType hwType = DRDECODE_VIDEO_TYPE_AUTO) = 0;
 

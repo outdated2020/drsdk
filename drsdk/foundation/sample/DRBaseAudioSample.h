@@ -2,12 +2,22 @@
 #define DRSDK_AUDIO_SAMPLE_H
 
 #include "DRBasicDef.h"
+#include "DRDecoderBasicDef.h"
+#include <stdint.h>
 
 namespace drsdk
 {
 	struct DRAudioSampleData {
-		uint8_t* data[8] = { 0 };
+		unsigned char* data[8] = { 0 };
 		int planeSize[8] = { 0 };
+
+		void reset() {
+			for (int i = 0; i < 8; i++) {
+				data[i] = nullptr;
+				planeSize[i] = 0;
+			}
+
+		}
 	};
 
 	struct AudioSampleParam {
@@ -21,15 +31,20 @@ namespace drsdk
 	class IDRAudioSample
 	{
 	public:
-		IDRAudioSample(const AudioSampleParam& param) {};
+		IDRAudioSample(const AudioSampleParam& param) {
+			init(param);
+		};
+
+		IDRAudioSample() {};
+
+		void init(const AudioSampleParam& param) {
+			m_sampleParam = param;
+		}
 
 		virtual ~IDRAudioSample() {};
 
 		virtual DRResult getSampleData(DRAudioSampleData& data) = 0;
 
-		virtual int64_t getMediaTime() const {
-			return m_sampleParam.mediaTime;
-		}
 
 		virtual DRAudioSampleFormat getSampleFormat() const {
 			return m_sampleParam.sampleFormat;
@@ -43,7 +58,12 @@ namespace drsdk
 			return m_sampleParam.layout;
 		}
 
+		virtual int64_t getMediaTime() const {
+			return m_sampleParam.mediaTime;
+		}
+
 	private:
+		//TODO: 后续再特化一个类
 		AudioSampleParam m_sampleParam;
 
 	};

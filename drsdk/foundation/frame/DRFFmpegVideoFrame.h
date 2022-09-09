@@ -18,6 +18,7 @@ namespace drsdk
 	{
 	public:
 		DRFFmpegVideoFrame(const DRFFmpegVideoFrameParam *param);
+
 		virtual ~DRFFmpegVideoFrame();
 
 

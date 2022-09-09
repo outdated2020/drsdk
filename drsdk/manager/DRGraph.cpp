@@ -3,8 +3,11 @@
 #include "DRGLThread.h"
 #include "DRTaskThread.h"
 #include "DRVideoPipeline.h"
+#include "DRAudioPipeline.h"
 #include "DRVideoReaderUnit.h"
 #include "DRRenderUnit.h"
+#include "DRAudioPipeline.h"
+#include "DRAudioReaderUnit.h"
 
 using namespace drsdk;
 
@@ -39,7 +42,10 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     m_videoUnits["render unit"] = std::move(renderUnit);
 
     //alloc audio unit
-    
+    auto audioReaderUnit = std::make_shared<DRAudioReaderUnit>();
+    audioReaderUnit->init();
+
+    m_audioUnits["reader unit"] = std::move(audioReaderUnit);
 
     return DRR_OK;
 }
@@ -76,7 +82,8 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
-    m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+	m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+	m_pContext->runAsync(nullptr, m_audioPlayTask, true);
     return DRResult();
 }
 
@@ -157,7 +164,34 @@ DRResult DRGraph::setCommand()
     };
 
     m_audioPlayTask = [this](std::any) {
+		auto state = getState();
+		if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY && state != DRGRAPH_PLAY) {
+			return;
+		}
 
+		setState(DRGRAPH_PLAY);
+
+		auto iter = m_audioUnits.find("reader unit");
+		if (iter == m_audioUnits.end()) {
+			return;
+		}
+
+		m_mediaTime += (1000000 / fps);
+		auto pipeline = std::make_shared<DRAudioPipeline>();
+		pipeline->flag |= DRPIPELINE_FLAG_PLAY;
+		pipeline->pcontext = m_pContext;
+		pipeline->setMediaTime(m_mediaTime);
+		pipeline->clips = this->clips;
+
+		auto readerUnit = iter->second;
+		auto ret = readerUnit->pipelineProcess(pipeline);
+		if (ret == DRR_PROCESS_FINISH) {
+			return;
+		}
+
+		if (m_pContext) {
+			m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+		}
     };
 
     return DRR_OK;

@@ -2,6 +2,19 @@ cmake_minimum_required(VERSION 3.8)
 
 project(drsdk)
 
+macro(get_git_hash _git_hash)
+    find_package(Git QUIET)
+    if(GIT_FOUND)
+      execute_process(
+        COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+        OUTPUT_VARIABLE ${_git_hash}
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+      )
+    endif()
+endmacro()
+
 #compile parameters
 #-Wall
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -26,6 +39,19 @@ set(THIRDPARTY_ROOT_DIR ${PROJECT_SOURCE_DIR}/../thirdparty)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
+
+set(VERSION_MAJOR 1)
+set(VERSION_MINOR 0)
+get_git_hash(GIT_HASH)
+
+if(MSVC)
+    set(VERSIONINFO_RC "${PROJECT_SOURCE_DIR}/VersionInfo.rc")
+    configure_file(
+        "${PROJECT_SOURCE_DIR}/VersionInfo.rc.in"
+        "${VERSIONINFO_RC}"
+    )
+endif()
+
 
 option(DRSDK_EXPORT "drsdk export" ON)
 
@@ -156,7 +182,10 @@ set(DRSDK_FRAME_SRC_FILES
     foundation/frame/DRFFmpegVideoFrame.cpp
     foundation/frame/DRMemoryVideoFrame.cpp
     foundation/frame/DROpenGLVideoFrame.cpp
-    foundation/frame/DRFFmpegAudioFrame.cpp
+)
+
+set(DRSDK_SAMPLES_SRC_FILES
+    foundation/sample/DRFFMpegAudioSample.cpp
 )
 
 set(DRSDK_LOG_SRC_FILES
@@ -165,6 +194,7 @@ set(DRSDK_LOG_SRC_FILES
 
 set(DRSDK_READER_SRC_FILES
     foundation/reader/DRStreamReader.cpp
+    foundation/reader/DRAudioStreamReader.cpp
 )
 
 set(DRSDK_ALLOCATOR_SRC_FILES
@@ -189,6 +219,7 @@ set(DRSDK_FOUNDATION_SRC_FILES
     ${DRSDK_ALLOCATOR_SRC_FILES}
     ${DRSDK_SHADER_SRC_FILES}
     ${DRSDK_HELPER_SRC_FILES}
+    ${DRSDK_SAMPLES_SRC_FILES}
 )
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})
@@ -213,7 +244,8 @@ add_library(drsdk SHARED
     ${DRSDK_FOUNDATION_SRC_FILES}
     ${DRSDK_GLAD_SRC}
     ${DRSDK_MANAGER_SRC_FILE}
-    ${DRSDK_HELPER_SRC_FILES})
+    ${DRSDK_HELPER_SRC_FILES}
+    ${VERSIONINFO_RC})
 
 
 target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
@@ -222,7 +254,7 @@ target_link_libraries(drsdk ${LIBPNG_LIBRARY_NAME})
 
 if(WIN32)
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
-target_link_libraries(drsdk Ws2_32.lib)
+target_link_libraries(drsdk Ws2_32.lib mmdevapi.lib winmm.lib uuid.lib)
 endif()
 
 set(INSTALL_DEPENDENT_FILES

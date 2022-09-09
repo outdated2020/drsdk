@@ -7,16 +7,68 @@ extern "C"
 {
 #include "libswresample/swresample.h"
 }
-#include <windows.h>
+#include <Windows.h>
+#include <wrl/client.h>
 #include <mmdeviceapi.h>
 #include <Audioclient.h>
-#include <queue>
+#include <vector>
 #include <thread>
 
 namespace drsdk
 {
-	class DRWindowsAudioRender : public IDRBaseAudioRender
-	{
+	using namespace Microsoft::WRL;
+
+	class DRWindowsAudioRender;
+	class DRWASAPINotify : public IMMNotificationClient {
+	public:
+		DRWASAPINotify(DRWindowsAudioRender);
+
+		STDMETHODIMP_(ULONG) AddRef() {
+			return (ULONG)_InterlockedIncrement(&refs);
+		}
+
+		STDMETHODIMP_(ULONG) STDMETHODCALLTYPE Release() {
+			long val = _InterlockedDecrement(&refs);
+			if (val == 0) {
+				delete this;
+			}
+			return (ULONG)val;
+		}
+
+		STDMETHODIMP QueryInterface(REFIID riid, void** ptr)
+		{
+			if (riid == IID_IUnknown) {
+				*ptr = (IUnknown*)this;
+			}
+			else if (riid == __uuidof(IMMNotificationClient)) {
+				*ptr = (IMMNotificationClient*)this;
+			}
+			else {
+				*ptr = nullptr;
+				return E_NOINTERFACE;
+			}
+
+			_InterlockedIncrement(&refs);
+			return S_OK;
+		}
+
+		STDMETHODIMP OnDefaultDeviceChanged(EDataFlow flow, ERole role,
+			LPCWSTR id);
+
+		STDMETHODIMP OnDeviceAdded(LPCWSTR) { return S_OK; }
+		STDMETHODIMP OnDeviceRemoved(LPCWSTR) { return S_OK; }
+		STDMETHODIMP OnDeviceStateChanged(LPCWSTR, DWORD) { return S_OK; }
+		STDMETHODIMP OnPropertyValueChanged(LPCWSTR, const PROPERTYKEY)
+		{
+			return S_OK;
+		}
+
+	private:
+		long refs = 0;
+		DRWindowsAudioRender* render = nullptr;
+	};
+
+	class DRWindowsAudioRender : public IDRBaseAudioRender {
 	public:
 		DRWindowsAudioRender();
 
@@ -24,15 +76,30 @@ namespace drsdk
 
 		DRResult init() override;
 
-		DRResult renderSample(std::shared_ptr<IDRAudioSample> samples) override;
+		DRResult start() override;
+
+		DRResult inputSample(std::shared_ptr<IDRAudioSample> samples) override;
+
+		void setDefaultDevice(EDataFlow flow, ERole role, LPCWSTR id);
 
 	private:
 		DRResult resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples);
 
 	private:
 		SwrContext* m_pRwrCtx = nullptr;
-		std::queue<std::shared_ptr<IDRAudioSample>> m_qSamples;
+		std::vector<std::shared_ptr<IDRAudioSample>> m_qSamples;
 		std::thread m_renderThread;
+
+		ComPtr<IMMDeviceEnumerator> m_pEnumer = nullptr;
+		ComPtr<IMMDeviceCollection> m_pCollecter = nullptr;
+		ComPtr<IMMDevice> m_pDevice = nullptr;
+		ComPtr<IAudioClient> m_pAudioClient = nullptr;
+		ComPtr<IAudioRenderClient> m_pRenderClient = nullptr;
+
+		HANDLE m_hStopEvent;
+		HANDLE m_hReceiveEvent;
+		REFERENCE_TIME m_hnsLatency = 0;
+
 	};
 }
 

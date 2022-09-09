@@ -37,9 +37,7 @@ namespace drsdk
 	}
 	DRFFmpegDemuxer::~DRFFmpegDemuxer()
 	{
-		if (m_fmtCtx) {
-			avformat_close_input(&m_fmtCtx);
-		}
+		close();
 	}
 	DRResult DRFFmpegDemuxer::open(const std::string& url, int64_t probeTime)
 	{
@@ -75,9 +73,13 @@ namespace drsdk
 				info.profile = stream->codecpar->profile;
 				info.level = stream->codecpar->level;
 				info.duration = stream->duration;
+				info.streamIndex = i;
 				info.pix_fmt = convertFromAVPixFmt(static_cast<AVPixelFormat>(stream->codecpar->format));
 				if (stream->codecpar->color_space == AVColorSpace::AVCOL_SPC_BT709) {
 					info.colorSpace = DRColorSpace::COLORSPACE_REC_709;
+				}
+				if (m_targetVideoIndex == -1) {
+					m_targetVideoIndex = i;
 				}
 				
 				this->addVideoInfo(i, info);
@@ -87,6 +89,11 @@ namespace drsdk
 				info.codecId = convertFromAVCodecId(stream->codecpar->codec_id);
 				info.channelNum = stream->codecpar->channels;
 				info.bitRate = stream->codecpar->format;
+				info.streamIndex = i;
+
+				if (m_targetAudioIndex == -1) {
+					m_targetAudioIndex = i;
+				}
 
 				this->addAudioInfo(i, info);
 			}
@@ -97,6 +104,14 @@ namespace drsdk
 
 		return DRR_OK;
 	}
+
+	void DRFFmpegDemuxer::close()
+	{
+		if (m_fmtCtx) {
+			avformat_close_input(&m_fmtCtx);
+		}
+	}
+
 	DRResult DRFFmpegDemuxer::getMediaInfo(DRAVMediaInfo& mediaInfo) const
 	{
 		mediaInfo = m_mediaInfo;
@@ -127,8 +142,23 @@ namespace drsdk
 		return DRResult();
 	}
 
-	AVCodecParameters* DRFFmpegDemuxer::getDecodeParam(int streamIndex) const
+	AVCodecParameters* DRFFmpegDemuxer::getDecodeParam(DRMediaType type) const
 	{
+		int streamIndex = 0;
+		switch (type)
+		{
+		case drsdk::DRMEDIA_VIDEO:
+			streamIndex = m_targetVideoIndex;
+			break;
+		case drsdk::DRMEDIA_AUDIO:
+			streamIndex = m_targetAudioIndex;
+			break;
+		case drsdk::DRMEDIA_SUBTITLE:
+			break;
+		default:
+			break;
+		}
+
 		if (m_fmtCtx) {
 			return m_fmtCtx->streams[streamIndex]->codecpar;
 		}
@@ -142,61 +172,32 @@ namespace drsdk
 			return nullptr;
 		}
 
-		auto getOnePacket = [this, type]() -> AVPacket* {
-			AVPacket* ret = nullptr;
-			switch (type)
-			{
-			case DRPacketType::DRPACKET_VIDEO:
-				if (m_bHasVideo && m_vPktQueue.size()) {
-					ret = m_vPktQueue.top();
-					m_vPktQueue.pop();
-				}
-				break;
-			case DRPacketType::DRPACKET_AUDIO:
-				if (m_bHasAudio && m_aPktQueue.size()) {
-					ret = m_aPktQueue.top();
-					m_aPktQueue.pop();
-				}
-				break;
-			default:
-				break;
-			}
+		int targetIndex = 0;
 
-			return ret;
-		};
-
-		AVPacket* pkt = getOnePacket();
-
-		if (pkt) {
-			return pkt;
+		if (type == DRPacketType::DRPACKET_VIDEO) {
+			targetIndex = m_targetVideoIndex;
+		}
+		else if (type == DRPacketType::DRPACKET_AUDIO) {
+			targetIndex = m_targetAudioIndex;
 		}
 
-		//load more packet
-		while (m_aPktQueue.size() <= 10 || m_vPktQueue.size() <= 10) {
-			AVPacket* pkt = av_packet_alloc();
+		AVPacket* pkt = av_packet_alloc();
+		while (true) {
 			auto ret = av_read_frame(m_fmtCtx, pkt);
 			if (ret < 0) {
 				av_packet_free(&pkt);
 				return nullptr;
 			}
 
-			if (pkt->stream_index == m_targetVideoIndex) {
-				m_vPktQueue.push(pkt);
-			}
-			else if (pkt->stream_index == m_targetAudioIndex) {
-				m_aPktQueue.push(pkt);
+			if (pkt->stream_index == targetIndex) {
+				return pkt;
 			}
 			else {
 				av_packet_unref(pkt);
-				av_packet_free(&pkt);
 			}
 		}
 
-		pkt = getOnePacket();
-
-		if (pkt) {
-			return pkt;
-		}
+		return nullptr;
 	}
 
 }

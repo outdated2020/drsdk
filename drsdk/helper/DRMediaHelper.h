@@ -5,7 +5,8 @@
 #include "DRDecoderBasicDef.h"
 extern "C"
 {
-#include "libavformat/avformat.h"
+#include "libavutil/pixfmt.h"
+#include "libavcodec/avcodec.h"
 }
 
 namespace drsdk
