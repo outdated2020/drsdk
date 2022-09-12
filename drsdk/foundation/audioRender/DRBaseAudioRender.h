@@ -18,6 +18,8 @@ namespace drsdk
 
 		virtual DRResult start() = 0;
 
+		virtual DRResult stop() = 0;
+
 		virtual DRResult inputSample(std::shared_ptr<IDRAudioSample> samples) = 0;
 
 	public:

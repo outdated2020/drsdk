@@ -15,14 +15,12 @@
 
 #define SAFE_DELETE(pointer) if(!pointer){delete potiner; pointer = nullptr;}
 
-void doAssert() {
-#if defined(WIN32) && defined(_DEBUG)
-	DebugBreak();
-#endif
-}
+#define SAFE_RELEASE(pointer) if(pointer){pointer->Release(); pointer = nullptr;}
+
+void doAssert();
 
 #define DR_ASSERT(cond) \
-	if(!cond){			\
+	if(!(cond)){			\
 		DRLOGW("%s failed!", #cond)	\
 		doAssert();		\
 	}

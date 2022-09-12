@@ -68,13 +68,13 @@ namespace drsdk {
 
         if (pos == std::string::npos)
         {
-            snprintf(log_full_name, MAXUINT8, "%d_%02d_%02d_%s", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, file_name.data());
+            snprintf(log_full_name, UINT8_MAX, "%d_%02d_%02d_%s", my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, file_name.data());
         }
         else
         {
 			log_name = file_name.substr(pos + 1);
 			dir_name = file_name.substr(0, pos + 1);
-            snprintf(log_full_name, MAXUINT8, "%s%d_%02d_%02d_%s", dir_name.data(), my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, log_name.data());
+            snprintf(log_full_name, UINT8_MAX, "%s%d_%02d_%02d_%s", dir_name.data(), my_tm.tm_year + 1900, my_tm.tm_mon + 1, my_tm.tm_mday, log_name.data());
         }
 
         m_today = my_tm.tm_mday;
@@ -93,7 +93,7 @@ namespace drsdk {
 		ftime(&timer);
 		struct tm* sysTime = localtime(&timer.time);
 		struct tm my_tm = *sysTime;
-		free(system);
+		free(sysTime);
 		char s[16] = {0};
 		switch (level)
 		{
@@ -125,13 +125,13 @@ namespace drsdk {
 
 			if (m_today != my_tm.tm_mday)
 			{
-				snprintf(new_log, MAXUINT8, "%s%s%s", dir_name.data(), tail, log_name.data());
+				snprintf(new_log, UINT8_MAX, "%s%s%s", dir_name.data(), tail, log_name.data());
 				m_today = my_tm.tm_mday;
 				m_count = 0;
 			}
 			else
 			{
-				snprintf(new_log, MAXUINT8, "%s%s%s.%lld", dir_name.data(), tail, log_name.data(), m_count / m_split_lines);
+				snprintf(new_log, UINT8_MAX, "%s%s%s.%lld", dir_name.data(), tail, log_name.data(), m_count / m_split_lines);
 			}
 			std::unique_lock<std::mutex> lock(m_mutex);
 			fflush(m_fp);

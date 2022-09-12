@@ -206,6 +206,7 @@ set(DRSDK_HELPER_SRC_FILES
     helper/DROpenGLHelper.cpp
     helper/DRPngHelper.cpp
     helper/DRAudioHelper.cpp
+    helper/DRUtils.cpp
 )
 
 set(DRSDK_FOUNDATION_SRC_FILES

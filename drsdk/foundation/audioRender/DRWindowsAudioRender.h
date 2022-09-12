@@ -11,8 +11,10 @@ extern "C"
 #include <wrl/client.h>
 #include <mmdeviceapi.h>
 #include <Audioclient.h>
+#include <mutex>
 #include <vector>
 #include <thread>
+#include <queue>
 
 namespace drsdk
 {
@@ -78,28 +80,38 @@ namespace drsdk
 
 		DRResult start() override;
 
+		DRResult stop() override;
+
 		DRResult inputSample(std::shared_ptr<IDRAudioSample> samples) override;
 
 		void setDefaultDevice(EDataFlow flow, ERole role, LPCWSTR id);
 
+		void cleanUp();
+
+		void destory();
+
 	private:
 		DRResult resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples);
 
-	private:
-		SwrContext* m_pRwrCtx = nullptr;
-		std::vector<std::shared_ptr<IDRAudioSample>> m_qSamples;
-		std::thread m_renderThread;
+		void renderAudioThread();
 
+	private:
 		ComPtr<IMMDeviceEnumerator> m_pEnumer = nullptr;
 		ComPtr<IMMDeviceCollection> m_pCollecter = nullptr;
 		ComPtr<IMMDevice> m_pDevice = nullptr;
 		ComPtr<IAudioClient> m_pAudioClient = nullptr;
 		ComPtr<IAudioRenderClient> m_pRenderClient = nullptr;
 
-		HANDLE m_hStopEvent;
-		HANDLE m_hReceiveEvent;
+		HANDLE m_hStopEvent = nullptr;
+		HANDLE m_hReceiveEvent = nullptr;
 		REFERENCE_TIME m_hnsLatency = 0;
+		UINT32 m_bufferSize = 0;
 
+		SwrContext* m_pRwrCtx = nullptr;
+		std::thread m_renderThread;
+		std::mutex m_queueMutex;
+		std::queue<std::shared_ptr<IDRAudioSample>> m_sampleQueue;
+		int64_t m_nOffset = 0; 
 	};
 }
 
