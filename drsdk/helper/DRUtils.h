@@ -4,18 +4,16 @@
 #include "DRLog.h"
 
 #define RETURN_IF_EQUAL(data, cond, val)	\
-	do{									\
-	if(data == cond){					\
+	if(data == cond){						\
 		LOG_WARN("%s is %d", #data, cond);	\
-		return val;						\
-		}								\
-	} while (0);
+		return val;							\
+	}
 
 #define RETURN_IF_NULL(data, val) RETURN_IF_EQUAL(data, nullptr, val);
 
 #define SAFE_DELETE(pointer) if(!pointer){delete potiner; pointer = nullptr;}
 
-#define SAFE_RELEASE(pointer) if(pointer){pointer->Release(); pointer = nullptr;}
+#define SAFE_RELEASE(pointer) if(pointer){pointer->Release();}
 
 void doAssert();
 

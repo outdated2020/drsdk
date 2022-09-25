@@ -62,8 +62,16 @@ namespace drsdk
 			return m_sampleParam.mediaTime;
 		}
 
+		virtual int64_t getSampleNum() const {
+			return m_sampleParam.sampleNum;
+		}
+
+		virtual int getSampleRate() const {
+			return 0;
+		}
+
 	private:
-		//TODO: 后续再特化一个类
+		//TODO: convert sub class
 		AudioSampleParam m_sampleParam;
 
 	};

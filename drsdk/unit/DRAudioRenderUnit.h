@@ -5,11 +5,11 @@
 #include "DRBaseAudioRender.h"
 
 namespace drsdk {
-	class DUAudioRenderUnit : public IDRBaseUnit {
+	class DRAudioRenderUnit : public IDRBaseUnit {
 	public:
-		DUAudioRenderUnit();
+		DRAudioRenderUnit();
 
-		virtual ~DUAudioRenderUnit();
+		virtual ~DRAudioRenderUnit();
 
 		DRResult init() override;
 

@@ -3,6 +3,7 @@
 
 //ref: https://docs.microsoft.com/zh-cn/windows/win32/coreaudio/rendering-a-stream
 #include "DRBaseAudioRender.h"
+#include "DRBaseAudioSample.h"
 extern "C"
 {
 #include "libswresample/swresample.h"
@@ -97,7 +98,6 @@ namespace drsdk
 
 	private:
 		ComPtr<IMMDeviceEnumerator> m_pEnumer = nullptr;
-		ComPtr<IMMDeviceCollection> m_pCollecter = nullptr;
 		ComPtr<IMMDevice> m_pDevice = nullptr;
 		ComPtr<IAudioClient> m_pAudioClient = nullptr;
 		ComPtr<IAudioRenderClient> m_pRenderClient = nullptr;
@@ -111,6 +111,7 @@ namespace drsdk
 		std::thread m_renderThread;
 		std::mutex m_queueMutex;
 		std::queue<std::shared_ptr<IDRAudioSample>> m_sampleQueue;
+		std::shared_ptr<IDRAudioSample> m_usingSample = nullptr;
 		int64_t m_nOffset = 0; 
 	};
 }

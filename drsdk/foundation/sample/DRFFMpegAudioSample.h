@@ -27,7 +27,11 @@ namespace drsdk {
 
 		int getLayout() const override;
 
+		int64_t getSampleNum() const override;
+
 		void refFFMpegSample(AVFrame* ffSample);
+
+		int getSampleRate() const override;
 
 	private:
 		AVFrame* m_pFFmpegFrame = nullptr;

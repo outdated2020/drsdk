@@ -62,6 +62,13 @@ namespace drsdk
 		return 0;
 	}
 
+	int64_t DRFFMpegAudioSamples::getSampleNum() const
+	{
+		RETURN_IF_NULL(m_pFFmpegFrame, -1);
+
+		return m_pFFmpegFrame->nb_samples;
+	}
+
 	void DRFFMpegAudioSamples::refFFMpegSample(AVFrame* ffSample)
 	{
 		if (m_pFFmpegFrame) {
@@ -69,5 +76,13 @@ namespace drsdk
 		}
 
 		av_frame_move_ref(m_pFFmpegFrame, ffSample);
+
+		
+	}
+	int DRFFMpegAudioSamples::getSampleRate() const
+	{
+		RETURN_IF_NULL(m_pFFmpegFrame, -1);
+
+		return m_pFFmpegFrame->sample_rate;
 	}
 }

@@ -10,6 +10,8 @@ extern "C"
 
 namespace drsdk{
 	DRAudioSampleFormat convertFromAVSampleFmt(AVSampleFormat fmt);
+
+	int getByteByAudioFormat(DRAudioSampleFormat);
 }
 
 #endif //DRSDK_AUDIO_HELPER

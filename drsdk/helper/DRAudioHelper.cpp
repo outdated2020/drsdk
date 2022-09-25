@@ -53,4 +53,9 @@ namespace drsdk {
 
 		return ret;
 	}
+
+	int getByteByAudioFormat(DRAudioSampleFormat format)
+	{
+		return 0;
+	}
 }

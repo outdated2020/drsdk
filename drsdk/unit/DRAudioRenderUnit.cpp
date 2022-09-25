@@ -1,43 +1,62 @@
 #include "DRAudioRenderUnit.h"
 #include "DRWindowsAudioRender.h"
+#include "DRAudioPipeline.h"
+#include "DRUtils.h"
 
 namespace drsdk {
-	DUAudioRenderUnit::DUAudioRenderUnit()
-	{
-	}
-	DUAudioRenderUnit::~DUAudioRenderUnit()
+	DRAudioRenderUnit::DRAudioRenderUnit()
+		: IDRBaseUnit()
 	{
 	}
 
-	DRResult DUAudioRenderUnit::init()
+	DRAudioRenderUnit::~DRAudioRenderUnit()
+	{
+	}
+
+	DRResult DRAudioRenderUnit::init()
 	{
 #ifdef WIN32
 		m_pRender = std::make_shared<DRWindowsAudioRender>();
 #endif
+
+		m_pRender->init();
+
 		return DRR_OK;
 	}
 
-	DRResult DUAudioRenderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
+	DRResult DRAudioRenderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
+	{
+		auto audioPipeline = std::dynamic_pointer_cast<DRAudioPipeline>(pipeline);
+		if (m_pRender && audioPipeline) {
+			m_pRender->inputSample(audioPipeline->sample);
+		}
+		return DRR_OK;
+	}
+
+	DRResult DRAudioRenderUnit::postMessage(const DRMessage& msg)
 	{
 		return DRR_OK;
 	}
 
-	DRResult DUAudioRenderUnit::postMessage(const DRMessage& msg)
+	DRResult DRAudioRenderUnit::run()
 	{
+		RETURN_IF_NULL(m_pRender, DRR_INVALID_STATE);
+
+		m_pRender->start();
+
 		return DRR_OK;
 	}
 
-	DRResult DUAudioRenderUnit::run()
+	DRResult DRAudioRenderUnit::stop()
 	{
+		if (m_pRender) {
+			m_pRender->stop();
+		}
+
 		return DRR_OK;
 	}
 
-	DRResult DUAudioRenderUnit::stop()
-	{
-		return DRR_OK;
-	}
-
-	DRResult DUAudioRenderUnit::createRender()
+	DRResult DRAudioRenderUnit::createRender()
 	{
 		return DRResult();
 	}

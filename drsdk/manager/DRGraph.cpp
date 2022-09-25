@@ -8,6 +8,12 @@
 #include "DRRenderUnit.h"
 #include "DRAudioPipeline.h"
 #include "DRAudioReaderUnit.h"
+#include "DRAudioRenderUnit.h"
+
+const std::string videoReaderUnitName = "video reader unit";
+const std::string videoRenderUnitName = "vidoe render unit";
+const std::string audioReaderUnitName = "audio reader unit";
+const std::string audioRenderUnitName = "audio render unit";
 
 using namespace drsdk;
 
@@ -31,21 +37,27 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     std::shared_ptr<DRVideoReaderUnit> videoReaderUnit = std::make_shared<DRVideoReaderUnit>();
     videoReaderUnit->init();
 
-    std::shared_ptr<IDRBaseUnit> renderUnit = std::make_shared<DRRenderUnit>();
-    renderUnit->init();
+    auto videoRenderUnit = std::make_shared<DRRenderUnit>();
+    videoRenderUnit->init();
 
     //connect unit
-    videoReaderUnit->connectUnit("render unit", renderUnit);
+    videoReaderUnit->connectUnit(videoRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(videoRenderUnit));
 
     //put unit into map
-    m_videoUnits["reader unit"] = std::move(videoReaderUnit);
-    m_videoUnits["render unit"] = std::move(renderUnit);
+    m_videoUnits[videoReaderUnitName] = std::move(videoReaderUnit);
+    m_videoUnits[videoRenderUnitName] = std::move(videoRenderUnit);
 
     //alloc audio unit
-    auto audioReaderUnit = std::make_shared<DRAudioReaderUnit>();
-    audioReaderUnit->init();
+	auto audioReaderUnit = std::make_shared<DRAudioReaderUnit>();
+	audioReaderUnit->init();
 
-    m_audioUnits["reader unit"] = std::move(audioReaderUnit);
+	auto audioRenderUnit = std::make_shared<DRAudioRenderUnit>();
+	audioRenderUnit->init();
+
+    audioReaderUnit->connectUnit(audioRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(audioRenderUnit));
+
+	m_audioUnits[audioReaderUnitName] = std::move(audioReaderUnit);
+	m_audioUnits[audioRenderUnitName] = std::move(audioRenderUnit);
 
     return DRR_OK;
 }
@@ -82,8 +94,17 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
+    for (auto& unit : m_videoUnits) {
+        unit.second->run();
+    }
+
+	for (auto& unit : m_audioUnits) {
+		unit.second->run();
+	}
+
 	m_pContext->runAsync(nullptr, m_videoPlayTask, true);
 	m_pContext->runAsync(nullptr, m_audioPlayTask, true);
+
     return DRResult();
 }
 
@@ -140,7 +161,7 @@ DRResult DRGraph::setCommand()
 
         setState(DRGRAPH_PLAY);
 
-		auto iter = m_videoUnits.find("reader unit");
+		auto iter = m_videoUnits.find(videoReaderUnitName);
 		if (iter == m_videoUnits.end()) {
 			return;
 		}
@@ -171,7 +192,7 @@ DRResult DRGraph::setCommand()
 
 		setState(DRGRAPH_PLAY);
 
-		auto iter = m_audioUnits.find("reader unit");
+		auto iter = m_audioUnits.find(audioReaderUnitName);
 		if (iter == m_audioUnits.end()) {
 			return;
 		}
@@ -190,7 +211,7 @@ DRResult DRGraph::setCommand()
 		}
 
 		if (m_pContext) {
-			m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+			m_pContext->runAsync(nullptr, m_audioPlayTask, true);
 		}
     };
 
