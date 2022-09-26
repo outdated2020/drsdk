@@ -70,8 +70,6 @@ namespace drsdk
 		m_sampleRate = formatExt->Format.nSamplesPerSec;
 		m_nChannel = formatExt->Format.nChannels;
 
-		CoTaskMemFree(wfmt);
-
 		DWORD flag = AUDCLNT_STREAMFLAGS_EVENTCALLBACK;
 		hr = m_pAudioClient->Initialize(AUDCLNT_SHAREMODE_SHARED, flag, 10000000, 0, wfmt, nullptr);
 
@@ -86,6 +84,9 @@ namespace drsdk
 		hr = m_pAudioClient->GetService(__uuidof(IAudioRenderClient), (void**)m_pRenderClient.GetAddressOf());
 
 		//CoUninitialize();
+
+		CoTaskMemFree(wfmt);
+
 		return DRR_OK;
 	}
 
@@ -133,13 +134,14 @@ namespace drsdk
 		SAFE_RELEASE(m_pEnumer);
 		SAFE_RELEASE(m_pDevice);
 		
-		if (m_pAudioClient) {
-			m_pAudioClient->Release();
-			m_pAudioClient = nullptr;
+		if (m_pRenderClient) {
+			m_pRenderClient->Release();
+			m_pRenderClient = nullptr;
 		}
 
-		SAFE_RELEASE(m_pRenderClient);
-		
+		if (m_pAudioClient) {
+			m_pAudioClient->Release();
+		}
 	}
 
 	DRResult DRWindowsAudioRender::resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples)
