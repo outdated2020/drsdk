@@ -199,6 +199,7 @@ set(DRSDK_READER_SRC_FILES
 
 set(DRSDK_ALLOCATOR_SRC_FILES
     foundation/allocator/DROpenGLVideoFrameAllocator.cpp
+    foundation/allocator/DRAudioSampleAllocator.cpp
 )
 
 set(DRSDK_HELPER_SRC_FILES
@@ -207,6 +208,7 @@ set(DRSDK_HELPER_SRC_FILES
     helper/DRPngHelper.cpp
     helper/DRAudioHelper.cpp
     helper/DRUtils.cpp
+    helper/DRBufferQueue.cpp
 )
 
 set(DRSDK_FOUNDATION_SRC_FILES

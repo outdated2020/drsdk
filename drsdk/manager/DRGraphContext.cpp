@@ -3,8 +3,10 @@
 #include "DRTaskThread.h"
 #include "DRGLThread.h"
 #include "DROpenGLVideoFrameAllocator.h"
+#include "DRAudioSampleAllocator.h"
 #include "DRGraph.h"
 #include "DROpenGLContext.h"
+#include "DRAudioSampleAllocator.h"
 
 #define SAFE_STOP_AND_DELETE(X) if(X){X->stop(); X = nullptr;}
 #define  SAFE_DELETE(X) if(X){X = nullptr;}
@@ -31,6 +33,9 @@ namespace drsdk
 
 		auto texAlloc = std::make_shared<DROpenGLVideoFrameAllocator>();
 		m_pVideoFrameTexAllocater = std::dynamic_pointer_cast<IDRBaseAllocater>(texAlloc);
+
+		auto sampleAlloc = std::make_shared<DRAudioSampleAllocator>();
+		m_pAudioSampleAllocater = std::dynamic_pointer_cast<IDRBaseSampleAllocator>(sampleAlloc);
 
 		m_pCurrentGraph = param.parentGraph;
 	}
@@ -104,6 +109,11 @@ namespace drsdk
 		if (iter != msgMap.end()) {
 			(this->*(iter->second))(msg);
 		}
+	}
+
+	std::shared_ptr<IDRBaseSampleAllocator> DRGraphContext::getAudioSampleAllocater()
+	{
+		return m_pAudioSampleAllocater;
 	}
 
 	std::shared_ptr<DROpenGLContext> DRGraphContext::getGLContext() const

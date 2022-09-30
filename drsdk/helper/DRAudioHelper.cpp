@@ -54,8 +54,91 @@ namespace drsdk {
 		return ret;
 	}
 
-	int getByteByAudioFormat(DRAudioSampleFormat format)
+	AVSampleFormat convertFromDRAudioSampleFmt(DRAudioSampleFormat fmt)
 	{
-		return 0;
+		auto sampleFmt = AV_SAMPLE_FMT_NONE;
+		switch (fmt)
+		{
+		case drsdk::DRAUDIO_SAMPLE_NONE:
+			break;
+		case drsdk::DRAUDIO_SAMPLE_U8:
+			sampleFmt = AV_SAMPLE_FMT_U8;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S16:
+			sampleFmt = AV_SAMPLE_FMT_S16;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S32:
+			sampleFmt = AV_SAMPLE_FMT_S32;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S64:
+			sampleFmt = AV_SAMPLE_FMT_S64;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_FLT:
+			sampleFmt = AV_SAMPLE_FMT_FLT;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_DBL:
+			sampleFmt = AV_SAMPLE_FMT_DBL;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_U8P:
+			sampleFmt = AV_SAMPLE_FMT_U8P;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S16P:
+			sampleFmt = AV_SAMPLE_FMT_S16P;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S32P:
+			sampleFmt = AV_SAMPLE_FMT_S32P;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_FLTP:
+			sampleFmt = AV_SAMPLE_FMT_FLTP;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_DBLP:
+			sampleFmt = AV_SAMPLE_FMT_DBLP;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S64P:
+			sampleFmt = AV_SAMPLE_FMT_S64P;
+			break;
+		default:
+			break;
+		}
+		return sampleFmt;
+	}
+
+	int bytePerSample(DRAudioSampleFormat format)
+	{
+		int byteSize = 1;
+
+		switch (format)
+		{
+		case drsdk::DRAUDIO_SAMPLE_NONE:
+			break;
+		case drsdk::DRAUDIO_SAMPLE_U8:
+		case drsdk::DRAUDIO_SAMPLE_U8P:
+			byteSize = 1;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S16:
+		case drsdk::DRAUDIO_SAMPLE_S16P:
+			byteSize = 2;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S32:
+		case drsdk::DRAUDIO_SAMPLE_S32P:
+			byteSize = 4;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_S64:
+		case drsdk::DRAUDIO_SAMPLE_S64P:
+			byteSize = 8;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_FLT:
+		case drsdk::DRAUDIO_SAMPLE_FLTP:
+			byteSize = 4;
+			break;
+		case drsdk::DRAUDIO_SAMPLE_DBL:
+		case drsdk::DRAUDIO_SAMPLE_DBLP:
+			byteSize = 8;
+			break;
+		default:
+			break;
+		}
+
+		return byteSize;
 	}
 }

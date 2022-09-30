@@ -3,7 +3,7 @@
 
 #include "DRBasicDef.h"
 #include "DRBaseAllocator.h"
-#include "DRBaseAudioSample.h"
+#include "DRAudioPipeline.h"
 #include "DRDecoderBasicDef.h"
 
 namespace drsdk
@@ -20,7 +20,7 @@ namespace drsdk
 
 		virtual DRResult stop() = 0;
 
-		virtual DRResult inputSample(std::shared_ptr<IDRAudioSample> samples) = 0;
+		virtual DRResult inputSample(std::shared_ptr<DRAudioPipeline> pipeline) = 0;
 
 	public:
 		int m_sampleRate = 48000;

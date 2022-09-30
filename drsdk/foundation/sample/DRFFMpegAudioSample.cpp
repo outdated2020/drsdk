@@ -17,6 +17,7 @@ namespace drsdk
 	DRFFMpegAudioSamples::~DRFFMpegAudioSamples()
 	{
 		if (m_pFFmpegFrame) {
+			av_frame_unref(m_pFFmpegFrame);
 			av_frame_free(&m_pFFmpegFrame);
 			m_pFFmpegFrame = nullptr;
 		}

@@ -1,5 +1,6 @@
 #include "DRWindowsAudioRender.h"
 #include "DRUtils.h"
+#include "DRAudioSampleAllocator.h"
 #include <chrono>
 extern "C" {
 #include "libswresample/swresample.h"
@@ -110,10 +111,13 @@ namespace drsdk
 		return DRR_OK;
 	}
 
-	DRResult DRWindowsAudioRender::inputSample(std::shared_ptr<IDRAudioSample> samples)
+	DRResult DRWindowsAudioRender::inputSample(std::shared_ptr<DRAudioPipeline> pipeline)
 	{
-		DRLOGW("get sample pts : %lld", samples->getMediaTime());
-		resampleAndEnqueue(samples);
+		DRLOGW("get sample pts : %lld", pipeline->sample->getMediaTime());
+
+		auto newSample = pipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(DRAUDIO_SAMPLE_FLT, m_nChannel, m_sampleRate, 1024, nullptr);
+
+		resampleAndEnqueue(pipeline->sample);
 
 		return DRR_OK;
 	}
@@ -131,17 +135,12 @@ namespace drsdk
 
 	void DRWindowsAudioRender::destory()
 	{		
-		SAFE_RELEASE(m_pEnumer);
-		SAFE_RELEASE(m_pDevice);
+		SAFE_RELEASEANDGETADDRESSOF(m_pEnumer);
+		SAFE_RELEASEANDGETADDRESSOF(m_pDevice);
 		
-		if (m_pRenderClient) {
-			m_pRenderClient->Release();
-			m_pRenderClient = nullptr;
-		}
+		SAFE_RELEASEANDGETADDRESSOF(m_pRenderClient);
 
-		if (m_pAudioClient) {
-			m_pAudioClient->Release();
-		}
+		SAFE_RELEASEANDGETADDRESSOF(m_pAudioClient);
 	}
 
 	DRResult DRWindowsAudioRender::resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples)
@@ -151,6 +150,7 @@ namespace drsdk
 		//if (samples->getSampleRate() == m_sampleRate && samples->getSampleChannel() == m_nChannel) {
 		//	m_sampleQueue.push(samples);
 		//}
+
 		m_sampleQueue.push(samples);
 
 		return DRR_OK;

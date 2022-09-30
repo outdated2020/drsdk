@@ -13,7 +13,9 @@
 
 #define SAFE_DELETE(pointer) if(!pointer){delete potiner; pointer = nullptr;}
 
-#define SAFE_RELEASE(pointer) if(pointer){pointer->Release();}
+#define SAFE_RELEASE(pointer) if(pointer){pointer->Release(); pointer = nullptr;}
+
+#define SAFE_RELEASEANDGETADDRESSOF(pointer) if(pointer){pointer.ReleaseAndGetAddressOf();pointer = nullptr;}
 
 void doAssert();
 

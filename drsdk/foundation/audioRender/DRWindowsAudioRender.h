@@ -83,7 +83,7 @@ namespace drsdk
 
 		DRResult stop() override;
 
-		DRResult inputSample(std::shared_ptr<IDRAudioSample> samples) override;
+		virtual DRResult inputSample(std::shared_ptr<DRAudioPipeline> pipeline) override;
 
 		void setDefaultDevice(EDataFlow flow, ERole role, LPCWSTR id);
 

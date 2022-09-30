@@ -28,7 +28,7 @@ namespace drsdk {
 	{
 		auto audioPipeline = std::dynamic_pointer_cast<DRAudioPipeline>(pipeline);
 		if (m_pRender && audioPipeline) {
-			m_pRender->inputSample(audioPipeline->sample);
+			m_pRender->inputSample(audioPipeline);
 		}
 		return DRR_OK;
 	}
