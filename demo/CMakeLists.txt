@@ -1,16 +1,42 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.1.0)
 
-project(demo)
+project(demo LANGUAGES CXX)
 
-#compile parameters
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+if(CMAKE_VERSION VERSION_LESS "3.7.0")
+    set(CMAKE_INCLUDE_CURRENT_DIR ON)
+endif()
+
+if(WIN32)
+  set(CMAKE_WIN32_EXECUTABLE ON)
+endif()
+
+find_package(Qt5 COMPONENTS Widgets REQUIRED)
 
 include_directories(${PROJECT_SOURCE_DIR}/../build/install/include)
 
-set(DEMO_SRC_FILES demo.cpp)
+set(DEMO_SRC_FILES 
+    mainwindow.ui
+    mainwindow.cpp
+    main.cpp
+)
+
+set(THIRDPARTY_ROOT_DIR ${PROJECT_SOURCE_DIR}/../thirdparty)
+
+link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
+link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
+link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
+
+add_executable(demo ${DEMO_SRC_FILES})
 
 link_directories(${PROJECT_SOURCE_DIR}/../build/install/lib)
 
-target_link_libraries(drsdk)
+target_link_libraries(demo Qt5::Widgets drsdk)
 
-add_executable(demo ${DEMO_SRC_FILES})
+target_include_directories(demo PRIVATE "${CMAKE_BINARY_DIR}/demo_autogen/include_Debug")
