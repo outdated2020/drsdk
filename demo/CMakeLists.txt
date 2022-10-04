@@ -37,6 +37,6 @@ add_executable(demo ${DEMO_SRC_FILES})
 
 link_directories(${PROJECT_SOURCE_DIR}/../build/install/lib)
 
-target_link_libraries(demo Qt5::Widgets drsdk)
+target_link_libraries(demo Qt5::Widgets drsdk ssl)
 
 target_include_directories(demo PRIVATE "${CMAKE_BINARY_DIR}/demo_autogen/include_Debug")
