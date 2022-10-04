@@ -1,6 +1,8 @@
 #include <QMainWindow>
 #include "ui_mainwindow.h"
 
+#include "DRPlayer.h"
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -11,6 +13,11 @@ public:
 
 private slots:
     void on_actionExit_triggered();
+    void on_actionPlay_triggered();
+    void on_actionSelect_triggered();
+
+private:
+    std::shared_ptr<drsdk::IDRPlayer> m_pPlayer = nullptr;
 
 private:
     Ui::MainWindow* ui;

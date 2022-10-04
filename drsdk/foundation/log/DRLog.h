@@ -37,7 +37,7 @@ namespace drsdk {
 
     private:
         DRLog();
-        virtual ~DRLog();
+        ~DRLog();
         void async_write_log()
         {
             std::string single_log;

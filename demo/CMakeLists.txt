@@ -19,7 +19,7 @@ endif()
 
 find_package(Qt5 COMPONENTS Widgets REQUIRED)
 
-include_directories(${PROJECT_SOURCE_DIR}/../build/install/include)
+include_directories(${PROJECT_BINARY_DIR}/../../drsdk/interface/inc)
 
 set(DEMO_SRC_FILES 
     mainwindow.ui
