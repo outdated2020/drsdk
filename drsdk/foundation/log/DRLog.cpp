@@ -61,7 +61,6 @@ namespace drsdk {
         time_t t = time(NULL);
         struct tm* sys_tm = localtime(&t);
         struct tm my_tm = *sys_tm;
-		free(sys_tm);
 
         size_t pos = file_name.find_last_of('/');
         char log_full_name[256] = { 0 };

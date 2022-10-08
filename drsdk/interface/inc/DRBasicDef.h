@@ -12,6 +12,8 @@ namespace drsdk
 #else	//linux or macos
 #ifdef DRSDK_EXPORT
 #define DRSDK_API __attribute__ ((visibility("default"))) 
+#else
+#define DRSDK_API 
 #endif
 #endif
 
@@ -29,7 +31,7 @@ namespace drsdk
 		DRR_NULLPTR = -6,
 		DRR_INVALID_STATE = -7,
 		DRR_STREAM_EOF = -8,
-		DRR_CODER_ERROR = -9,		//±à½âÂëÆ÷´íÎó
+		DRR_CODER_ERROR = -9,
 		DRR_HW_UNSUPPORT = -10,
 		DRR_SHADER_COMPILE_ERROR = -11,
 	};
@@ -47,11 +49,6 @@ namespace drsdk
 		float angle;
 	};
 
-	enum DRMediaType {
-		DRMEDIA_VIDEO,
-		DRMEDIA_AUDIO,
-		DRMEDIA_SUBTITLE,
-	};
 
 	enum DRDecodeType {
 		DRDECODE_VIDEO_TYPE_AUTO,
