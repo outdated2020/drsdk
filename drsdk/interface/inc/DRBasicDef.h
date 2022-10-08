@@ -31,7 +31,7 @@ namespace drsdk
 		DRR_NULLPTR = -6,
 		DRR_INVALID_STATE = -7,
 		DRR_STREAM_EOF = -8,
-		DRR_CODER_ERROR = -9,		//�����������
+		DRR_CODER_ERROR = -9,
 		DRR_HW_UNSUPPORT = -10,
 		DRR_SHADER_COMPILE_ERROR = -11,
 	};

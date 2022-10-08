@@ -92,7 +92,7 @@ namespace drsdk {
 		ftime(&timer);
 		struct tm* sysTime = localtime(&timer.time);
 		struct tm my_tm = *sysTime;
-		free(sysTime);
+		//free(sysTime);
 		char s[16] = {0};
 		switch (level)
 		{

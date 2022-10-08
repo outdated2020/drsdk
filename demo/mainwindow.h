@@ -16,6 +16,8 @@ private slots:
     void on_actionPlay_triggered();
     void on_actionSelect_triggered();
 
+    void on_listWidgetItemDlk_triggered(QListWidgetItem* item);
+
 private:
     std::shared_ptr<drsdk::IDRPlayer> m_pPlayer = nullptr;
 
