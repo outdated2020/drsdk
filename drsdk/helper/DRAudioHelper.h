@@ -14,6 +14,8 @@ namespace drsdk{
 	AVSampleFormat convertFromDRAudioSampleFmt(DRAudioSampleFormat fmt);
 
 	int bytePerSample(DRAudioSampleFormat);
+
+	bool AudioChannelPlanar(DRAudioSampleFormat format);
 }
 
 #endif //DRSDK_AUDIO_HELPER

@@ -3,8 +3,8 @@
 #include "DRAudioSampleAllocator.h"
 #include <chrono>
 extern "C" {
-#include "libswresample/swresample.h"
 #include "libavutil/avutil.h"
+#include "libavutil/opt.h"
 }
 
 void copyPlanarSamples(float* dst, float** src, int offset, int sampleNum) {
@@ -70,6 +70,7 @@ namespace drsdk
 
 		m_sampleRate = formatExt->Format.nSamplesPerSec;
 		m_nChannel = formatExt->Format.nChannels;
+		m_smtFormat = DRAUDIO_SAMPLE_FLT;
 
 		DWORD flag = AUDCLNT_STREAMFLAGS_EVENTCALLBACK;
 		hr = m_pAudioClient->Initialize(AUDCLNT_SHAREMODE_SHARED, flag, 10000000, 0, wfmt, nullptr);
@@ -115,9 +116,7 @@ namespace drsdk
 	{
 		DRLOGW("get sample pts : %lld", pipeline->sample->getMediaTime());
 
-		auto newSample = pipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(DRAUDIO_SAMPLE_FLT, m_nChannel, m_sampleRate, 1024, nullptr);
-
-		resampleAndEnqueue(pipeline->sample);
+		resampleAndEnqueue(pipeline);
 
 		return DRR_OK;
 	}
@@ -128,13 +127,20 @@ namespace drsdk
 
 	void DRWindowsAudioRender::cleanUp()
 	{
-		while (m_sampleQueue.size() > 0) {
-			m_sampleQueue.pop();
-		}
+		m_resampleQueue->reset();
 	}
 
 	void DRWindowsAudioRender::destory()
 	{		
+		if (m_pSwrCtx) {
+			swr_free(&m_pSwrCtx);
+			m_pSwrCtx = nullptr;
+		}
+
+		if (m_resampleQueue) {
+			m_resampleQueue = nullptr;
+		}
+
 		SAFE_RELEASEANDGETADDRESSOF(m_pEnumer);
 		SAFE_RELEASEANDGETADDRESSOF(m_pDevice);
 		
@@ -143,15 +149,50 @@ namespace drsdk
 		SAFE_RELEASEANDGETADDRESSOF(m_pAudioClient);
 	}
 
-	DRResult DRWindowsAudioRender::resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples)
+	DRResult DRWindowsAudioRender::resampleAndEnqueue(std::shared_ptr<DRAudioPipeline> pipeline)
 	{
 		std::lock_guard<std::mutex> lk(m_queueMutex);
 
-		//if (samples->getSampleRate() == m_sampleRate && samples->getSampleChannel() == m_nChannel) {
-		//	m_sampleQueue.push(samples);
-		//}
+		auto srcSample = pipeline->sample;
 
-		m_sampleQueue.push(samples);
+		if (srcSample->getSampleRate() == m_sampleRate && srcSample->getSampleChannel() == m_nChannel && srcSample->getSampleFormat() == m_smtFormat) {
+			
+			if (!m_resampleQueue) {
+				m_resampleQueue = std::make_shared<DRAudioBufferQueue>(1024 * 1024, m_smtFormat, m_nChannel);
+			}
+
+			DRAudioSampleData sampleData{};
+			srcSample->getSampleData(sampleData);
+			m_resampleQueue->enqueueBuffer((const void**)(sampleData.data), srcSample->getSampleNum());
+			
+
+			return DRR_OK;
+		}
+
+		int srcSampleRate = srcSample->getSampleRate();
+		int srcSampleNum = srcSample->getSampleNum();
+		if (!m_resampleQueue && !m_pSwrCtx) {
+			initResampleCtx(srcSample->getSampleFormat(), srcSampleRate, srcSample->getSampleChannel(), srcSample->getLayout());
+		}
+
+		int dstSampleNum = av_rescale_rnd(swr_get_delay(m_pSwrCtx, srcSampleRate) + srcSampleNum, m_sampleRate, srcSampleRate, AV_ROUND_UP);
+
+		auto dstSample = pipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(m_smtFormat, m_nChannel, m_sampleRate, dstSampleNum, av_get_default_channel_layout(m_nChannel), nullptr);
+
+		DRAudioSampleData dstSampleData;
+		dstSample->getSampleData(dstSampleData);
+
+		DRAudioSampleData srcSampleData;
+		srcSample->getSampleData(srcSampleData);
+
+		auto ret = swr_convert(m_pSwrCtx, dstSampleData.data, dstSampleNum, const_cast<const uint8_t**>(srcSampleData.data), srcSampleNum);
+
+		DR_ASSERT(ret >= 0);
+		if (ret < 0) {
+			DRLOGE("swr_convert fail,ret = %d", ret);
+		}
+
+		m_resampleQueue->enqueueBuffer((const void**)(dstSampleData.data), ret);
 
 		return DRR_OK;
 	}
@@ -189,62 +230,10 @@ namespace drsdk
 				DWORD flag = 0;
 				{
 					std::lock_guard<std::mutex> lk(m_queueMutex);
-					if (m_sampleQueue.size() || m_usingSample) {
 
-						//using samples 
-						//TODO£ºimpl AudioSampleBufferQueue
-						if (m_usingSample && m_nOffset) {
-							int64_t sampleNum = m_usingSample->getSampleNum();
-							DRAudioSampleData data;
-							m_usingSample->getSampleData(data);
-							
-							if (numFramesAvailable >= (sampleNum - m_nOffset)) {	//get all leave samples
-								//memcpy(pData, data.data + m_nOffset * sizeof(float) * m_nChannel, (sampleNum - m_nOffset) * sizeof(float) * m_nChannel);
-								copyPlanarSamples(reinterpret_cast<float*>(pData), reinterpret_cast<float**>(data.data), m_nOffset, (sampleNum - m_nOffset));
-								int partWrittenSample = sampleNum - m_nOffset;
-								numFramesAvailable = numFramesAvailable - partWrittenSample;
-								numWrittenFrameNum += (sampleNum - m_nOffset);
-								m_usingSample = nullptr;
-								m_nOffset = 0;
-
-								if (m_nOffset < 0) {
-									DebugBreak();
-								}
-							}
-							else {								
-								//memcpy(pData, data.data + m_nOffset * sizeof(float) * m_nChannel, numFramesAvailable * sizeof(float) * m_nChannel);
-								copyPlanarSamples(reinterpret_cast<float*>(pData), reinterpret_cast<float**>(data.data), m_nOffset, numFramesAvailable);
-								m_nOffset += numFramesAvailable;
-								numWrittenFrameNum = numFramesAvailable;
-								numFramesAvailable = 0;
-
-								if (m_nOffset < 0) {
-									DebugBreak();
-								}
-							}
-						}
-
-
-						if (numFramesAvailable > 0 && m_sampleQueue.size()) {
-							auto samples = m_sampleQueue.front();
-							m_sampleQueue.pop();
-							int64_t sampleNum = samples->getSampleNum();
-							int inputSampleNum = (std::min)(sampleNum, static_cast<int64_t>(numFramesAvailable));
-							DRAudioSampleData data;
-							samples->getSampleData(data);
-							//memcpy(pData + numWrittenFrameNum * sizeof(float) * m_nChannel, data.data, inputSampleNum * sizeof(float) * m_nChannel);
-							copyPlanarSamples(reinterpret_cast<float*>(pData + numWrittenFrameNum * sizeof(float) * m_nChannel), reinterpret_cast<float**>(data.data), 0, inputSampleNum);
-							if (inputSampleNum < sampleNum) {
-								m_usingSample = samples;
-								m_nOffset = inputSampleNum;
-							}
-							numWrittenFrameNum += inputSampleNum;
-
-							if (m_nOffset < 0) {
-								DebugBreak();
-							}
-						}
-
+					if (m_resampleQueue && m_resampleQueue->getEnqueueSampleNum() > numFramesAvailable) {
+						m_resampleQueue->deququeBuffer(reinterpret_cast<void**>(&pData), numFramesAvailable);
+						numWrittenFrameNum = numFramesAvailable;
 					}
 					else {
 						numWrittenFrameNum = numFramesAvailable;
@@ -257,6 +246,37 @@ namespace drsdk
 				break;
 			}
 		}
+	}
+
+	bool DRWindowsAudioRender::initResampleCtx(DRAudioSampleFormat format, int sampleRate, int sampleChannel, int sampleLayout)
+	{
+		if (!m_resampleQueue) {
+			m_resampleQueue = std::make_shared<DRAudioBufferQueue>(1024 * 1024, m_smtFormat, m_nChannel);
+		}
+
+		m_pSwrCtx = swr_alloc();
+		if (!m_pSwrCtx) {
+			DRLOGE("unable to allocate resampler context");
+			return false;
+		}
+
+		av_opt_set_int(m_pSwrCtx, "in_channel_layout", AV_CH_LAYOUT_STEREO, 0);
+		av_opt_set_int(m_pSwrCtx, "in_sample_rate", sampleRate, 0);
+		av_opt_set_sample_fmt(m_pSwrCtx, "in_sample_fmt", convertFromDRAudioSampleFmt(format), 0);
+
+		av_opt_set_int(m_pSwrCtx, "out_channel_layout", av_get_default_channel_layout(m_nChannel), 0);
+		av_opt_set_int(m_pSwrCtx, "out_sample_rate", m_sampleRate, 0);
+		av_opt_set_sample_fmt(m_pSwrCtx, "out_sample_fmt", AV_SAMPLE_FMT_FLT, 0);
+
+		auto ret = swr_init(m_pSwrCtx);
+
+		DR_ASSERT(ret >= 0);
+
+		if (ret < 0) {
+			DRLOGE("swr_init fail, ret = %d", ret);
+		}
+
+		return m_resampleQueue && m_pSwrCtx;
 	}
 
 	DRResult DRWindowsAudioRender::stop()

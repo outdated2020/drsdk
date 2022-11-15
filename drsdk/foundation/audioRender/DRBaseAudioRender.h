@@ -25,6 +25,7 @@ namespace drsdk
 	public:
 		int m_sampleRate = 48000;
 		int m_nChannel = 2;
+		DRAudioSampleFormat m_smtFormat = DRAUDIO_SAMPLE_NONE;
 		DRAudioSampleFormat m_format = DRAUDIO_SAMPLE_FLTP;
 	};
 }

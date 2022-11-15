@@ -141,4 +141,21 @@ namespace drsdk {
 
 		return byteSize;
 	}
+	bool AudioChannelPlanar(DRAudioSampleFormat format)
+	{
+		switch (format)
+		{
+		case drsdk::DRAUDIO_SAMPLE_NONE:
+		case drsdk::DRAUDIO_SAMPLE_U8:
+		case drsdk::DRAUDIO_SAMPLE_S16:
+		case drsdk::DRAUDIO_SAMPLE_S32:
+		case drsdk::DRAUDIO_SAMPLE_S64:
+		case drsdk::DRAUDIO_SAMPLE_FLT:
+		case drsdk::DRAUDIO_SAMPLE_DBL:
+			return false;
+		default:
+			break;
+		}
+		return true;
+	}
 }

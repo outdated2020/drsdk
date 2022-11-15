@@ -60,7 +60,9 @@ namespace drsdk
 
 	int DRFFMpegAudioSamples::getLayout() const
 	{
-		return 0;
+		RETURN_IF_NULL(m_pFFmpegFrame, -1);
+
+		return m_pFFmpegFrame->channel_layout;
 	}
 
 	int64_t DRFFMpegAudioSamples::getSampleNum() const

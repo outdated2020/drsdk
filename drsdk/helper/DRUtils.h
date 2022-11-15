@@ -3,6 +3,11 @@
 
 #include "DRLog.h"
 
+#ifdef WIN32
+#include "windows.h"
+#include "debugapi.h"
+#endif
+
 #define RETURN_IF_EQUAL(data, cond, val)	\
 	if(data == cond){						\
 		LOG_WARN("%s is %d", #data, cond);	\
@@ -17,12 +22,12 @@
 
 #define SAFE_RELEASEANDGETADDRESSOF(pointer) if(pointer){pointer.ReleaseAndGetAddressOf();pointer = nullptr;}
 
-void doAssert();
-
+#if WIN32
 #define DR_ASSERT(cond) \
 	if(!(cond)){			\
 		DRLOGW("%s failed!", #cond)	\
-		doAssert();		\
+		DebugBreak();	\
 	}
+#endif
 
 #endif //DRSDK_UTILS

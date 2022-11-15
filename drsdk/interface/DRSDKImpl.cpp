@@ -6,7 +6,7 @@
 #include <Windows.h>
 BOOL WINAPI DllMain(HANDLE hDllHandle, DWORD dwReason, LPVOID lpreserved) {
 	if (dwReason == DLL_PROCESS_ATTACH) {
-		drsdk::DRLog::get_instance()->init("./DRSDK_LOG.txt", 0);
+		drsdk::DRLog::get_instance()->init("./DRSDK_LOG.txt", 4096);
 	}
 
 	return TRUE;

@@ -34,6 +34,7 @@ namespace drsdk
 		DRR_CODER_ERROR = -9,
 		DRR_HW_UNSUPPORT = -10,
 		DRR_SHADER_COMPILE_ERROR = -11,
+		DRR_OUTOF_MEMORY = -12,
 	};
 
 	template<typename T>
@@ -47,6 +48,12 @@ namespace drsdk
 	template<class T>
 	struct DRBoundingBox : public DRRect<T> {
 		float angle;
+	};
+
+	enum DRMediaType {
+		DRMEDIA_VIDEO,
+		DRMEDIA_AUDIO,
+		DRMEDIA_SUBTITLE,
 	};
 
 

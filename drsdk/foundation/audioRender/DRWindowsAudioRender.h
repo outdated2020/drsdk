@@ -4,6 +4,7 @@
 //ref: https://docs.microsoft.com/zh-cn/windows/win32/coreaudio/rendering-a-stream
 #include "DRBaseAudioRender.h"
 #include "DRBaseAudioSample.h"
+#include "DRBufferQueue.h"
 extern "C"
 {
 #include "libswresample/swresample.h"
@@ -92,9 +93,11 @@ namespace drsdk
 		void destory();
 
 	private:
-		DRResult resampleAndEnqueue(const std::shared_ptr<IDRAudioSample>& samples);
+		DRResult resampleAndEnqueue(const std::shared_ptr<DRAudioPipeline> pipeline);
 
 		void renderAudioThread();
+
+		bool initResampleCtx(DRAudioSampleFormat format, int sampleRate, int sampleChannel,  int sampleLayout);
 
 	private:
 		ComPtr<IMMDeviceEnumerator> m_pEnumer = nullptr;
@@ -107,12 +110,13 @@ namespace drsdk
 		REFERENCE_TIME m_hnsLatency = 0;
 		UINT32 m_bufferSize = 0;
 
-		SwrContext* m_pRwrCtx = nullptr;
+		SwrContext* m_pSwrCtx = nullptr;
 		std::thread m_renderThread;
 		std::mutex m_queueMutex;
-		std::queue<std::shared_ptr<IDRAudioSample>> m_sampleQueue;
 		std::shared_ptr<IDRAudioSample> m_usingSample = nullptr;
 		int64_t m_nOffset = 0; 
+
+		std::shared_ptr<DRAudioBufferQueue> m_resampleQueue = nullptr;
 	};
 }
 
