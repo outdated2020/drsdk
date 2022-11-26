@@ -15,6 +15,7 @@ endif()
 
 if(WIN32)
   set(CMAKE_WIN32_EXECUTABLE ON)
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 endif()
 
 find_package(Qt5 COMPONENTS Widgets REQUIRED)
@@ -42,7 +43,5 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
 else()
     target_link_libraries(demo Qt5::Widgets drsdk)
 endif()
-
-
 
 target_include_directories(demo PRIVATE "${CMAKE_BINARY_DIR}/demo_autogen/include_Debug")
