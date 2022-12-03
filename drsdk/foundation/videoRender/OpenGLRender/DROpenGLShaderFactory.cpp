@@ -11,7 +11,7 @@
 
 namespace drsdk
 {
-	std::map<uint64_t, std::shared_ptr<DROpenGLShader>> g_mapShader;
+	static std::map<uint64_t, std::shared_ptr<DROpenGLShader>> g_mapShader;
 
 	constexpr int generateShaderIndex(int pixfmt, int depthBit, int frameColorSpace, int frameColorRange, int canvasColorSpace) {
 		return (((pixfmt) << 16) | ((depthBit) << 12) | ((frameColorSpace) << 8) | ((frameColorRange) << 4) | (canvasColorSpace));
@@ -50,6 +50,9 @@ namespace drsdk
 			break;
 		case generateShaderIndex(DRPIXFMT_YUV422P10LE, 10, COLORSPACE_REC_709, DRCOL_RANGE_UNSPECIFIED, COLORSPACE_REC_709):
 			shader->init(pYuv420ToRgbaVertexShader, pYuv422P10LEToRgbaFragmentShader);
+			break;
+		case generateShaderIndex(DRPIXFMT_RGBA, 8, COLORSPACE_REC_709, DRCOL_RANGE_UNSPECIFIED, COLORSPACE_REC_709):
+			shader->init(pRgbaVertexShader, pRgbaFragmentShader);
 			break;
 		default:
 			break;

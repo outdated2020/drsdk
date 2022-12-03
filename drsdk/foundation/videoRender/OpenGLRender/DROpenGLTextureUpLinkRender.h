@@ -3,7 +3,7 @@
 
 #include "DRBaseVideoRender.h"
 #include "DROpenGLShader.h"
-#include "glad/glad.h"
+
 
 namespace drsdk
 {
@@ -16,12 +16,13 @@ namespace drsdk
 
 		virtual DRResult init() override;
 
-		virtual DRResult renderTexutre(const std::shared_ptr<IDRVideoFrame>& srcTex, 
-			const std::shared_ptr<IDRVideoFrame>& dstTex) override;
-
 		DRResult renderTexture(const std::shared_ptr<IDRVideoFrame>& frame, 
 			const std::shared_ptr<IDRVideoFrame>& texture, 
 			const std::shared_ptr<IDRBaseAllocater>& glAllocater) override;
+
+		DRResult renderTextureEx(const std::shared_ptr<IDRVideoFrame>& frame,
+			std::shared_ptr<IDRVideoFrame> texture,
+			const std::shared_ptr<DRGraphContext>& context) override;
 
 	private:
 		DRResult uplinkYuv420Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater);

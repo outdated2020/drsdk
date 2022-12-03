@@ -3,6 +3,8 @@
 
 #include "DRBasicDef.h"
 #include "glad/glad.h"
+#include <vector>
+#include <memory>
 
 #ifdef WIN32
 #include <Windows.h>
@@ -11,6 +13,19 @@
 
 namespace drsdk
 {
+	class DROpenGLFrameBuffer {
+	public:
+		DROpenGLFrameBuffer();
+		~DROpenGLFrameBuffer();
+		void bindFrameBuffer();
+		void unbindFrameBuffer();
+		void bindTexture(unsigned int texture);
+
+	private:
+		unsigned int m_fbo = 0;
+		unsigned int m_rbo = 0;
+	};
+
 	class DROpenGLContext
 	{
 	public:
@@ -26,16 +41,6 @@ namespace drsdk
 
 		void stop();
 
-		void createFrameBuffer();
-
-		void bindFrameBuffer();
-
-		void unbindFrameBuffer();
-
-		void bindTexture2D(unsigned int texId);
-
-		void unbindTexture2D();
-
 		void setSwapIntervalEXT(bool bOpen = false);
 
 		void swapBuffer();
@@ -48,6 +53,8 @@ namespace drsdk
 
 		void clearColor();
 
+		std::shared_ptr<DROpenGLFrameBuffer> getDefaultFrameBuffer();
+
 	private:
 #ifdef WIN32
 		void createGLContextWinImpl();
@@ -55,7 +62,7 @@ namespace drsdk
 
 	private:
 		void* m_hWnd = nullptr;
-		unsigned int m_fbo = 0;
+		std::shared_ptr<DROpenGLFrameBuffer> m_defaultFbo;
 		DRColor<float> m_bkColor = { 0.0f, 0.0f, 0.0f, 0.0f};
 
 #ifdef WIN32

@@ -2,13 +2,11 @@
 #include "DROpenGLVideoFrame.h"
 #include "DROpenGLHelper.h"
 #include "DROpenGLShaderFactory.h"
+#include "glad/glad.h"
 #include <chrono>
 #include <thread>
 
 using namespace drsdk;
-
-#define GL_VERTEX_INDEX 3
-#define GL_TEXTURE_INDEX 4
 
 static GLfloat ver[] = {
 	-1.0f,-1.0f,
@@ -18,12 +16,12 @@ static GLfloat ver[] = {
 };
 
 //²ÄÖÊ
-static GLfloat tex[] = {
-	0.0f, 1.0f,
-	1.0f, 1.0f,
-	0.0f, 0.0f,
-	1.0f, 0.0f
-};
+//static GLfloat tex[] = {
+//	0.0f, 1.0f,
+//	1.0f, 1.0f,
+//	0.0f, 0.0f,
+//	1.0f, 0.0f
+//};
 
 float vertices[] = {
 	// positions    // texture coords
@@ -59,7 +57,7 @@ DRResult DROpenGLTextureUpLinkRender::init()
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
 		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-		;
+
 		// position attribute
 		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
 		glEnableVertexAttribArray(0);
@@ -78,11 +76,6 @@ DRResult DROpenGLTextureUpLinkRender::init()
 	//glVertexAttribPointer(attrTex, 2, GL_FLOAT, GL_FALSE, 0, tex);
 	//glEnableVertexAttribArray(attrTex);
 
-	return DRR_OK;
-}
-
-DRResult DROpenGLTextureUpLinkRender::renderTexutre(const std::shared_ptr<IDRVideoFrame>& srcTex, const std::shared_ptr<IDRVideoFrame>& dstTex)
-{
 	return DRR_OK;
 }
 
@@ -154,6 +147,20 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTexture(const std::shared_ptr
 
 
 	return DRR_OK;
+}
+
+DRResult drsdk::DROpenGLTextureUpLinkRender::renderTextureEx(const std::shared_ptr<IDRVideoFrame>& frame, std::shared_ptr<IDRVideoFrame> texture, const std::shared_ptr<DRGraphContext>& context)
+{
+	context->getGLContext()->getDefaultFrameBuffer()->bindFrameBuffer();
+
+	auto glTexture = std::dynamic_pointer_cast<DROpenGLVideoFrame>(texture);
+	context->getGLContext()->getDefaultFrameBuffer()->bindTexture(glTexture->getTextureId());
+
+	renderTexture(frame, texture, context->getVideoFrameAllocater(true));
+
+	context->getGLContext()->getDefaultFrameBuffer()->unbindFrameBuffer();
+
+	return DRResult();
 }
 
 DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv420Frame(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)

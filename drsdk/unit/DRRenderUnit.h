@@ -18,7 +18,8 @@ namespace drsdk
 		virtual DRResult run() override;
 		virtual DRResult stop() override;
 	private:
-		std::shared_ptr<IDRBaseVideoRender> m_pRender = nullptr;
+		std::shared_ptr<IDRBaseVideoRender> m_pRender;
+		std::shared_ptr<IDRBaseVideoRender> m_pDisplayRender;
 	};
 }
 

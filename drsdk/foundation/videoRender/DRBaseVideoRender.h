@@ -5,6 +5,7 @@
 #include <memory>
 #include "DRBasicDef.h"
 #include "DRBaseVideoFrame.h"
+#include "DRGraphContext.h"
 
 namespace drsdk
 {
@@ -16,8 +17,6 @@ namespace drsdk
 
 		virtual DRResult init() = 0;
 
-		virtual DRResult renderTexutre(const std::shared_ptr<IDRVideoFrame>& srcTex, const std::shared_ptr<IDRVideoFrame>& dstTex) { return DRR_OK; };
-
 		/*
 		用于上行纹理并转换成RGBA
 		*/
@@ -26,6 +25,12 @@ namespace drsdk
 			const std::shared_ptr<IDRBaseAllocater>& glAllocater) {
 			return DRR_OK;
 		};
+
+		virtual DRResult renderTextureEx(const std::shared_ptr<IDRVideoFrame>& frame,
+			std::shared_ptr<IDRVideoFrame> texture,
+			const std::shared_ptr<DRGraphContext>& context) {
+			return DRR_OK;
+		}
 	};
 }
 

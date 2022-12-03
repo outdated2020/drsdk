@@ -2,7 +2,7 @@
 
 #ifdef WIN32
 #include "glad/glad_wgl.h"
-
+#include <assert.h>
 #pragma comment(lib, "opengl32.lib")
 #endif //WIN32
 
@@ -50,23 +50,6 @@ namespace drsdk
 #endif //WIN32
 	}
 
-	void DROpenGLContext::createFrameBuffer()
-	{
-	}
-	void DROpenGLContext::bindFrameBuffer()
-	{
-	}
-	void DROpenGLContext::unbindFrameBuffer()
-	{
-	}
-	void DROpenGLContext::bindTexture2D(unsigned int texId)
-	{
-		glBindTexture(GL_TEXTURE_2D, texId);
-	}
-	void DROpenGLContext::unbindTexture2D()
-	{
-		glBindTexture(GL_TEXTURE_2D, 0);
-	}
 	void DROpenGLContext::setSwapIntervalEXT(bool bOpen)
 	{
 #ifdef WIN32
@@ -109,6 +92,15 @@ namespace drsdk
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	}
 
+	std::shared_ptr<DROpenGLFrameBuffer> DROpenGLContext::getDefaultFrameBuffer()
+	{
+		if (!m_defaultFbo) {
+			m_defaultFbo = std::make_shared<DROpenGLFrameBuffer>();
+		}
+
+		return m_defaultFbo;
+	}
+
 #ifdef WIN32
 	void DROpenGLContext::createGLContextWinImpl()
 	{
@@ -148,4 +140,41 @@ namespace drsdk
 		m_hGLRC = wglCreateContext(m_hDC);
 	}
 #endif
+
+	DROpenGLFrameBuffer::DROpenGLFrameBuffer()
+	{
+		glGenFramebuffers(1, &m_fbo);
+		glGenRenderbuffers(1, &m_rbo);
+
+		bindFrameBuffer();
+
+		glBindRenderbuffer(GL_RENDERBUFFER, m_rbo);
+		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 1920, 1080);
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_rbo);
+
+		unbindFrameBuffer();
+	}
+
+	DROpenGLFrameBuffer::~DROpenGLFrameBuffer()
+	{
+		if (m_fbo) {
+			glDeleteFramebuffers(1, &m_fbo);
+			glDeleteRenderbuffers(1, &m_rbo);
+		}
+	}
+
+	void DROpenGLFrameBuffer::bindFrameBuffer()
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
+	}
+
+	void DROpenGLFrameBuffer::unbindFrameBuffer()
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	}
+
+	void DROpenGLFrameBuffer::bindTexture(unsigned int texture)
+	{
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+	}
 }

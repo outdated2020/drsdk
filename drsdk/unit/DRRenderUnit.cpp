@@ -3,6 +3,7 @@
 #include "DROpenGLTextureUpLinkRender.h"
 #include "DRVideoPipeline.h"
 #include "DROpenGLShaderCode.h"
+#include "DROpenGLRGBARender.h"
 
 namespace drsdk
 {
@@ -28,14 +29,19 @@ namespace drsdk
 		auto allocator = videoPipeline->pcontext->getVideoFrameAllocater(true);
 
 		//后续优化，根据不同类型的frame初始化render
-		if (!m_pRender && allocator) {
+		if (!m_pRender) {
 			m_pRender = std::make_shared<DROpenGLTextureUpLinkRender>();
-			//m_pRender->init(pYuv420ToRgbaVertexShader.c_str(), pYuv420ToRgbaFragmentShader.c_str());
-			//m_pRender->init(pNV12ToRgbaVertexShader.c_str(), pNV12ToRgbaFragmentShader.c_str());
 		}
 
-		std::shared_ptr<IDRVideoFrame> resultFrame = nullptr;
-		m_pRender->renderTexture(videoPipeline->frame, resultFrame, allocator);
+		if (!m_pDisplayRender) {
+			m_pDisplayRender = std::make_shared<DROpenGLRGBARender>();
+		}
+
+		std::shared_ptr<IDRVideoFrame> resultFrame = allocator->allocVideoFrameBuffer(DRPIXFMT_RGBA, videoPipeline->frame->getFrameSize(), nullptr);
+
+		m_pRender->renderTextureEx(videoPipeline->frame, resultFrame, videoPipeline->pcontext);
+
+		m_pDisplayRender->renderTexture(resultFrame, nullptr, videoPipeline->pcontext->getVideoFrameAllocater(true));
 
 		videoPipeline->pcontext->getGLContext()->swapBuffer();
 

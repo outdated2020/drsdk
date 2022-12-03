@@ -120,6 +120,8 @@ set(DRSDK_VIDEO_RENDER_SRC_FILES
     foundation/videoRender/OpenGLRender/DROpenGLShaderFactory.cpp
     foundation/videoRender/OpenGLRender/DROpenGLShaderRender.cpp
     foundation/videoRender/OpenGLRender/DRYuv420ToRgbaShader.cpp
+    foundation/videoRender/OpenGLRender/DROpenGLRGBARender.cpp
+    foundation/videoRender/OpenGLRender/DROpenGLRGBAShader.cpp
 )
 
 set(DRSDK_AUDIO_RENDER_SRC_FILES
