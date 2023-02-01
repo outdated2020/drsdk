@@ -17,6 +17,7 @@ extern "C"
 #include <vector>
 #include <thread>
 #include <queue>
+#include <condition_variable>
 
 namespace drsdk
 {
@@ -113,6 +114,7 @@ namespace drsdk
 		SwrContext* m_pSwrCtx = nullptr;
 		std::thread m_renderThread;
 		std::mutex m_queueMutex;
+		std::condition_variable m_cond;
 		std::shared_ptr<IDRAudioSample> m_usingSample = nullptr;
 		int64_t m_nOffset = 0; 
 

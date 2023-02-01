@@ -146,6 +146,7 @@ set(DRSDK_UNIT_SRC_FILES
     unit/DRBaseUnit.cpp
     unit/DRRenderUnit.cpp
     unit/DRVideoReaderUnit.cpp
+    unit/DRVideoThreadConvertUnit.cpp
     unit/DRAudioRenderUnit.cpp
     unit/DRAudioReaderUnit.cpp
 )

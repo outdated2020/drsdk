@@ -62,6 +62,8 @@ namespace drsdk {
 
 	DRResult DROpenGLRGBARender::renderTexture(const std::shared_ptr<IDRVideoFrame>& frame, const std::shared_ptr<IDRVideoFrame>& texture, const std::shared_ptr<IDRBaseAllocater>& glAllocater)
 	{
+		//glViewport(0, 0, 1920, 1080);
+
 		std::shared_ptr<DROpenGLShader> shader;
 		GLShaderContext ctx;
 		ctx.pixfmt = DRPIXFMT_RGBA;
@@ -103,7 +105,7 @@ namespace drsdk {
 		context->getGLContext()->getDefaultFrameBuffer()->bindFrameBuffer();
 
 		auto glTexture = std::dynamic_pointer_cast<DROpenGLVideoFrame>(texture);
-		context->getGLContext()->getDefaultFrameBuffer()->bindTexture(glTexture->getTextureId());
+		context->getGLContext()->getDefaultFrameBuffer()->bindTexture(glTexture->getTextureId(), 0, 0, 1920, 1080);
 
 		auto size = frame->getFrameSize();
 		std::shared_ptr<DROpenGLVideoFrame> tex = std::dynamic_pointer_cast<DROpenGLVideoFrame>(context->getVideoFrameAllocater()->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_BGRA, size, nullptr));

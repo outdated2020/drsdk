@@ -9,7 +9,7 @@ namespace drsdk {
 		void main(void)
 		{
 			gl_Position = vertexIn;
-			textureOut = textureIn;
+			textureOut = vec2(1.0 - textureIn.x, 1.0 - textureIn.y);
 		}
 	)";
 

@@ -19,11 +19,11 @@ namespace drsdk
 		~DROpenGLFrameBuffer();
 		void bindFrameBuffer();
 		void unbindFrameBuffer();
-		void bindTexture(unsigned int texture);
+		void bindTexture(unsigned int texture, int x, int y, int w, int h);
+		void unbindTexture();
 
 	private:
 		unsigned int m_fbo = 0;
-		unsigned int m_rbo = 0;
 	};
 
 	class DROpenGLContext

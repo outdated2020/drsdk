@@ -75,12 +75,14 @@ namespace drsdk
 
 	private:
 		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_videoUnits;
+		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_videoGPUUnits;
 		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_audioUnits;
 		
 		std::shared_ptr<DRGraphContext> m_pContext = nullptr;
 
 		std::function<void(std::any)> m_seekTask;
 		std::function<void(std::any)> m_videoPlayTask;
+		std::function<void(std::any)> m_videoRenderTask;
 		std::function<void(std::any)> m_audioPlayTask;
 
 		void* m_hWin = nullptr;

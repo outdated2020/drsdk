@@ -41,11 +41,11 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     videoRenderUnit->init();
 
     //connect unit
-    videoReaderUnit->connectUnit(videoRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(videoRenderUnit));
+    //videoReaderUnit->connectUnit(videoRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(videoRenderUnit));
 
     //put unit into map
     m_videoUnits[videoReaderUnitName] = std::move(videoReaderUnit);
-    m_videoUnits[videoRenderUnitName] = std::move(videoRenderUnit);
+    m_videoGPUUnits.insert_or_assign(videoRenderUnitName, std::move(videoRenderUnit));
 
     //alloc audio unit
 	auto audioReaderUnit = std::make_shared<DRAudioReaderUnit>();
@@ -94,6 +94,13 @@ DRResult DRGraph::ready()
 
 DRResult DRGraph::play()
 {
+	auto state = getState();
+	if ((state != DRGRAPH_PAUSE && state != DRGRAPH_READY) || state == DRGRAPH_PLAY) {
+        return DRR_INVALID_STATE;
+	}
+
+    setState(DRGRAPH_PLAY);
+
     for (auto& unit : m_videoUnits) {
         unit.second->run();
     }
@@ -154,13 +161,7 @@ DRResult DRGraph::setCommand()
     };
 
     m_videoPlayTask = [this](std::any) {
-        auto state = getState();
-        if (state != DRGRAPH_PAUSE && state != DRGRAPH_READY && state != DRGRAPH_PLAY) {
-            return;
-        }
-
-        setState(DRGRAPH_PLAY);
-
+        
 		auto iter = m_videoUnits.find(videoReaderUnitName);
 		if (iter == m_videoUnits.end()) {
 			return;
@@ -179,9 +180,28 @@ DRResult DRGraph::setCommand()
             return;
         }
 
-        if (m_pContext) {
-            m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+		if (m_pContext) {
+			m_pContext->runAsync(pipeline, m_videoRenderTask, true);
+		}
+
+		if (m_pContext) {
+			m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+		}
+
+    };
+
+    m_videoRenderTask = [this](std::any param) {
+        if (!param.has_value()) {
+            return;
         }
+        auto pipeline = std::any_cast<std::shared_ptr<DRVideoPipeline>>(param);
+
+        auto renderUnitIter = m_videoGPUUnits.find(videoRenderUnitName);
+        if (renderUnitIter == m_videoGPUUnits.end()) {
+            return;
+        }
+
+        renderUnitIter->second->pipelineProcess(pipeline);
     };
 
     m_audioPlayTask = [this](std::any) {

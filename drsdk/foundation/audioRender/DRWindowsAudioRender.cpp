@@ -151,7 +151,7 @@ namespace drsdk
 
 	DRResult DRWindowsAudioRender::resampleAndEnqueue(std::shared_ptr<DRAudioPipeline> pipeline)
 	{
-		std::lock_guard<std::mutex> lk(m_queueMutex);
+		std::unique_lock<std::mutex> lk(m_queueMutex);
 
 		auto srcSample = pipeline->sample;
 
@@ -192,6 +192,10 @@ namespace drsdk
 			DRLOGE("swr_convert fail,ret = %d", ret);
 		}
 
+		while (m_resampleQueue->getAvailabilitySampleNum() < ret) {
+			m_cond.wait(lk);
+		}
+
 		m_resampleQueue->enqueueBuffer((const void**)(dstSampleData.data), ret);
 
 		return DRR_OK;
@@ -229,11 +233,12 @@ namespace drsdk
 				}
 				DWORD flag = 0;
 				{
-					std::lock_guard<std::mutex> lk(m_queueMutex);
+					std::unique_lock<std::mutex> lk(m_queueMutex);
 
 					if (m_resampleQueue && m_resampleQueue->getEnqueueSampleNum() > numFramesAvailable) {
 						m_resampleQueue->deququeBuffer(reinterpret_cast<void**>(&pData), numFramesAvailable);
 						numWrittenFrameNum = numFramesAvailable;
+						m_cond.notify_one();
 					}
 					else {
 						numWrittenFrameNum = numFramesAvailable;

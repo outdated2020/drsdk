@@ -128,6 +128,10 @@ namespace drsdk
 			return m_nEnqueuqSize;
 		}
 
+		int getAvailabilitySampleNum() {
+			return m_nChnCapacity - m_nEnqueuqSize;
+		}
+
 		void reset() {
 			int perChnSize = (AudioChannelPlanar(m_format) ? m_nChnCapacity : m_nChnCapacity * m_nChannelNum) * bytePerSample(m_format);
 

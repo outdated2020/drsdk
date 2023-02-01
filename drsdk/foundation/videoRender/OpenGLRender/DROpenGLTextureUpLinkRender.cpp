@@ -37,6 +37,7 @@ float vertices[] = {
 
 DROpenGLTextureUpLinkRender::DROpenGLTextureUpLinkRender() : IDRBaseVideoRender()
 {
+
 }
 
 DROpenGLTextureUpLinkRender::~DROpenGLTextureUpLinkRender()
@@ -68,14 +69,6 @@ DRResult DROpenGLTextureUpLinkRender::init()
 	}
 
 
-	//auto attrVex = m_shader.GetAttributeLocation("vertexIn");
-	//glVertexAttribPointer(attrVex, 2, GL_FLOAT, GL_FALSE, 0, ver);
-	//glEnableVertexAttribArray(attrVex);
-
-	//auto attrTex = m_shader.GetAttributeLocation("textureIn");
-	//glVertexAttribPointer(attrTex, 2, GL_FLOAT, GL_FALSE, 0, tex);
-	//glEnableVertexAttribArray(attrTex);
-
 	return DRR_OK;
 }
 
@@ -83,32 +76,6 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTexture(const std::shared_ptr
 													 const std::shared_ptr<IDRVideoFrame>& texture, 
 													 const std::shared_ptr<IDRBaseAllocater>& glAllocater)
 {
-	//unsigned int framebuffer;
-	//glGenFramebuffers(1, &framebuffer);
-	//glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-	//// create a color attachment texture
-	//unsigned int textureColorbuffer;
-	//glGenTextures(1, &textureColorbuffer);
-	//glBindTexture(GL_TEXTURE_2D, textureColorbuffer);
-	//glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1920, 1080, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	//glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textureColorbuffer, 0);
-	//// create a renderbuffer object for depth and stencil attachment (we won't be sampling these)
-	//unsigned int rbo;
-	//glGenRenderbuffers(1, &rbo);
-	//glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-	//glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 1920, 1080); // use a single renderbuffer object for both a depth AND stencil buffer.
-	//glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo); // now actually attach it
-	//																							  // now that we actually created the framebuffer and added all attachments we want to check if it is actually complete now
-	//glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-	//if (!m_shader.isReady()) {
-	//	return DRR_FAIL;
-	//}
-
-	//glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-
 	auto fmt = frame->getPixelFormat();
 
 	switch (fmt)
@@ -139,13 +106,6 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTexture(const std::shared_ptr
 		break;
 	}
 
-	
-
-	//glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-	//DRDumpOpenGLTexture(textureColorbuffer, DRSizei{1920, 1080}, DRPIXFMT_RGBA, "./dump.png");
-
-
 	return DRR_OK;
 }
 
@@ -153,8 +113,10 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTextureEx(const std::shared_p
 {
 	context->getGLContext()->getDefaultFrameBuffer()->bindFrameBuffer();
 
+	auto size = texture->getFrameSize();
+
 	auto glTexture = std::dynamic_pointer_cast<DROpenGLVideoFrame>(texture);
-	context->getGLContext()->getDefaultFrameBuffer()->bindTexture(glTexture->getTextureId());
+	context->getGLContext()->getDefaultFrameBuffer()->bindTexture(glTexture->getTextureId(), 0, 0, size.nWidth, size.nHeight);
 
 	renderTexture(frame, texture, context->getVideoFrameAllocater(true));
 

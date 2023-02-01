@@ -144,22 +144,12 @@ namespace drsdk
 	DROpenGLFrameBuffer::DROpenGLFrameBuffer()
 	{
 		glGenFramebuffers(1, &m_fbo);
-		glGenRenderbuffers(1, &m_rbo);
-
-		bindFrameBuffer();
-
-		glBindRenderbuffer(GL_RENDERBUFFER, m_rbo);
-		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 1920, 1080);
-		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_rbo);
-
-		unbindFrameBuffer();
 	}
 
 	DROpenGLFrameBuffer::~DROpenGLFrameBuffer()
 	{
 		if (m_fbo) {
 			glDeleteFramebuffers(1, &m_fbo);
-			glDeleteRenderbuffers(1, &m_rbo);
 		}
 	}
 
@@ -173,8 +163,16 @@ namespace drsdk
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
 
-	void DROpenGLFrameBuffer::bindTexture(unsigned int texture)
+	void DROpenGLFrameBuffer::bindTexture(unsigned int texture, int x, int y, int w, int h)
 	{
+		glBindTexture(GL_TEXTURE_2D, texture);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+		glViewport(x, y, w, h);
+	}
+
+	void DROpenGLFrameBuffer::unbindTexture()
+	{
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
 	}
 }
