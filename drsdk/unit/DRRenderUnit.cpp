@@ -1,9 +1,11 @@
 #include <memory>
+#include <chrono>
 #include "DRRenderUnit.h"
 #include "DROpenGLTextureUpLinkRender.h"
 #include "DRVideoPipeline.h"
 #include "DROpenGLShaderCode.h"
 #include "DROpenGLRGBARender.h"
+#include "DRLog.h"
 
 namespace drsdk
 {
@@ -43,11 +45,29 @@ namespace drsdk
 		m_pRender->renderTextureEx(videoPipeline->frame, resultFrame, videoPipeline->pcontext);
 
 		videoPipeline->pcontext->getGLContext()->resize();
-		//glViewport(0, 0, 1920, 1080);
 
 		m_pDisplayRender->renderTexture(resultFrame, nullptr, videoPipeline->pcontext->getVideoFrameAllocater(true));
 
+		auto renderTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+
+		if (m_lastFrameDisplayTime != -1) {
+			auto sleepTime = std::chrono::microseconds(resultFrame->getMediaTime() - m_lastFrameMediaTime - (renderTime - m_lastFrameDisplayTime) - (m_lastFrameDisplayTime - m_lastFrameReadyTime));
+			DRLOGW("media duration=%lld, duration=%lld, sleepTime=%lld", resultFrame->getMediaTime() - m_lastFrameMediaTime, renderTime - m_lastFrameDisplayTime, sleepTime.count());
+			std::this_thread::sleep_for(sleepTime);
+		}
+
+		m_lastFrameReadyTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+
 		videoPipeline->pcontext->getGLContext()->swapBuffer();
+
+		videoPipeline->pcontext->getGLContext()->finish();
+
+		m_lastFrameDisplayTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+
+		m_lastFrameMediaTime = resultFrame->getMediaTime();
+
+		m_lastFrameRenderTime = renderTime;
+		
 
 		return DRResult();
 	}

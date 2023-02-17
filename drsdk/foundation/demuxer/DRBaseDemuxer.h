@@ -88,6 +88,8 @@ namespace drsdk
 
 		virtual AVCodecParameters* getDecodeParam(DRMediaType type) const = 0;
 
+		virtual DRRational convertToDRTimeBase(int streamIndex, int64_t time) = 0;
+
 	public:
 		DRAVMediaInfo m_mediaInfo;
 		int m_targetVideoIndex = -1;

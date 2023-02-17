@@ -173,6 +173,7 @@ set(DRSDK_MANAGER_SRC_FILE
     manager/DRGraph.cpp
     manager/DRGraphContext.cpp
     manager/DROpenGLContext.cpp
+    manager/DRPipelinePool.cpp
 )
 
 set(DRSDK_INTERFACE_FILES

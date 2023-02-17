@@ -9,6 +9,7 @@
 #include "DRBaseUnit.h"
 #include "DRBaseThread.h"
 #include "DRGraphContext.h"
+#include "DRPipelinePool.h"
 
 namespace drsdk
 {
@@ -94,6 +95,8 @@ namespace drsdk
 
 		float fps = 25;
 		int64_t m_mediaTime = 0;
+
+		std::shared_ptr<DRPipelinePool> m_pipelinePool;
 	};
 }
 

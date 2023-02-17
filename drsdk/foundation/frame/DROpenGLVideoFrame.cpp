@@ -31,11 +31,6 @@ DRPixelFormat DROpenGLVideoFrame::getPixelFormat() const
 	return m_pixFmt;
 }
 
-DRResult DROpenGLVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame>& pFrame)
-{
-	return DRR_OK;
-}
-
 DRResult drsdk::DROpenGLVideoFrame::uploadHostMemoryToTexture(uint8_t* data)
 {
 	return DRR_OK;

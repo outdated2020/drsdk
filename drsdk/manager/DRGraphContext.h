@@ -11,6 +11,15 @@
 
 namespace drsdk
 {
+	enum DRTaskType {
+		DRTaskType_VideoDecode,
+		DRTaskType_VideoRender,
+		DRTaskType_AudioDecode,
+		DRTaskType_AudioRender,
+		DRTaskType_BusinessCallback,
+		DRTaskType_CustomTask,
+	};
+
 	class DRGraph;
 	struct DRGraphContextInitParam {
 		void* hWnd;
@@ -27,6 +36,10 @@ namespace drsdk
 		void runAsync(std::any param, std::function<void(std::any)> task, bool isRenderTask = false);
 
 		void runSync(std::any param, std::function<void(std::any)> task, bool isRenderTask = false);
+
+		void runAsync(const std::string& taskName, std::any param, std::function<void(std::any)> task);
+
+		void runAsync(const DRTaskType taskType, std::any param, std::function<void(std::any)> task);
 
 		void stop();
 
@@ -50,6 +63,7 @@ namespace drsdk
 	private:
 		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
 		std::shared_ptr<IDRBaseThread> m_pRenderThread = nullptr;
+		std::shared_ptr<IDRBaseThread> m_pAudioPlayThread = nullptr;
 		std::shared_ptr<IDRBaseAllocater> m_pVideoFrameMemAllocater = nullptr;
 		std::shared_ptr<IDRBaseAllocater> m_pVideoFrameTexAllocater = nullptr;
 		std::shared_ptr<IDRBaseSampleAllocator> m_pAudioSampleAllocater = nullptr;

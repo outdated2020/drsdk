@@ -32,7 +32,7 @@ namespace drsdk
 
 	int64_t DRFFmpegVideoFrame::getPresentTime()
 	{
-		return int64_t();
+		return m_FFmpegFrame->pts;
 	}
 
 	DRPixelFormat DRFFmpegVideoFrame::getPixelFormat() const
@@ -41,11 +41,6 @@ namespace drsdk
 	}
 
 	DRResult DRFFmpegVideoFrame::uploadHostMemoryToTexture(uint8_t* data)
-	{
-		return DRResult();
-	}
-
-	DRResult DRFFmpegVideoFrame::downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame)
 	{
 		return DRResult();
 	}
@@ -65,5 +60,10 @@ namespace drsdk
 	{
 		return m_FFmpegFrame;
 	}
+
+	//int64_t DRFFmpegVideoFrame::getMediaTime() const
+	//{
+	//	return m_FFmpegFrame->pts;
+	//}
 
 }

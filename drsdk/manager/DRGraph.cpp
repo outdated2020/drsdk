@@ -89,6 +89,8 @@ DRResult DRGraph::ready()
 
     setState(DRGRAPH_READY);
 
+    m_pipelinePool = std::make_shared<DRPipelinePool>();
+
     return DRR_OK;
 }
 
@@ -109,8 +111,11 @@ DRResult DRGraph::play()
 		unit.second->run();
 	}
 
-	m_pContext->runAsync(nullptr, m_videoPlayTask, true);
-	m_pContext->runAsync(nullptr, m_audioPlayTask, true);
+	//m_pContext->runAsync(nullptr, m_videoPlayTask, false);
+	//m_pContext->runAsync("audio decode name", nullptr, m_audioPlayTask);
+
+    m_pContext->runAsync(DRTaskType_VideoDecode, nullptr, m_videoPlayTask);
+    m_pContext->runAsync(DRTaskType_AudioDecode, nullptr, m_audioPlayTask);
 
     return DRResult();
 }
@@ -169,6 +174,14 @@ DRResult DRGraph::setCommand()
 
         m_mediaTime += (1000000 / fps);
         auto pipeline = std::make_shared<DRVideoPipeline>();
+
+        std::shared_ptr<DRPipelineResource> resourece;
+        if (!m_pipelinePool->getPipelineResource(resourece)) {
+            return;
+        }
+
+        pipeline->setPipelineResource(resourece);
+
         pipeline->flag |= DRPIPELINE_FLAG_PLAY;
         pipeline->pcontext = m_pContext;
         pipeline->setMediaTime(m_mediaTime);
@@ -181,11 +194,13 @@ DRResult DRGraph::setCommand()
         }
 
 		if (m_pContext) {
-			m_pContext->runAsync(pipeline, m_videoRenderTask, true);
+			//m_pContext->runAsync(pipeline, m_videoRenderTask, true);
+            m_pContext->runAsync(DRTaskType_VideoRender, pipeline, m_videoRenderTask);
 		}
 
 		if (m_pContext) {
-			m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+			//m_pContext->runAsync(nullptr, m_videoPlayTask, true);
+            m_pContext->runAsync(DRTaskType_VideoDecode, nullptr, m_videoPlayTask);
 		}
 
     };
@@ -231,7 +246,7 @@ DRResult DRGraph::setCommand()
 		}
 
 		if (m_pContext) {
-			m_pContext->runAsync(nullptr, m_audioPlayTask, true);
+            m_pContext->runAsync(DRTaskType_AudioDecode, nullptr, m_audioPlayTask);
 		}
     };
 

@@ -172,6 +172,8 @@ namespace drsdk
 
 		frame->updatePixelFormat(newPixFmt);
 
+		sw_frame->pts = avframe->pts;
+		
 		frame->refFFmpegFrame(sw_frame);
 
 		LOG_INFO("retrive data cost time: %d", std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - now).count());

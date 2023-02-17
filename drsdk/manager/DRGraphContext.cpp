@@ -18,18 +18,24 @@ namespace drsdk
 	{
 		m_glContext = std::make_shared<DROpenGLContext>(param.hWnd);
 
-		DRTaskThreadInitParam taskInitParm = {};
+		DRTaskThreadInitParam taskInitParm{};
 		taskInitParm.threadName = "task thread";
 		taskInitParm.threadNum = 2;
 		m_pTaskThread = std::make_shared<DRTaskThread>(&taskInitParm);
 		m_pTaskThread->start();
 
-		DRGLThreadInitParam glInitParam = {};
+		DRGLThreadInitParam glInitParam{};
 		glInitParam.threadName = "gl render thread";
 		glInitParam.hWnd = param.hWnd;
 		glInitParam.glContext = m_glContext;
 		m_pRenderThread = std::make_shared<DRGLThread>(&glInitParam);
 		m_pRenderThread->start();
+
+		DRTaskThreadInitParam audioDecodeTaskParam{};
+		audioDecodeTaskParam.threadName = "audio decode thread";
+		audioDecodeTaskParam.threadNum = 1;
+		m_pAudioPlayThread = std::make_shared<DRTaskThread>(&audioDecodeTaskParam);
+		m_pAudioPlayThread->start();
 
 		auto texAlloc = std::make_shared<DROpenGLVideoFrameAllocator>();
 		m_pVideoFrameTexAllocater = std::dynamic_pointer_cast<IDRBaseAllocater>(texAlloc);
@@ -44,8 +50,10 @@ namespace drsdk
 	{
 		SAFE_STOP_AND_DELETE(m_pTaskThread);
 		SAFE_STOP_AND_DELETE(m_pRenderThread);
+		SAFE_STOP_AND_DELETE(m_pAudioPlayThread);
 		SAFE_DELETE(m_pVideoFrameMemAllocater);
 		SAFE_DELETE(m_pVideoFrameTexAllocater);
+		SAFE_DELETE(m_pAudioSampleAllocater);
 	}
 
 	void DRGraphContext::runAsync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
@@ -64,6 +72,31 @@ namespace drsdk
 
 	void DRGraphContext::runSync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
 	{
+	}
+
+	void DRGraphContext::runAsync(const std::string& taskName, std::any param, std::function<void(std::any)> task)
+	{
+		if (m_pAudioPlayThread) {
+			m_pAudioPlayThread->runAsync(param, task);
+		}
+	}
+
+	void DRGraphContext::runAsync(const DRTaskType taskType, std::any param, std::function<void(std::any)> task)
+	{
+		switch (taskType)
+		{
+		case DRTaskType_VideoDecode:
+			m_pTaskThread->runAsync(param, task);
+			break;
+		case DRTaskType_VideoRender:
+			m_pRenderThread->runAsync(param, task);
+			break;
+		case DRTaskType_AudioDecode:
+			m_pAudioPlayThread->runAsync(param, task);
+			break;
+		default:
+			break;
+		}
 	}
 
 	void DRGraphContext::stop()

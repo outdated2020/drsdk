@@ -20,6 +20,11 @@ namespace drsdk
 	private:
 		std::shared_ptr<IDRBaseVideoRender> m_pRender;
 		std::shared_ptr<IDRBaseVideoRender> m_pDisplayRender;
+
+		int64_t m_lastFrameReadyTime = -1;
+		int64_t m_lastFrameRenderTime = -1;
+		int64_t m_lastFrameDisplayTime = -1;
+		int64_t m_lastFrameMediaTime = -1;
 	};
 }
 

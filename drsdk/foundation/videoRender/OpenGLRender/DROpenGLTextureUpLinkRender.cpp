@@ -122,6 +122,8 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTextureEx(const std::shared_p
 
 	context->getGLContext()->getDefaultFrameBuffer()->unbindFrameBuffer();
 
+	texture->setMediaTime(frame->getMediaTime());
+
 	return DRResult();
 }
 

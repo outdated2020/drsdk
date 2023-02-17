@@ -114,8 +114,6 @@ namespace drsdk
 
 	DRResult DRWindowsAudioRender::inputSample(std::shared_ptr<DRAudioPipeline> pipeline)
 	{
-		DRLOGW("get sample pts : %lld", pipeline->sample->getMediaTime());
-
 		resampleAndEnqueue(pipeline);
 
 		return DRR_OK;

@@ -8,6 +8,7 @@
 #include "DRBaseVideoFrame.h"
 #include "DRBaseThread.h"
 #include "DRGraphContext.h"
+#include "DRPipelinePool.h"
 
 namespace drsdk
 {
@@ -16,11 +17,15 @@ namespace drsdk
 	public:
 		DRVideoPipeline() {};
 		virtual ~DRVideoPipeline() {};
+		void setPipelineResource(std::shared_ptr<DRPipelineResource>& resource);
 
 	public:
 		std::shared_ptr<IDRVideoFrame> frame = nullptr;
 		std::shared_ptr<DRGraphContext> pcontext = nullptr;
 		std::vector<std::string> clips;
+
+	private:
+		std::shared_ptr<DRPipelineResource> m_pipelineResoure;
 	};
 }
 

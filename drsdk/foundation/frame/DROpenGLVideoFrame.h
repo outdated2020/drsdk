@@ -33,8 +33,6 @@ namespace drsdk
 			return m_textureId;
 		}
 
-		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame>& pFrame) override;
-
 		virtual DRResult uploadHostMemoryToTexture(uint8_t* data) override;
 
 	private:

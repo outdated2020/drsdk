@@ -84,6 +84,7 @@ namespace drsdk {
 		glBindVertexArray(m_VAO);
 		glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
+		
 
 		return DRR_OK;
 	}

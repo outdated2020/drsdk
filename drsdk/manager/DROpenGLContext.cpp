@@ -86,6 +86,11 @@ namespace drsdk
 		glFlush();
 	}
 
+	void DROpenGLContext::finish()
+	{
+		glFinish();
+	}
+
 	void DROpenGLContext::clearColor()
 	{
 		glClearColor(m_bkColor.R, m_bkColor.G, m_bkColor.B, m_bkColor.A);

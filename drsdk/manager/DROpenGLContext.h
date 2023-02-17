@@ -51,6 +51,8 @@ namespace drsdk
 
 		void flush();
 
+		void finish();
+
 		void clearColor();
 
 		std::shared_ptr<DROpenGLFrameBuffer> getDefaultFrameBuffer();

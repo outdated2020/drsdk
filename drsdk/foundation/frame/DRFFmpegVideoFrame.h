@@ -33,11 +33,11 @@ namespace drsdk
 
 		virtual DRResult uploadHostMemoryToTexture(uint8_t* data) override;
 
-		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame) override;
-
 		virtual DRResult refFFmpegFrame(AVFrame* pFrame);
 
 		virtual AVFrame* getAVFrame();
+
+		//virtual int64_t getMediaTime() const override;
 
 	private:
 		AVFrame* m_FFmpegFrame = nullptr;

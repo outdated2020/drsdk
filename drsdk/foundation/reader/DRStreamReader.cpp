@@ -111,6 +111,8 @@ namespace drsdk
 			}
 		}
 
+		auto timeRational = m_pDemuxer->convertToDRTimeBase(0, frame->getPresentTime());
+		frame->setMediaTime(timeRational.num);
 
 		return frame;
 	}

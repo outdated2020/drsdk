@@ -40,6 +40,8 @@ namespace drsdk {
 
 		virtual AVCodecParameters* getDecodeParam(DRMediaType type) const override;
 
+		virtual DRRational convertToDRTimeBase(int streamIndex, int64_t time) override;
+
 	private:
 		AVPacket* getPacket(DRPacketType type);
 

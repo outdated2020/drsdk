@@ -31,13 +31,13 @@ namespace drsdk
 		virtual bool isKeyFrame() = 0;
 
 		virtual std::shared_ptr<IDRBaseDemuxer> getDemuxer() const {
-			return m_pDemuxer;
+			return m_pDemuxer.lock();
 		}
 
 		virtual AVPacket* getAVPacket() const = 0;
 
 	private:
-		std::shared_ptr<IDRBaseDemuxer> m_pDemuxer = nullptr;
+		std::weak_ptr<IDRBaseDemuxer> m_pDemuxer;
 	};
 
 }

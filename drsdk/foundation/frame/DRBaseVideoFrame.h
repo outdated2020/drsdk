@@ -29,6 +29,14 @@ namespace drsdk {
 
 		virtual int64_t getPresentTime() = 0;
 
+		virtual int64_t getMediaTime() const {
+			return m_mediaTime;
+		}
+
+		virtual void setMediaTime(const int64_t mediaTime) {
+			m_mediaTime = mediaTime;
+		}
+
 		virtual DRPixelFormat getPixelFormat() const = 0;
 
 		virtual void updatePixelFormat(DRPixelFormat pixfmt) {
@@ -45,14 +53,12 @@ namespace drsdk {
 
 		virtual DRResult uploadHostMemoryToTexture(uint8_t* data) = 0;
 
-		//从GPU纹理下行到内存
-		virtual DRResult downLinkToMemory(std::shared_ptr<IDRVideoFrame> &pFrame) = 0;
-
 	public:
 		DRPixelFormat m_pixFmt = DRPIXFMT_NONE;
 		DRSizei m_frameSize{ 0,0 };
 		int64_t m_dts = 0;
 		int64_t m_pts = 0;
+		int64_t m_mediaTime = 0;
 
 		std::shared_ptr<IDRBaseAllocater> m_pAllocator = nullptr;
 	};
