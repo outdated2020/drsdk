@@ -3,7 +3,7 @@
 
 #include "DRBaseAllocator.h"
 #include "DRMessage.h"
-
+#include "DRPipelinePool.h"
 
 namespace drsdk {
 
@@ -25,6 +25,10 @@ namespace drsdk {
 			return flag | DRPIPELINE_FLAG_SEEK;
 		}
 
+		void setPipelineResource(std::shared_ptr<DRPipelineResource>& resource) {
+			m_pipelineResoure = resource;
+		}
+
 	public:
 		int64_t flag = 0;
 		int64_t msg = 0;
@@ -32,6 +36,7 @@ namespace drsdk {
 	private:
 		int64_t m_mediaTime = 0;
 		std::string m_url;
+		std::shared_ptr<DRPipelineResource> m_pipelineResoure;
 	};
 }
 
