@@ -52,6 +52,10 @@ namespace drsdk
 		virtual void start() override {
 			if (!m_thread.joinable()) {
 				m_thread = std::thread(&DRGLThread::block, this);
+#if WIN32
+				SetThreadPriority(m_thread.native_handle(), THREAD_PRIORITY_TIME_CRITICAL);
+				//pthread_setschedparam
+#endif
 			}
 
 			while (!m_bInitRenderContext) {

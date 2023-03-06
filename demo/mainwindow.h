@@ -19,6 +19,9 @@ private slots:
     void on_listWidgetItemDlk_triggered(QListWidgetItem* item);
 
 private:
+    void updateWaveForm();
+
+private:
     std::shared_ptr<drsdk::IDRPlayer> m_pPlayer = nullptr;
 
 private:

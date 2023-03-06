@@ -173,10 +173,7 @@ namespace drsdk
 
 		AVStream* stream = m_fmtCtx->streams[streamIndex];
 
-		
-		DRRational ret = { static_cast<int>(av_rescale_q(time, stream->time_base, {1, 1000000})), 1 };
-		DRLOGW("pts=%lld, {%lld, %lld}, pts=%lld", time, stream->time_base.num, stream->time_base.den, ret.num);
-		return ret;
+		return { static_cast<int>(av_rescale_q(time, stream->time_base, {1, 1000000})), 1 };
 	}
 
 	AVPacket* DRFFmpegDemuxer::getPacket(DRPacketType type)

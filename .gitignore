@@ -55,3 +55,4 @@ Makefile
 !thirdparty/libz/windows/lib/*
 !thirdparty/libpng/windows/bin/*
 !thirdparty/libpng/windows/lib/*
+!thirdparty/fftw/Windows/lib/*

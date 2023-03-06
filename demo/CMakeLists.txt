@@ -18,30 +18,34 @@ if(WIN32)
   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 endif()
 
-find_package(Qt5 COMPONENTS Widgets REQUIRED)
+find_package(Qt5 COMPONENTS Widgets PrintSupport REQUIRED)
+
+set(THIRDPARTY_ROOT_DIR ${PROJECT_SOURCE_DIR}/../thirdparty)
 
 include_directories(${PROJECT_BINARY_DIR}/../../drsdk/interface/inc)
+include_directories(${THIRDPARTY_ROOT_DIR}/qcustomplot)
 
 set(DEMO_SRC_FILES 
     mainwindow.ui
     mainwindow.cpp
     main.cpp
+    ${THIRDPARTY_ROOT_DIR}/qcustomplot/qcustomplot.cpp
 )
 
-set(THIRDPARTY_ROOT_DIR ${PROJECT_SOURCE_DIR}/../thirdparty)
 
 link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
+
 
 add_executable(demo ${DEMO_SRC_FILES})
 
 link_directories(${PROJECT_SOURCE_DIR}/../build/install/lib)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-    target_link_libraries(demo Qt5::Widgets drsdk ssl)
+    target_link_libraries(demo Qt5::Widgets Qt5::PrintSupport drsdk ssl)
 else()
-    target_link_libraries(demo Qt5::Widgets drsdk)
+    target_link_libraries(demo Qt5::Widgets Qt5::PrintSupport drsdk)
 endif()
 
 target_include_directories(demo PRIVATE "${CMAKE_BINARY_DIR}/demo_autogen/include_Debug")

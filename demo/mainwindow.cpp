@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include <QFileDialog>
+#include <cmath>
 #include "DRSDK.h"
 
 MainWindow::MainWindow(QWidget* parent) :
@@ -10,6 +11,8 @@ MainWindow::MainWindow(QWidget* parent) :
     ui->widget->setUpdatesEnabled(false);
 
     connect(ui->listWidget, SIGNAL(itemDoubleClicked(QListWidgetItem*)), this, SLOT(on_listWidgetItemDlk_triggered(QListWidgetItem*)));
+
+    updateWaveForm();
 }
 
 MainWindow::~MainWindow()
@@ -71,6 +74,30 @@ void MainWindow::on_listWidgetItemDlk_triggered(QListWidgetItem* item)
 	drsdk::DRRect<float> rect = {};
 	m_pPlayer->setPlaySource(item->text().toStdString().c_str(), rect);
 	m_pPlayer->play();
+}
+
+void MainWindow::updateWaveForm()
+{
+    ui->widget_2->addGraph();
+    ui->widget_2->graph(0)->setPen(QPen(Qt::blue));
+    ui->widget_2->graph(0)->setBrush(QColor(255, 255, 0));
+	ui->widget_2->xAxis->setLabel("x");
+	ui->widget_2->yAxis->setLabel("y");
+    ui->widget_2->xAxis->setRange(0, 2048);
+    ui->widget_2->yAxis->setRange(-1, 1);
+
+    QVector<double> dataX, dataY;
+
+    const float pi = std::acos(-1);
+
+    for (int i = 0; i < 2048; ++i) {
+        dataX.push_back(i);
+        dataY.push_back(std::cos(2 * i * 40 * pi / 48000));
+    }
+
+    ui->widget_2->graph(0)->setData(dataX, dataY);
+
+    ui->widget_2->replot();
 }
 
 void MainWindow::on_actionExit_triggered()
