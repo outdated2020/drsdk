@@ -33,7 +33,7 @@ namespace drsdk {
 
 		virtual DRResult stop() = 0;
 
-		virtual DRResult connectUnit(const std::string &unitName, std::shared_ptr<IDRBaseUnit>& downUnit) {
+		virtual DRResult connectUnit(const std::string &unitName, const std::shared_ptr<IDRBaseUnit>& downUnit) {
 			auto iter = m_downUnit.find(unitName);
 			if (iter != m_downUnit.end()) {
 				return DRR_UNIT_EXIST;
