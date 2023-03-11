@@ -1,4 +1,4 @@
-#include "DRWindowsAudioRender.h"
+﻿#include "DRWindowsAudioRender.h"
 #include "DRUtils.h"
 #include "DRAudioSampleAllocator.h"
 #include <chrono>

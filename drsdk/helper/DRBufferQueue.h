@@ -1,4 +1,4 @@
-#ifndef DRSDK_BUFFER_QUEUE
+Ôªø#ifndef DRSDK_BUFFER_QUEUE
 #define DRSDK_BUFFER_QUEUE
 
 #include <memory>
@@ -88,13 +88,28 @@ namespace drsdk
 				return DRR_OUTOF_MEMORY;
 			}
 
-			int nBytePerSample = bytePerSample(m_format);	//√ø∏ˆÕ®µ¿≤…—˘µ„µƒ¥Û–°
-			int bytePerChannel = (AudioChannelPlanar(m_format) ? sampleNum : sampleNum * m_nChannelNum) * nBytePerSample;	//√ø∏ˆ∆Ω√Êµƒ ˝æ›¡ø
+			int nBytePerSample = bytePerSample(m_format);	//ÊØè‰∏™ÈÄöÈÅìÈááÊ†∑ÁÇπÁöÑÂ§ßÂ∞è
+			bool isPlanar = AudioChannelPlanar(m_format);	//ÊòØÂê¶‰∏∫Âπ≥Èù¢ÁªìÊûÑ
 
-			for (int i = 0; i < m_buffers.size(); i++) {
-				void* buffer = m_buffers[i];
-				memcpy(static_cast<unsigned char*>(buffer) + m_nEnqueuqSize * nBytePerSample * m_nChannelNum, data[i], bytePerChannel);
+			if (isPlanar) {
+
 			}
+			else {
+				auto remainSizeToEnd = m_nChnCapacity - m_nEnqueuePos;
+				if (remainSizeToEnd > sampleNum) {
+					memcpy(reinterpret_cast<unsigned char*>(m_buffers[0]) + m_nEnqueuePos * nBytePerSample * m_nChannelNum,
+						data[0], sampleNum * nBytePerSample * m_nChannelNum);
+				}
+				else {
+					memcpy(reinterpret_cast<unsigned char*>(m_buffers[0]) + m_nEnqueuePos * nBytePerSample * m_nChannelNum,
+						data[0], remainSizeToEnd * nBytePerSample * m_nChannelNum);
+					memcpy(reinterpret_cast<unsigned char*>(m_buffers[0]),
+						static_cast<const unsigned char*>(data[0]) + remainSizeToEnd * nBytePerSample * m_nChannelNum,
+						(sampleNum - remainSizeToEnd) * nBytePerSample * m_nChannelNum);
+				}
+			}
+
+			m_nEnqueuePos = (m_nEnqueuePos + sampleNum) % m_nChnCapacity;
 
 			m_nEnqueuqSize += sampleNum;
 
@@ -110,14 +125,25 @@ namespace drsdk
 			bool bPlanar = AudioChannelPlanar(m_format);
 			int plannarSampleNum = bPlanar ? sampleNum : sampleNum * m_nChannelNum;
 				
-			int remainSize = bPlanar ? (m_nEnqueuqSize - sampleNum) : (m_nEnqueuqSize - sampleNum) * m_nChannelNum;
+			if (bPlanar) {
 
-			for (int i = 0; i < m_buffers.size(); ++i) {
-				void* buffer = m_buffers[i];
-				memcpy(data[i], static_cast<unsigned char*>(buffer), singleSampleByte * plannarSampleNum);
-
-				memmove(static_cast<unsigned char*>(buffer), static_cast<unsigned char*>(buffer) + plannarSampleNum * singleSampleByte, remainSize * singleSampleByte);
 			}
+			else {
+				if (m_nDequeuePos + sampleNum < m_nChnCapacity) {
+					memcpy(reinterpret_cast<unsigned char*>(data[0]), 
+						static_cast<const unsigned char*>(m_buffers[0]) + m_nDequeuePos * singleSampleByte * m_nChannelNum,
+						sampleNum * singleSampleByte * m_nChannelNum);
+				}
+				else {
+					memcpy(reinterpret_cast<unsigned char*>(data[0]),
+						static_cast<const unsigned char*>(m_buffers[0]) + m_nDequeuePos * singleSampleByte * m_nChannelNum,
+						(m_nChnCapacity - m_nDequeuePos) * singleSampleByte * m_nChannelNum);
+					memcpy(reinterpret_cast<unsigned char*>(data[0]) + (m_nChnCapacity - m_nDequeuePos) * singleSampleByte * m_nChannelNum,
+						static_cast<const unsigned char*>(m_buffers[0]), (sampleNum - m_nChnCapacity + m_nDequeuePos) * singleSampleByte * m_nChannelNum);
+				}
+			}
+
+			m_nDequeuePos = (m_nDequeuePos + sampleNum) % m_nChnCapacity;
 
 			m_nEnqueuqSize -= sampleNum;
 
@@ -146,6 +172,8 @@ namespace drsdk
 		std::vector<void*> m_buffers;
 		int64_t m_nChnCapacity = 0;
 		int64_t m_nEnqueuqSize = 0;
+		int64_t m_nDequeuePos = 0;
+		int64_t m_nEnqueuePos = 0;
 		int m_nChannelNum = 0;
 		DRAudioSampleFormat m_format = DRAUDIO_SAMPLE_NONE;
 	};
