@@ -63,24 +63,6 @@ namespace drsdk
 			}
 		}
 
-		virtual void block() {
-			this->initThreadContext();
-
-			std::unique_lock<std::mutex> lck(m_threadMtx);
-			while (!m_bStop) {
-				m_cv.wait(lck);
-
-				while (m_taskQueue.size()) {
-					m_taskMtx.lock();
-					auto drTask = m_taskQueue.front();
-					m_taskQueue.pop();
-					m_taskMtx.unlock();
-					drTask.task(drTask.arg);
-					//m_glContext->swapBuffer();
-				}
-			}
-		}
-
 		virtual void stop() override {
 			m_bStop = true;
 			m_cv.notify_all();

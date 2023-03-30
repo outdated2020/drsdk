@@ -5,7 +5,7 @@
 
 namespace drsdk
 {
-	DRAudioReaderUnit::DRAudioReaderUnit()
+	DRAudioReaderUnit::DRAudioReaderUnit(std::shared_ptr<DRGraphContext> graphContext): IDRBaseUnit(graphContext)
 	{
 	}
 	DRAudioReaderUnit::~DRAudioReaderUnit()

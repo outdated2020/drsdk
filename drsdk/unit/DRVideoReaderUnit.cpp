@@ -4,7 +4,7 @@
 
 using namespace drsdk;
 
-DRVideoReaderUnit::DRVideoReaderUnit()
+DRVideoReaderUnit::DRVideoReaderUnit(std::shared_ptr<DRGraphContext> graphContext) : IDRBaseUnit(graphContext)
 {
 }
 

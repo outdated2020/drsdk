@@ -32,12 +32,16 @@ DRGraph::~DRGraph()
 DRResult DRGraph::createUnits(const DRUnitConfig& config)
 {
     m_hWin = config.hWnd;
+	DRGraphContextInitParam param;
+	param.hWnd = m_hWin;
+	param.parentGraph = this;
+	m_pContext = std::make_shared<DRGraphContext>(param);
 
     //make shared unit
-    std::shared_ptr<DRVideoReaderUnit> videoReaderUnit = std::make_shared<DRVideoReaderUnit>();
+    std::shared_ptr<DRVideoReaderUnit> videoReaderUnit = std::make_shared<DRVideoReaderUnit>(m_pContext);
     videoReaderUnit->init();
 
-    auto videoRenderUnit = std::make_shared<DRRenderUnit>();
+    auto videoRenderUnit = std::make_shared<DRRenderUnit>(m_pContext);
     videoRenderUnit->init();
 
     //connect unit
@@ -48,10 +52,10 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     m_videoGPUUnits.insert_or_assign(videoRenderUnitName, std::move(videoRenderUnit));
 
     //alloc audio unit
-	auto audioReaderUnit = std::make_shared<DRAudioReaderUnit>();
+	auto audioReaderUnit = std::make_shared<DRAudioReaderUnit>(m_pContext);
 	audioReaderUnit->init();
 
-	auto audioRenderUnit = std::make_shared<DRAudioRenderUnit>();
+	auto audioRenderUnit = std::make_shared<DRAudioRenderUnit>(m_pContext);
 	audioRenderUnit->init();
 
     audioReaderUnit->connectUnit(audioRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(audioRenderUnit));
@@ -80,11 +84,6 @@ DRResult drsdk::DRGraph::enableHWDecoder(bool bEnable)
 
 DRResult DRGraph::ready()
 {
-    DRGraphContextInitParam param;
-    param.hWnd = m_hWin;
-    param.parentGraph = this;
-    m_pContext = std::make_shared<DRGraphContext>(param);
-
     setCommand();
 
     setState(DRGRAPH_READY);

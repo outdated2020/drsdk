@@ -9,7 +9,7 @@
 
 namespace drsdk
 {
-	DRRenderUnit::DRRenderUnit()
+	DRRenderUnit::DRRenderUnit(std::shared_ptr<DRGraphContext> graphContext) : IDRBaseUnit(graphContext)
 	{
 	}
 	DRRenderUnit::~DRRenderUnit()
@@ -48,15 +48,12 @@ namespace drsdk
 
 		m_pDisplayRender->renderTexture(resultFrame, nullptr, videoPipeline->pcontext->getVideoFrameAllocater(true));
 
-		auto renderTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+		auto currentTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 
 		if (m_lastFrameDisplayTime != -1) {
-			auto sleepTime = std::chrono::microseconds(resultFrame->getMediaTime() - m_lastFrameMediaTime - (renderTime - m_lastFrameDisplayTime) - (m_lastFrameDisplayTime - m_lastFrameReadyTime));
-			DRLOGW("media duration=%lld, duration=%lld, sleepTime=%lld", resultFrame->getMediaTime() - m_lastFrameMediaTime, renderTime - m_lastFrameDisplayTime, sleepTime.count());
+			auto sleepTime = std::chrono::microseconds(resultFrame->getMediaTime() - (currentTime - m_nBeginDisplayTime));
 			std::this_thread::sleep_for(sleepTime);
 		}
-
-		m_lastFrameReadyTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 
 		videoPipeline->pcontext->getGLContext()->swapBuffer();
 
@@ -64,10 +61,12 @@ namespace drsdk
 
 		m_lastFrameDisplayTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 
-		m_lastFrameMediaTime = resultFrame->getMediaTime();
+		if (m_nBeginDisplayTime == -1) {
+			m_nBeginDisplayTime = m_lastFrameDisplayTime;
+		}
 
-		m_lastFrameRenderTime = renderTime;
-		
+		m_mediaTime = resultFrame->getMediaTime();
+
 
 		return DRResult();
 	}

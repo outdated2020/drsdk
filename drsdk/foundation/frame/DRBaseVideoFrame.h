@@ -51,14 +51,23 @@ namespace drsdk {
 			return m_frameSize;
 		}
 
+		void setFrameIndex(int64_t frameIndex) {
+			m_frameIndex = frameIndex;
+		}
+
+		int64_t getFrameIndex() const {
+			return m_frameIndex;
+		}
+
 		virtual DRResult uploadHostMemoryToTexture(uint8_t* data) = 0;
 
-	public:
+	protected:
 		DRPixelFormat m_pixFmt = DRPIXFMT_NONE;
 		DRSizei m_frameSize{ 0,0 };
 		int64_t m_dts = 0;
 		int64_t m_pts = 0;
 		int64_t m_mediaTime = 0;
+		int64_t m_frameIndex = 0;
 
 		std::shared_ptr<IDRBaseAllocater> m_pAllocator = nullptr;
 	};

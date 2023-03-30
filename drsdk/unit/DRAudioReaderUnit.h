@@ -9,7 +9,7 @@ namespace drsdk
 	class DRAudioReaderUnit : public IDRBaseUnit
 	{
 	public:
-		DRAudioReaderUnit();
+		DRAudioReaderUnit(std::shared_ptr<DRGraphContext> graphContext);
 
 		~DRAudioReaderUnit();
 

@@ -8,6 +8,7 @@
 #include "DRBaseSampleAllocator.h"
 #include "DRMessage.h"
 #include "DROpenGLContext.h"
+#include "DRBufferQueue.h"
 
 namespace drsdk
 {
@@ -48,6 +49,8 @@ namespace drsdk
 		std::shared_ptr<IDRBaseSampleAllocator> getAudioSampleAllocater();
 
 		void postMessage(const DRMessage& msg);
+
+		void postSyncMessage(const DRMessage& msg);
 
 		std::shared_ptr<DROpenGLContext> getGLContext() const;
 

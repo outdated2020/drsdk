@@ -9,7 +9,7 @@ namespace drsdk
 	class DRVideoReaderUnit : public IDRBaseUnit
 	{
 	public:
-		DRVideoReaderUnit();
+		DRVideoReaderUnit(std::shared_ptr<DRGraphContext> graphContext);
 		~DRVideoReaderUnit();
 
 		virtual DRResult init() override;

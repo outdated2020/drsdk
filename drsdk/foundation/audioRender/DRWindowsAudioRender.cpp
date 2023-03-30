@@ -7,13 +7,6 @@ extern "C" {
 #include "libavutil/opt.h"
 }
 
-void copyPlanarSamples(float* dst, float** src, int offset, int sampleNum) {
-	for (int i = 0; i < sampleNum; ++i) {
-		*(dst + i * 2) = *(src[0] + offset + i);
-		*(dst + i * 2 + 1) = *(src[1] + offset + i);
-	}
-}
-
 namespace drsdk
 {
 	DRWASAPINotify::DRWASAPINotify(DRWindowsAudioRender)
@@ -163,7 +156,6 @@ namespace drsdk
 			srcSample->getSampleData(sampleData);
 			m_resampleQueue->enqueueBuffer((const void**)(sampleData.data), srcSample->getSampleNum());
 			
-
 			return DRR_OK;
 		}
 

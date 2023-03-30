@@ -7,7 +7,7 @@
 namespace drsdk {
 	class DRAudioRenderUnit : public IDRBaseUnit {
 	public:
-		DRAudioRenderUnit();
+		DRAudioRenderUnit(std::shared_ptr<DRGraphContext> graphContext);
 
 		virtual ~DRAudioRenderUnit();
 

@@ -8,7 +8,6 @@
 #include "DRBasePipeline.h"
 #include "DRMessage.h"
 
-
 namespace drsdk {
 
 	enum DRUnitType {
@@ -17,10 +16,11 @@ namespace drsdk {
 		UNIT_OUTPUT,
 	};
 
+	class DRGraphContext;
 	class IDRBaseUnit
 	{
 	public:
-		IDRBaseUnit() {};
+		IDRBaseUnit(std::shared_ptr<DRGraphContext> graphContext) : m_graphContext(graphContext){};
 		virtual ~IDRBaseUnit() {};
 
 		virtual DRResult init() = 0;
@@ -76,6 +76,7 @@ namespace drsdk {
 		std::map<std::string, std::shared_ptr<IDRBaseUnit>> m_downUnit;
 		std::string m_uuid;
 		DRUnitType m_unitType;
+		std::weak_ptr<DRGraphContext> m_graphContext;
 	};
 }
 

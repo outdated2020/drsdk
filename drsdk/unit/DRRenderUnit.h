@@ -9,7 +9,7 @@ namespace drsdk
 	class DRRenderUnit : public IDRBaseUnit
 	{
 	public:
-		DRRenderUnit();
+		DRRenderUnit(std::shared_ptr<DRGraphContext> graphContext);
 		~DRRenderUnit();
 		// Í¨¹ý IDRBaseUnit ¼Ì³Ð
 		virtual DRResult init() override;
@@ -21,10 +21,9 @@ namespace drsdk
 		std::shared_ptr<IDRBaseVideoRender> m_pRender;
 		std::shared_ptr<IDRBaseVideoRender> m_pDisplayRender;
 
-		int64_t m_lastFrameReadyTime = -1;
-		int64_t m_lastFrameRenderTime = -1;
+		int64_t m_nBeginDisplayTime = -1;
 		int64_t m_lastFrameDisplayTime = -1;
-		int64_t m_lastFrameMediaTime = -1;
+		int64_t m_mediaTime = -1;
 	};
 }
 

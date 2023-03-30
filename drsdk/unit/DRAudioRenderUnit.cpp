@@ -4,8 +4,7 @@
 #include "DRUtils.h"
 
 namespace drsdk {
-	DRAudioRenderUnit::DRAudioRenderUnit()
-		: IDRBaseUnit()
+	DRAudioRenderUnit::DRAudioRenderUnit(std::shared_ptr<DRGraphContext> graphContext) : IDRBaseUnit(graphContext)
 	{
 	}
 

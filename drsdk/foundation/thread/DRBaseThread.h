@@ -11,10 +11,19 @@
 
 namespace drsdk
 {
+	enum class TaskPriority {
+		TaskPriority_Normal	= 0,
+		TaskPriority_High	= 1,
+	};
+
 	struct DRThreadTask
 	{
 		std::function<void(std::any)> task;
 		std::any arg;
+		TaskPriority priority = TaskPriority::TaskPriority_Normal;
+		friend bool operator< (DRThreadTask const& ta, DRThreadTask const& tb) {
+			return ta.priority < tb.priority;
+		}
 	};
 
 	struct IDRBaseThreadInitParam 
@@ -39,9 +48,9 @@ namespace drsdk
 			while (!m_bStop) {
 				m_cv.wait(lck);
 
-				while (m_taskQueue.size()) {
+				while (!m_taskQueue.empty()) {
 					m_taskMtx.lock();
-					auto drTask = m_taskQueue.front();
+					auto drTask = m_taskQueue.top();
 					m_taskQueue.pop();
 					m_taskMtx.unlock();
 					drTask.task(drTask.arg);
@@ -62,20 +71,32 @@ namespace drsdk
 		}
 
 		virtual void runSync(std::any arg, std::function<void(std::any)> task) {
+			auto block = [&](std::any) {
+				task(arg);
+				m_syncCv.notify_one();
+			};
 
+			m_taskMtx.lock();
+
+			std::unique_lock<std::mutex> lk(m_syncMtx);
+			m_taskQueue.push(DRThreadTask{ block, nullptr, TaskPriority::TaskPriority_High });
+			m_taskMtx.unlock();
+
+			m_syncCv.wait(lk);
 		}
 
 		virtual void stop() = 0;
 
 	protected:
 		
-		std::queue<DRThreadTask> m_taskQueue;
+		std::priority_queue<DRThreadTask> m_taskQueue;
 		std::mutex m_taskMtx;
 		std::condition_variable m_cv;
 		std::mutex m_threadMtx;
 		std::mutex m_syncMtx;
 		std::atomic_bool m_bStop{ false };
 		std::string m_thredName;
+		std::condition_variable m_syncCv;
 	};
 }
 
