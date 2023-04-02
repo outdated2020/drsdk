@@ -28,6 +28,7 @@ else()
 	if (MSVC_VERSION VERSION_LESS ${MSVC_COMPLIER_LESS_VERSION})
 		message(FATAL_ERROR "need compiler version required ${MSVC_COMPLIER_LESS_VERSION} or later, cur:" ${MSVC_VERSION})
 	endif() 
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /Wall")
 endif()
 set(CMAKE_CXX_STANDARD 17)
 
