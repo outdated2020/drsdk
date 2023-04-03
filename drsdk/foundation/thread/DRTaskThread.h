@@ -22,7 +22,7 @@ namespace drsdk
 	
 		virtual void initThreadContext() override
 		{
-			
+			tracy::SetThreadName("Task Thread");
 		}
 		
 		virtual void start() {

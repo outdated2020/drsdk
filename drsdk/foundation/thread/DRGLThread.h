@@ -36,6 +36,8 @@ namespace drsdk
 		};
 
 		virtual void initThreadContext() {
+			tracy::SetThreadName("GL Render Thread");
+			
 			m_glContext->createGLContext();
 			m_glContext->makeCurrentGLContext();
 			m_glContext->loadGLInterface();

@@ -5,6 +5,7 @@
 #include "glad/glad.h"
 #include <chrono>
 #include <thread>
+#include "tracy/Tracy.hpp"
 
 using namespace drsdk;
 
@@ -76,6 +77,8 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::renderTexture(const std::shared_ptr
 													 const std::shared_ptr<IDRVideoFrame>& texture, 
 													 const std::shared_ptr<IDRBaseAllocater>& glAllocater)
 {
+	ZoneScopedN("RenderToRgba");
+
 	auto fmt = frame->getPixelFormat();
 
 	switch (fmt)

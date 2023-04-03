@@ -1,6 +1,7 @@
 #include "DRVideoReaderUnit.h"
 #include "DRVideoPipeline.h"
 #include "DRStreamReader.h"
+#include "tracy/Tracy.hpp"
 
 using namespace drsdk;
 
@@ -19,6 +20,8 @@ DRResult DRVideoReaderUnit::init()
 
 DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
 {
+	ZoneScopedN("Reader");
+
 	if (!pipeline) {
 		return DRR_INVALID_PARAM;
 	}

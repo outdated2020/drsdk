@@ -28,7 +28,7 @@ else()
 	if (MSVC_VERSION VERSION_LESS ${MSVC_COMPLIER_LESS_VERSION})
 		message(FATAL_ERROR "need compiler version required ${MSVC_COMPLIER_LESS_VERSION} or later, cur:" ${MSVC_VERSION})
 	endif() 
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /Wall")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /Wall /DNOMINMAX")
 endif()
 set(CMAKE_CXX_STANDARD 17)
 
@@ -56,6 +56,11 @@ endif()
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 option(DRSDK_EXPORT "drsdk export" ON)
+option(ENABLE_TRACY "enable tracy profiler" ON)
+
+if(${ENABLE_TRACY})
+    add_definitions(-DTRACY_ENABLE)
+endif()
 
 include_directories(interface)
 include_directories(interface/inc)
@@ -86,6 +91,9 @@ include_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/glad/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/include)
+if(${ENABLE_TRACY})
+    include_directories(${THIRDPARTY_ROOT_DIR}/tracy/${CMAKE_SYSTEM_NAME}/include)
+endif()
 
 set(LIBZ_LIBRARY_NAME zlib)
 set(LIBPNG_LIBRARY_NAME libpng16)
@@ -105,6 +113,9 @@ endif()
 link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
+if(${ENABLE_TRACY})
+    link_directories(${THIRDPARTY_ROOT_DIR}/tracy/${CMAKE_SYSTEM_NAME}/lib/${CMAKE_BUILD_TYPE})
+endif()
 
 set(DRSDK_GLAD_SRC 
     ${THIRDPARTY_ROOT_DIR}/glad/src/glad.c
@@ -257,13 +268,14 @@ add_library(drsdk SHARED
     ${VERSIONINFO_RC})
 
 
-target_link_libraries(drsdk avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
-target_link_libraries(drsdk ${LIBZ_LIBRARY_NAME})
-target_link_libraries(drsdk ${LIBPNG_LIBRARY_NAME})
+target_link_libraries(drsdk PRIVATE avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
+target_link_libraries(drsdk PRIVATE ${LIBZ_LIBRARY_NAME})
+target_link_libraries(drsdk PRIVATE ${LIBPNG_LIBRARY_NAME})
+target_link_libraries(drsdk PRIVATE TracyClient)
 
 if(WIN32)
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
-target_link_libraries(drsdk Ws2_32.lib mmdevapi.lib winmm.lib uuid.lib)
+target_link_libraries(drsdk PRIVATE Ws2_32.lib mmdevapi.lib winmm.lib uuid.lib)
 endif()
 
 add_custom_command(

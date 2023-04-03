@@ -37,11 +37,6 @@ set(DEMO_SRC_FILES
 )
 
 
-link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
-link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
-link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
-
-
 add_executable(demo ${DEMO_SRC_FILES})
 
 link_directories(${PROJECT_SOURCE_DIR}/../build/install/lib)

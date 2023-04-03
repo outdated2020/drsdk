@@ -8,6 +8,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <any>
+#include "tracy/Tracy.hpp"
 
 namespace drsdk
 {

@@ -7,6 +7,8 @@
 #include "DROpenGLRGBARender.h"
 #include "DRLog.h"
 
+#include "tracy/Tracy.hpp"
+
 namespace drsdk
 {
 	DRRenderUnit::DRRenderUnit(std::shared_ptr<DRGraphContext> graphContext) : IDRBaseUnit(graphContext)
@@ -22,6 +24,8 @@ namespace drsdk
 
 	DRResult DRRenderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
 	{
+		ZoneScopedN("render");
+
 		auto videoPipeline = std::dynamic_pointer_cast<DRVideoPipeline>(pipeline);
 
 		if (videoPipeline && !videoPipeline->frame) {
