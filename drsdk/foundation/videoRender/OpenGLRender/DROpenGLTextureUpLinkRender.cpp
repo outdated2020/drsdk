@@ -9,32 +9,13 @@
 
 using namespace drsdk;
 
-static GLfloat ver[] = {
-	-1.0f,-1.0f,
-	1.0f,-1.0f,
-	-1.0f, 1.0f,
-	1.0f,1.0f
-};
-
-//²ÄÖÊ
-//static GLfloat tex[] = {
-//	0.0f, 1.0f,
-//	1.0f, 1.0f,
-//	0.0f, 0.0f,
-//	1.0f, 0.0f
+//float vertices[] = {
+//	// positions    // texture coords
+//	 -1.0f, -1.0f, 0.0f,  0.0f, 1.0f, // top right
+//	 1.0f, -1.0f, 0.0f, 1.0f, 1.0f, // bottom right
+//	-1.0f, 1.0f, 0.0f, 0.0f, 0.0f, // bottom left
+//	1.0f,  1.0f, 0.0f, 1.0f, 0.0f  // top left 
 //};
-
-float vertices[] = {
-	// positions    // texture coords
-	 -1.0f, -1.0f,   0.0f, 1.0f, // top right
-	 1.0f, -1.0f,   1.0f, 1.0f, // bottom right
-	-1.0f, 1.0f,   0.0f, 0.0f, // bottom left
-	1.0f,  1.0f,   1.0f, 0.0f  // top left 
-	// - 0.5f, -0.5f,   0.0f, 1.0f, // top right
-	// 0.5f, -0.5f,   1.0f, 1.0f, // bottom right
-	//-0.5f, 0.5f,   0.0f, 0.0f, // bottom left
-	//0.5f,  0.5f,   1.0f, 0.0f  // top left 
-};
 
 DROpenGLTextureUpLinkRender::DROpenGLTextureUpLinkRender() : IDRBaseVideoRender()
 {
@@ -58,14 +39,15 @@ DRResult DROpenGLTextureUpLinkRender::init()
 		glBindVertexArray(m_VAO);
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+		glBufferData(GL_ARRAY_BUFFER, sizeof(m_vertexData), &m_vertexData, GL_DYNAMIC_DRAW);
 
 		// position attribute
-		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
 		glEnableVertexAttribArray(0);
 
 		// texture coord attribute
-		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
 		glEnableVertexAttribArray(1);
 	}
 
@@ -147,23 +129,29 @@ DRResult drsdk::DROpenGLTextureUpLinkRender::uplinkYuv420Frame(const std::shared
 	DRImageBuffer buffer;
 	frame->getImageBuffer(buffer);
 	std::shared_ptr<DROpenGLVideoFrame> tex_y = nullptr, tex_u = nullptr, tex_v = nullptr;
-	tex_y = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size, buffer.data[0]));
-	tex_u = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size / 2, buffer.data[1]));
-	tex_v = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, size / 2, buffer.data[2]));
+	tex_y = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, {buffer.pitch[0], size.nHeight}, buffer.data[0]));
+	tex_u = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, { buffer.pitch[1], size.nHeight / 2 }, buffer.data[1]));
+	tex_v = std::dynamic_pointer_cast<DROpenGLVideoFrame>(glAllocater->allocVideoFrameBuffer(DRPixelFormat::DRPIXFMT_RED, { buffer.pitch[2], size.nHeight / 2 }, buffer.data[2]));
+
+	if (true || buffer.pitch[0] != size.nWidth) {
+		m_vertexData.setCropData(1.0f, 0.0f, 0.0f, 1.0f * size.nWidth / buffer.pitch[0]);
+		glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(m_vertexData), &m_vertexData, GL_STATIC_DRAW);
+	}
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, tex_y->getTextureId());
-	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth, size.nHeight, GL_RED, GL_UNSIGNED_BYTE, buffer.data[0]);
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, buffer.pitch[0], size.nHeight, GL_RED, GL_UNSIGNED_BYTE, buffer.data[0]);
 	shader->setInt("tex_y", 0);
 
 	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_2D, tex_u->getTextureId());
-	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth / 2, size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[1]);
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, buffer.pitch[1], size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[1]);
 	shader->setInt("tex_u", 1);
 
 	glActiveTexture(GL_TEXTURE2);
 	glBindTexture(GL_TEXTURE_2D, tex_v->getTextureId());
-	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.nWidth / 2, size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[2]);
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, buffer.pitch[2], size.nHeight / 2, GL_RED, GL_UNSIGNED_BYTE, buffer.data[2]);
 	shader->setInt("tex_v", 2);
 
 	//m_shader.use();

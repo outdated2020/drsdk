@@ -42,6 +42,7 @@ namespace drsdk
 	private:
 		//DROpenGLShader m_shader;
 		unsigned int m_VBO = 0, m_VAO = 0;
+		DRVertexData m_vertexData;
 	};
 }
 

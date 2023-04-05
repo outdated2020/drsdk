@@ -255,7 +255,7 @@ namespace drsdk
 			return false;
 		}
 
-		av_opt_set_int(m_pSwrCtx, "in_channel_layout", AV_CH_LAYOUT_STEREO, 0);
+		av_opt_set_int(m_pSwrCtx, "in_channel_layout", sampleLayout, 0);
 		av_opt_set_int(m_pSwrCtx, "in_sample_rate", sampleRate, 0);
 		av_opt_set_sample_fmt(m_pSwrCtx, "in_sample_fmt", convertFromDRAudioSampleFmt(format), 0);
 

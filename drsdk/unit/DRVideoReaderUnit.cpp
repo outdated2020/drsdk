@@ -20,7 +20,7 @@ DRResult DRVideoReaderUnit::init()
 
 DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
 {
-	ZoneScopedN("Reader");
+	ZoneScopedN(__FUNCSIG__);
 
 	if (!pipeline) {
 		return DRR_INVALID_PARAM;
