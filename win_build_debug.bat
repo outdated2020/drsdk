@@ -1,1 +1,2 @@
 cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=C:\Qt\6.2.4\msvc2019_64 -S ./
+"C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\MSBuild\Current\Bin\amd64\msbuild" build/drsdk-project.sln /p:Configuration=Debug /p:Platform=x64 /t:Rebuild /m
