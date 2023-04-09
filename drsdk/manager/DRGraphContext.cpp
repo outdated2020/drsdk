@@ -7,6 +7,8 @@
 #include "DRGraph.h"
 #include "DROpenGLContext.h"
 #include "DRAudioSampleAllocator.h"
+#include "DRLog.h"
+#include "DRMsgDef.h"
 
 #define SAFE_STOP_AND_DELETE(X) if(X){X->stop(); X = nullptr;}
 #define  SAFE_DELETE(X) if(X){X = nullptr;}
@@ -117,28 +119,28 @@ namespace drsdk
 		return isTexAllocater ? m_pVideoFrameTexAllocater : m_pVideoFrameMemAllocater;
 	}
 
-	void DRGraphContext::postMessage(const DRMessage& msg)
+	void DRGraphContext::postMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
 		if (m_pTaskThread) {
-			m_pTaskThread->runAsync(msg, [this](std::any args) {
+			m_pTaskThread->runAsync(std::make_pair(type, msg), [this](std::any args) {
 				if (args.has_value()) {
-					auto msg = std::any_cast<const DRMessage&>(args);
-					processMessage(msg);
+					auto msgPair = std::any_cast<std::pair<DRMessageType, std::shared_ptr<DRMsgBaseCbInfo>>>(args);
+					processMessage(msgPair.first, msgPair.second);
 				}
 				});
 		}
 	}
 
-	void DRGraphContext::processMessage(const DRMessage& msg)
+	void DRGraphContext::processMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
-		using msgCallback = void (DRGraphContext::*)(const DRMessage& msg);
+		using msgCallback = void (DRGraphContext::*)(std::shared_ptr<DRMsgBaseCbInfo>);
 		
 		static std::map<DRMessageType, msgCallback> msgMap = { 
 			{DR_MSG_INFO, &DRGraphContext::_infoGraph},
 			{DR_MSG_ERROR, &DRGraphContext::_errorGraph},
 			{DR_MSG_NOTIFY, &DRGraphContext::_notifyGraph} };
 
-		auto iter = msgMap.find(msg.type);
+		auto iter = msgMap.find(type);
 		if (iter != msgMap.end()) {
 			(this->*(iter->second))(msg);
 		}
@@ -154,18 +156,32 @@ namespace drsdk
 		return m_glContext;
 	}
 
-	void DRGraphContext::_infoGraph(const DRMessage& msg)
+	void DRGraphContext::addListener(std::shared_ptr<IDRListener> listener)
 	{
-		if (msg.title == "DR_MSG_STREAM_EOF") {
+		m_listeners.push_back(listener);
+	}
+
+	void DRGraphContext::_infoGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)
+	{
+		if (msg->type == DRMsgCbType::DRMsgCbType_VideoEof) {
 			m_pCurrentGraph->stop();
+		}
+
+		if (msg->type == DRMsgCbType::DRMsgCbType_VideoDisplay) {
+			auto displayMsg = std::reinterpret_pointer_cast<DRMsgVideoDisplayCbInfo>(msg);
+			DRLOGI("display time: %lld", displayMsg->mediaTime);
+		}
+
+		for (auto listener : m_listeners) {
+			listener->onInfo(msg);
 		}
 	}
 
-	void DRGraphContext::_errorGraph(const DRMessage& msg)
+	void DRGraphContext::_errorGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
 	}
 
-	void DRGraphContext::_notifyGraph(const DRMessage& msg)
+	void DRGraphContext::_notifyGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
 	}
 

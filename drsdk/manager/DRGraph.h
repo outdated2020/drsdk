@@ -67,6 +67,8 @@ namespace drsdk
 
 		virtual DRResult stop();
 
+		virtual void addListener(std::shared_ptr<IDRListener>& listener);
+
 	private:
 		DRResult setCommand();
 

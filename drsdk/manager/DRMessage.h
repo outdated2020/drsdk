@@ -17,13 +17,4 @@ enum DRMessageType {
 	DR_MSG_NOTIFY,
 };
 
-struct DRMessage {
-	DRMessageType type;
-	std::string title;
-	std::vector<int64_t> intParam;
-	std::vector<float> floatParam;
-	std::vector<std::string> stringParam;
-	std::any argAny;
-};
-
 #endif // !DR_MESSAGE

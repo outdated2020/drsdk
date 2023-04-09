@@ -12,10 +12,10 @@ namespace drsdk {
 		return DRR_OK;
 	}
 
-	DRResult DRVideoThreadConvertUnit::postMessage(const DRMessage& msg)
-	{
-		return DRR_OK;
-	}
+	//DRResult DRVideoThreadConvertUnit::postMessage(const DRMessage& msg)
+	//{
+	//	return DRR_OK;
+	//}
 
 	DRResult DRVideoThreadConvertUnit::run()
 	{

@@ -9,11 +9,13 @@
 #include "DRAudioPipeline.h"
 #include "DRAudioReaderUnit.h"
 #include "DRAudioRenderUnit.h"
+#include "DRAudioFreqCalcUnit.h"
 
 const std::string videoReaderUnitName = "video reader unit";
 const std::string videoRenderUnitName = "vidoe render unit";
 const std::string audioReaderUnitName = "audio reader unit";
 const std::string audioRenderUnitName = "audio render unit";
+const std::string audioFreqCalcUnitName = "audio freq calc unit";
 
 using namespace drsdk;
 
@@ -60,8 +62,14 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
 
     audioReaderUnit->connectUnit(audioRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(audioRenderUnit));
 
+    std::shared_ptr<IDRBaseUnit> audioFreqCalcUnit = std::make_shared<DRAudioFreqCalcUnit>(m_pContext);
+    audioFreqCalcUnit->init();
+
+    audioRenderUnit->connectUnit(audioFreqCalcUnitName, audioFreqCalcUnit);
+
 	m_audioUnits[audioReaderUnitName] = std::move(audioReaderUnit);
 	m_audioUnits[audioRenderUnitName] = std::move(audioRenderUnit);
+    m_audioUnits[audioFreqCalcUnitName] = std::move(audioFreqCalcUnit);
 
     return DRR_OK;
 }
@@ -136,6 +144,11 @@ DRResult DRGraph::stop()
     setState(DRGRAPH_STOP);
 
     return DRResult();
+}
+
+void DRGraph::addListener(std::shared_ptr<IDRListener>& listener)
+{
+    m_pContext->addListener(listener);
 }
 
 DRResult DRGraph::setCommand()

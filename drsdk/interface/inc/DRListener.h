@@ -2,6 +2,7 @@
 #define DRSDK_LISTENER_H
 
 #include <string>
+#include "DRMsgDef.h"
 
 namespace drsdk
 {
@@ -10,7 +11,7 @@ namespace drsdk
 		IDRListener() {};
 		virtual ~IDRListener() {};
 
-		virtual void onInfo(std::string what, int64_t param1 = 0, int64_t param2 = 0, int64_t param3 = 0) = 0;
+		virtual void onInfo(std::shared_ptr<DRMsgBaseCbInfo> cbInfo) = 0;
 		virtual void onError() = 0;
 	};
 }

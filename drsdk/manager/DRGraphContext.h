@@ -9,6 +9,7 @@
 #include "DRMessage.h"
 #include "DROpenGLContext.h"
 #include "DRBufferQueue.h"
+#include "DRListener.h"
 
 namespace drsdk
 {
@@ -48,20 +49,22 @@ namespace drsdk
 
 		std::shared_ptr<IDRBaseSampleAllocator> getAudioSampleAllocater();
 
-		void postMessage(const DRMessage& msg);
+		void postMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg);
 
-		void postSyncMessage(const DRMessage& msg);
+		void postSyncMessage(const DRMsgBaseCbInfo& msg);
 
 		std::shared_ptr<DROpenGLContext> getGLContext() const;
 
+		void addListener(std::shared_ptr<IDRListener> listener);
+
 	private:
-		void processMessage(const DRMessage& msg);
+		void processMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg);
 
-		void _infoGraph(const DRMessage& msg);
+		void _infoGraph(std::shared_ptr<DRMsgBaseCbInfo> msg);
 
-		void _errorGraph(const DRMessage& msg);
+		void _errorGraph(std::shared_ptr<DRMsgBaseCbInfo> msg);
 
-		void _notifyGraph(const DRMessage& msg);
+		void _notifyGraph(std::shared_ptr<DRMsgBaseCbInfo> msg);
 
 	private:
 		std::shared_ptr<IDRBaseThread> m_pTaskThread = nullptr;
@@ -73,6 +76,7 @@ namespace drsdk
 		std::atomic_bool m_bStop = { false };
 		DRGraph* m_pCurrentGraph = nullptr;
 		std::shared_ptr<DROpenGLContext> m_glContext = nullptr;
+		std::list<std::shared_ptr<IDRListener>> m_listeners;
 	};
 }
 

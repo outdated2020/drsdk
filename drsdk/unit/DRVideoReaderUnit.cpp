@@ -42,20 +42,20 @@ DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> p
 		videoPipeline->frame = frame;
 	}
 	else {
-		DRMessage msg;
-		msg.type = DR_MSG_INFO;
-		msg.title = "DR_MSG_STREAM_EOF";
-		videoPipeline->pcontext->postMessage(msg);
-		return DRR_STREAM_EOF;
+		//DRMessage msg;
+		//msg.type = DR_MSG_INFO;
+		//msg.title = "DR_MSG_STREAM_EOF";
+		//videoPipeline->pcontext->postMessage(msg);
+		//return DRR_STREAM_EOF;
 	}
 
 	return DRR_OK;
 }
 
-DRResult DRVideoReaderUnit::postMessage(const DRMessage& msg)
-{
-	return DRR_OK;
-}
+//DRResult DRVideoReaderUnit::postMessage(const DRMessage& msg)
+//{
+//	return DRR_OK;
+//}
 
 DRResult DRVideoReaderUnit::run()
 {

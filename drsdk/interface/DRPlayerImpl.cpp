@@ -78,6 +78,7 @@ DRResult DRPlayerImpl::stop()
 DRResult DRPlayerImpl::setListener(std::shared_ptr<IDRListener> listener)
 {
 	std::lock_guard<std::mutex> lk(m_mtx);
+	m_pGraph->addListener(listener);
 	return DRR_OK;
 }
 

@@ -32,10 +32,10 @@ namespace drsdk {
 		return DRR_OK;
 	}
 
-	DRResult DRAudioRenderUnit::postMessage(const DRMessage& msg)
-	{
-		return DRR_OK;
-	}
+	//DRResult DRAudioRenderUnit::postMessage(const DRMessage& msg)
+	//{
+	//	return DRR_OK;
+	//}
 
 	DRResult DRAudioRenderUnit::run()
 	{

@@ -15,7 +15,7 @@ namespace drsdk {
 
 		DRResult processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline) override;
 
-		DRResult postMessage(const DRMessage& msg) override;
+		//DRResult postMessage(const DRMessage& msg) override;
 
 		DRResult run() override;
 

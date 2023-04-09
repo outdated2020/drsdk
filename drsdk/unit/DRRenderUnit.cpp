@@ -6,6 +6,7 @@
 #include "DROpenGLShaderCode.h"
 #include "DROpenGLRGBARender.h"
 #include "DRLog.h"
+#include "DRMsgDef.h"
 
 #include "tracy/Tracy.hpp"
 
@@ -71,14 +72,19 @@ namespace drsdk
 
 		m_mediaTime = resultFrame->getMediaTime();
 
+		if (auto context = m_graphContext.lock()) {
+			auto msg = std::make_shared<DRMsgVideoDisplayCbInfo>();
+			msg->mediaTime = m_mediaTime;
+			context->postMessage(DRMessageType::DR_MSG_INFO, msg);
+		}
 
-		return DRResult();
+		return DRR_OK;
 	}
 
-	DRResult DRRenderUnit::postMessage(const DRMessage& msg)
-	{
-		return DRResult();
-	}
+	//DRResult DRRenderUnit::postMessage(const DRMessage& msg)
+	//{
+	//	return DRResult();
+	//}
 
 	DRResult DRRenderUnit::run()
 	{

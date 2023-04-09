@@ -91,6 +91,7 @@ include_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/glad/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/include)
 include_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/include)
+include_directories(${THIRDPARTY_ROOT_DIR}/fftw/${CMAKE_SYSTEM_NAME}/include)
 if(${ENABLE_TRACY})
     include_directories(${THIRDPARTY_ROOT_DIR}/tracy/${CMAKE_SYSTEM_NAME}/include)
 endif()
@@ -113,6 +114,7 @@ endif()
 link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
 link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
+link_directories(${THIRDPARTY_ROOT_DIR}/fftw/${CMAKE_SYSTEM_NAME}/lib)
 if(${ENABLE_TRACY})
     link_directories(${THIRDPARTY_ROOT_DIR}/tracy/${CMAKE_SYSTEM_NAME}/lib/${CMAKE_BUILD_TYPE})
 endif()
@@ -154,14 +156,16 @@ set(DRSDK_SHADER_SRC_FILES
     foundation/videoRender/OpenGLRender/DRYuv420ToRgbaShader.cpp
 )
 
-set(DRSDK_UNIT_SRC_FILES
-    unit/DRBaseUnit.cpp
-    unit/DRRenderUnit.cpp
-    unit/DRVideoReaderUnit.cpp
-    unit/DRVideoThreadConvertUnit.cpp
-    unit/DRAudioRenderUnit.cpp
-    unit/DRAudioReaderUnit.cpp
-)
+# set(DRSDK_UNIT_SRC_FILES
+#     unit/DRBaseUnit.cpp
+#     unit/DRRenderUnit.cpp
+#     unit/DRVideoReaderUnit.cpp
+#     unit/DRVideoThreadConvertUnit.cpp
+#     unit/DRAudioRenderUnit.cpp
+#     unit/DRAudioReaderUnit.cpp
+# )
+
+aux_source_directory(unit DRSDK_UNIT_SRC_FILES)
 
 set(DRSDK_DEMUXER_SRC_FILES
     foundation/demuxer/DRFFmpegDemuxer.cpp
@@ -272,6 +276,7 @@ target_link_libraries(drsdk PRIVATE avcodec avdevice avformat avutil avfilter av
 target_link_libraries(drsdk PRIVATE ${LIBZ_LIBRARY_NAME})
 target_link_libraries(drsdk PRIVATE ${LIBPNG_LIBRARY_NAME})
 target_link_libraries(drsdk PRIVATE TracyClient)
+target_link_libraries(drsdk PRIVATE libfftw3-3)
 
 if(WIN32)
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
@@ -291,6 +296,7 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E copy ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/postproc-55.${INSTALL_SUFFIX} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}
     COMMAND ${CMAKE_COMMAND} -E copy ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/swresample-3.${INSTALL_SUFFIX} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}
     COMMAND ${CMAKE_COMMAND} -E copy ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/swscale-5.${INSTALL_SUFFIX} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}
+    COMMAND ${CMAKE_COMMAND} -E copy ${THIRDPARTY_ROOT_DIR}/fftw/${CMAKE_SYSTEM_NAME}/lib/libfftw3-3.${INSTALL_SUFFIX} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}
 )
 
 set(INSTALL_DEPENDENT_FILES

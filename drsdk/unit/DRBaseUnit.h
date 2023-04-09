@@ -27,7 +27,7 @@ namespace drsdk {
 
 		virtual DRResult processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline) = 0;
 
-		virtual DRResult postMessage(const DRMessage& msg) = 0;
+		//virtual DRResult postMessage(const DRMessage& msg) = 0;
 
 		virtual DRResult run() = 0;
 

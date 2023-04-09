@@ -12,7 +12,8 @@ MainWindow::MainWindow(QWidget* parent) :
 
     connect(ui->listWidget, SIGNAL(itemDoubleClicked(QListWidgetItem*)), this, SLOT(on_listWidgetItemDlk_triggered(QListWidgetItem*)));
 
-    updateWaveForm();
+    setupWaveForm();
+    updateWaveForm(std::vector<double>());
 }
 
 MainWindow::~MainWindow()
@@ -69,6 +70,17 @@ void MainWindow::on_listWidgetItemDlk_triggered(QListWidgetItem* item)
 		m_pPlayer->setWindow(reinterpret_cast<const void*>(ui->widget->winId()));
 
 		m_pPlayer->init();
+
+        m_listener = std::make_shared<DemoListener>();
+
+        m_listener->setCallback([this](std::shared_ptr<drsdk::DRMsgBaseCbInfo> msg)->void {
+            if (msg->type == drsdk::DRMsgCbType::DRMsgCbType_AudioFreq) {
+                auto freqInfo = std::reinterpret_pointer_cast<drsdk::DRMsgAudioFreqCbInfo>(msg);
+                updateWaveForm(freqInfo->fftData);
+            }
+            });
+
+        m_pPlayer->setListener(m_listener);
 	}
 
 	drsdk::DRRect<float> rect = {};
@@ -76,7 +88,7 @@ void MainWindow::on_listWidgetItemDlk_triggered(QListWidgetItem* item)
 	m_pPlayer->play();
 }
 
-void MainWindow::updateWaveForm()
+void MainWindow::setupWaveForm()
 {
     ui->widget_2->addGraph();
     ui->widget_2->graph(0)->setPen(QPen(Qt::blue));
@@ -84,20 +96,28 @@ void MainWindow::updateWaveForm()
 	ui->widget_2->xAxis->setLabel("x");
 	ui->widget_2->yAxis->setLabel("y");
     ui->widget_2->xAxis->setRange(0, 2048);
-    ui->widget_2->yAxis->setRange(-1, 1);
+    ui->widget_2->yAxis->setRange(0, 1);
+}
+
+void MainWindow::updateWaveForm(const std::vector<double>& data)
+{
+    if (data.empty()) {
+        return;
+    }
 
     QVector<double> dataX, dataY;
 
-    const float pi = std::acos(-1);
+    dataX.reserve(2048);
+    dataY.reserve(2048);
 
-    for (int i = 0; i < 2048; ++i) {
-        dataX.push_back(i);
-        dataY.push_back(std::cos(2 * i * 40 * pi / 48000));
-    }
+	for (int i = 0; i < 2048; ++i) {
+		dataX.push_back(i);
+        dataY.push_back(data[i]);
+	}
 
-    ui->widget_2->graph(0)->setData(dataX, dataY);
+	ui->widget_2->graph(0)->setData(dataX, dataY);
 
-    ui->widget_2->replot();
+	ui->widget_2->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
 }
 
 void MainWindow::on_actionExit_triggered()

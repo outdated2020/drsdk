@@ -36,20 +36,20 @@ namespace drsdk
 			audioPipeline->sample = sample;
 		}
 		else {
-			DRMessage msg;
-			msg.type = DR_MSG_INFO;
-			msg.title = "DR_MSG_STREAM_EOF";
-			audioPipeline->pcontext->postMessage(msg);
-			return DRR_STREAM_EOF;
+			//DRMessage msg;
+			//msg.type = DR_MSG_INFO;
+			//msg.title = "DR_MSG_STREAM_EOF";
+			//audioPipeline->pcontext->postMessage(msg);
+			//return DRR_STREAM_EOF;
 		}
 
 		return DRR_OK;
 	}
 
-	DRResult DRAudioReaderUnit::postMessage(const DRMessage& msg)
-	{
-		return DRR_OK;
-	}
+	//DRResult DRAudioReaderUnit::postMessage(const DRMessage& msg)
+	//{
+	//	return DRR_OK;
+	//}
 
 	DRResult DRAudioReaderUnit::run()
 	{
