@@ -21,6 +21,8 @@ namespace drsdk
 
 		virtual DRResult deallocVideoFrameBuffer(IDRVideoFrame *frame) = 0;
 
+		virtual DRResult clearVideoFrames() = 0;
+
 	private:
 		std::vector<std::shared_ptr<IDRVideoFrame>> m_unusedBuffer;
 	};

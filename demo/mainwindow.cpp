@@ -95,8 +95,8 @@ void MainWindow::setupWaveForm()
     ui->widget_2->graph(0)->setBrush(QColor(255, 255, 0));
 	ui->widget_2->xAxis->setLabel("x");
 	ui->widget_2->yAxis->setLabel("y");
-    ui->widget_2->xAxis->setRange(0, 2048);
-    ui->widget_2->yAxis->setRange(0, 1);
+    ui->widget_2->xAxis->setRange(0, 48000);
+    ui->widget_2->yAxis->setRange(-100, 100);
 }
 
 void MainWindow::updateWaveForm(const std::vector<double>& data)
@@ -111,7 +111,7 @@ void MainWindow::updateWaveForm(const std::vector<double>& data)
     dataY.reserve(2048);
 
 	for (int i = 0; i < 2048; ++i) {
-		dataX.push_back(i);
+		dataX.push_back(48000 * i / 2048 / 2);
         dataY.push_back(data[i]);
 	}
 

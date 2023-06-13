@@ -1,11 +1,8 @@
 #include "DRFFMpegHwVideoDecoder.h"
-#include "DRFFmpegVideoFrame.h"
 #include "DRLog.h"
-extern "C"
-{
-#include "libavutil/hwcontext.h"
+extern "C" {
+#include "libavutil/hwcontext_d3d11va.h"
 }
-
 #include <chrono>
 
 std::map<AVCodecContext*, AVPixelFormat> pixfmtMap;
@@ -37,16 +34,29 @@ namespace drsdk
 
 	DRFFmpegHwVideoDecoder::~DRFFmpegHwVideoDecoder()
 	{
+		if (m_pHwDevBuf) {
+			av_buffer_unref(&m_pHwDevBuf);
+			m_pHwDevBuf = nullptr;
+		}
+
+		if (m_pFFCodecCtx) {
+			avcodec_free_context(&m_pFFCodecCtx);
+			m_pFFCodecCtx = nullptr;
+		}
+
+		if (m_pD3d11Dev) {
+			m_pD3d11Dev->Release();
+		}
 	}
 
-	DRResult DRFFmpegHwVideoDecoder::init(const AVCodecParameters* codecpar, DRDecodeType hwType)
+	DRResult DRFFmpegHwVideoDecoder::init(const VideoDecoderInitParam& param)
 	{
-		if (hwType <= DRDECODE_VIDEO_TYPE_FFMPEG_SW) {
+		if (param.decoderType <= DRDECODE_VIDEO_TYPE_FFMPEG_SW) {
 			return DRR_INVALID_PARAM;
 		}
 
 		AVHWDeviceType type = AV_HWDEVICE_TYPE_NONE;
-		switch (hwType) {
+		switch (param.decoderType) {
 		case DRDECODE_VIDEO_TYPE_DXVA2:
 			type = AV_HWDEVICE_TYPE_DXVA2;
 			break;
@@ -61,7 +71,7 @@ namespace drsdk
 			break;
 		}
 
-		m_pFFCodec = avcodec_find_decoder(codecpar->codec_id);
+		m_pFFCodec = avcodec_find_decoder(param.codecpar->codec_id);
 		if (!m_pFFCodec) {
 			return DRR_CODER_ERROR;
 		}
@@ -81,11 +91,11 @@ namespace drsdk
 			return DRR_CODER_ERROR;
 		}
 
-		avcodec_parameters_to_context(m_pFFCodecCtx, codecpar);
+		avcodec_parameters_to_context(m_pFFCodecCtx, param.codecpar);
 
 		m_pFFCodecCtx->get_format = get_hw_format;
 
-		initHwDecoder(type);
+		initHwDecoder(param.m_hWnd, type);
 
 		avcodec_open2(m_pFFCodecCtx, m_pFFCodec, nullptr);
 
@@ -135,14 +145,75 @@ namespace drsdk
 	}
 
 
-	DRResult DRFFmpegHwVideoDecoder::initHwDecoder(AVHWDeviceType type)
+	DRResult DRFFmpegHwVideoDecoder::initHwDecoder(void* wnd, AVHWDeviceType type)
 	{
-		int ret = 0;
-		if ((ret = av_hwdevice_ctx_create(&m_pHwDevCtx, type, nullptr, nullptr, 0)) < 0) {
-			return DRR_CODER_ERROR;
+		if (wnd == nullptr) {
+			int ret = 0;
+			if ((ret = av_hwdevice_ctx_create(&m_pHwDevBuf, type, nullptr, nullptr, 0)) < 0) {
+				return DRR_CODER_ERROR;
+			}
+		}
+		else {
+			m_pHwDevBuf = av_hwdevice_ctx_alloc(type);
+			auto deviceContext = reinterpret_cast<AVHWDeviceContext*>(m_pHwDevBuf->data);
+			auto d3d11DeviceContext = reinterpret_cast<AVD3D11VADeviceContext*>(deviceContext->hwctx);
+			
+			UINT deviceFlag = 0;
+#ifdef _DEBUG
+			deviceFlag |= D3D11_CREATE_DEVICE_DEBUG;
+#endif
+			D3D_FEATURE_LEVEL featureLevel[] = {
+				D3D_FEATURE_LEVEL_11_0,
+				D3D_FEATURE_LEVEL_11_1,
+			};
+			auto hr = D3D11CreateDevice(
+				nullptr,
+				D3D_DRIVER_TYPE_HARDWARE,
+				nullptr,
+				deviceFlag,
+				featureLevel,
+				ARRAYSIZE(featureLevel),
+				D3D11_SDK_VERSION,
+				m_pD3d11Dev.GetAddressOf(),
+				&m_DevFeatureLevel,
+				m_pDevCtx.GetAddressOf()
+			);
+			if (FAILED(hr)) {
+				DRLOGE("D3D11CreateDevice error, ret = %lld", hr);
+				return DRR_INVALID_PARAM;
+			}
+
+			//IDXGIDevice* pDXGIDevice = nullptr;
+			//hr = m_pD3d11Dev->QueryInterface(__uuidof(IDXGIDevice), reinterpret_cast<void**>(&pDXGIDevice));
+			//if (FAILED(hr)) {
+			//	DRLOGE("QueryInterface IDXGIDevice failed, ret = %d", hr);
+			//	return DRR_INVALID_PARAM;
+			//}
+
+			//IDXGIAdapter* pDXGIAdapter = nullptr;
+			//hr = pDXGIAdapter->GetParent(__uuidof(IDXGIAdapter), reinterpret_cast<void**>(&pDXGIAdapter));
+			//if (FAILED(hr)) {
+			//	DRLOGE("QueryInterface IDXGIAdapter failed, ret = %d", hr);
+			//	return DRR_INVALID_PARAM;
+			//}
+
+			//IDXGIFactory2* pIDXGIFactory = nullptr;
+			//pDXGIAdapter->GetParent(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(&pIDXGIFactory));
+			//if (FAILED(hr)) {
+			//	DRLOGE("QueryInterface IDXGIFactory2 failed, ret = %d", hr);
+			//	return DRR_INVALID_PARAM;
+			//}
+
+			d3d11DeviceContext->device = m_pD3d11Dev.Get();
+			d3d11DeviceContext->device_context = m_pDevCtx.Get();
+			m_pD3d11Dev->AddRef();
+			m_pDevCtx->AddRef();
+			av_hwdevice_ctx_init(m_pHwDevBuf);
+
+			m_pFFCodecCtx->opaque = m_pHwDevBuf;
 		}
 
-		m_pFFCodecCtx->hw_device_ctx = av_buffer_ref(m_pHwDevCtx);
+		m_pFFCodecCtx->hw_device_ctx = av_buffer_ref(m_pHwDevBuf);
 
 		return DRR_OK;
 	}

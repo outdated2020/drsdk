@@ -12,9 +12,10 @@
 
 namespace drsdk
 {
-	struct VideoDecoderInitParam : DRVideoStreamInfo{
-		DRDecodeType decoderType;
-		DRCodecId decodecId;
+	struct VideoDecoderInitParam{
+		AVCodecParameters* codecpar = nullptr;
+		DRDecodeType decoderType = DRDECODE_VIDEO_TYPE_AUTO;
+		void* m_hWnd = nullptr;
 	};
 	class IDRBaseVideoDecoder
 	{
@@ -22,7 +23,7 @@ namespace drsdk
 		IDRBaseVideoDecoder(const std::string& id) : m_id(id){};
 		virtual ~IDRBaseVideoDecoder() {};
 
-		virtual DRResult init(const AVCodecParameters* codecpar, DRDecodeType hwType = DRDECODE_VIDEO_TYPE_AUTO) = 0;
+		virtual DRResult init(const VideoDecoderInitParam &param) = 0;
 
 		virtual DRResult decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRVideoFrame> &frame, int64_t timeout = 500000) = 0;
 

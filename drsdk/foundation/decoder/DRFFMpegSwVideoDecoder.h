@@ -15,7 +15,7 @@ namespace drsdk
 		DRFFmpegSwVideoDecoder(const std::string& id);
 		virtual ~DRFFmpegSwVideoDecoder();
 
-		virtual DRResult init(const AVCodecParameters* codecpar, DRDecodeType hwType = DRDECODE_VIDEO_TYPE_FFMPEG_SW) override;
+		virtual DRResult init(const VideoDecoderInitParam& param) override;
 
 		virtual DRResult decode(std::shared_ptr<IDRBasePacket> pkt, std::shared_ptr<IDRVideoFrame>& frame, int64_t timeout = 500000) override;
 

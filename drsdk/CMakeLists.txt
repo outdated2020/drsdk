@@ -28,7 +28,12 @@ else()
 	if (MSVC_VERSION VERSION_LESS ${MSVC_COMPLIER_LESS_VERSION})
 		message(FATAL_ERROR "need compiler version required ${MSVC_COMPLIER_LESS_VERSION} or later, cur:" ${MSVC_VERSION})
 	endif() 
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /Wall /DNOMINMAX")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /DNOMINMAX  ")
+    if(${CMAKE_BUILD_TYPE} STREQUAL "Release")
+        set(CMAKE_CXX_FLAGS
+            "${CMAKE_CXX_FLAGS} /O2 /Zi /EHs /GL")
+    endif()
+    set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /DEBUG /OPT:REF /OPT:ICF /LTCG:INCREMENTAL /GL")
 endif()
 set(CMAKE_CXX_STANDARD 17)
 
@@ -84,7 +89,7 @@ include_directories(foundation/net)
 include_directories(foundation/net/socket)
 include_directories(foundation/net/socket/iocp)
 
-set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install/${CMAKE_BUILD_TYPE} CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
+set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/../install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
 #thirdparty library
 include_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/include)
@@ -109,14 +114,6 @@ elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     set(LIBZ_LIBRARY_NAME z)
     set(LIBPNG_LIBRARY_NAME png16)
     set(INSTALL_SUFFIX so)
-endif()
-
-link_directories(${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
-link_directories(${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
-link_directories(${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
-link_directories(${THIRDPARTY_ROOT_DIR}/fftw/${CMAKE_SYSTEM_NAME}/lib)
-if(${ENABLE_TRACY})
-    link_directories(${THIRDPARTY_ROOT_DIR}/tracy/${CMAKE_SYSTEM_NAME}/lib/${CMAKE_BUILD_TYPE})
 endif()
 
 set(DRSDK_GLAD_SRC 
@@ -271,6 +268,14 @@ add_library(drsdk SHARED
     ${DRSDK_HELPER_SRC_FILES}
     ${VERSIONINFO_RC})
 
+target_link_directories(drsdk PRIVATE ${THIRDPARTY_ROOT_DIR}/libz/${CMAKE_SYSTEM_NAME}/lib)
+target_link_directories(drsdk PRIVATE ${THIRDPARTY_ROOT_DIR}/libpng/${CMAKE_SYSTEM_NAME}/lib)
+target_link_directories(drsdk PRIVATE ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/lib)
+target_link_directories(drsdk PRIVATE ${THIRDPARTY_ROOT_DIR}/fftw/${CMAKE_SYSTEM_NAME}/lib)
+if(${ENABLE_TRACY})
+    target_link_directories(drsdk PRIVATE ${THIRDPARTY_ROOT_DIR}/tracy/${CMAKE_SYSTEM_NAME}/lib/${CMAKE_BUILD_TYPE})
+endif()
+
 
 target_link_libraries(drsdk PRIVATE avcodec avdevice avformat avutil avfilter avutil postproc swresample swscale)
 target_link_libraries(drsdk PRIVATE ${LIBZ_LIBRARY_NAME})
@@ -280,7 +285,7 @@ target_link_libraries(drsdk PRIVATE libfftw3-3)
 
 if(WIN32)
 add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
-target_link_libraries(drsdk PRIVATE Ws2_32.lib mmdevapi.lib winmm.lib uuid.lib)
+target_link_libraries(drsdk PRIVATE Ws2_32.lib mmdevapi.lib winmm.lib uuid.lib d3d11.lib)
 endif()
 
 add_custom_command(
@@ -310,10 +315,22 @@ set(INSTALL_DEPENDENT_FILES
     ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/postproc-55.${INSTALL_SUFFIX}
     ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/swresample-3.${INSTALL_SUFFIX}
     ${THIRDPARTY_ROOT_DIR}/ffmpeg/${CMAKE_SYSTEM_NAME}/bin/swscale-5.${INSTALL_SUFFIX}
+    ${THIRDPARTY_ROOT_DIR}/fftw/${CMAKE_SYSTEM_NAME}/lib/libfftw3-3.${INSTALL_SUFFIX}
 )
 
-install(TARGETS ${PROJECT_NAME}
-        LIBRARY DESTINATION lib)
-install(FILES ${INSTALL_DEPENDENT_FILES}
-        DESTINATION bin)
+# install(TARGETS ${PROJECT_NAME}
+#         DESTINATION lib/${CMAKE_BUILD_TYPE})
+# install(FILES ${INSTALL_DEPENDENT_FILES}
+#         DESTINATION bin/${CMAKE_BUILD_TYPE})
+# install(FILES ${DRSDK_INTERFACE_FILES} DESTINATION include)
+
 install(FILES ${DRSDK_INTERFACE_FILES} DESTINATION include)
+
+install(TARGETS ${PROJECT_NAME}
+        RUNTIME DESTINATION bin/${CMAKE_BUILD_TYPE})
+
+install(TARGETS ${PROJECT_NAME}
+        ARCHIVE DESTINATION lib/${CMAKE_BUILD_TYPE})
+
+install(FILES ${INSTALL_DEPENDENT_FILES}
+        DESTINATION bin/${CMAKE_BUILD_TYPE})

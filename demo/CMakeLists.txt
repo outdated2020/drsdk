@@ -9,7 +9,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /Wall /DNOMINMAX")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /DNOMINMAX")
 
 if(CMAKE_VERSION VERSION_LESS "3.7.0")
     set(CMAKE_INCLUDE_CURRENT_DIR ON)
@@ -28,9 +28,6 @@ endif()
 
 set(THIRDPARTY_ROOT_DIR ${PROJECT_SOURCE_DIR}/../thirdparty)
 
-include_directories(${PROJECT_BINARY_DIR}/../../drsdk/interface/inc)
-include_directories(${THIRDPARTY_ROOT_DIR}/qcustomplot)
-
 set(DEMO_SRC_FILES 
     mainwindow.ui
     mainwindow.cpp
@@ -38,10 +35,14 @@ set(DEMO_SRC_FILES
     ${THIRDPARTY_ROOT_DIR}/qcustomplot/qcustomplot.cpp
 )
 
+set(CMAKE_INSTALL_PREFIX ${PROJECT_SOURCE_DIR}/install CACHE PATH ${PROJECT_SOURCE_DIR}/cache FORCE)
 
 add_executable(demo ${DEMO_SRC_FILES})
 
-link_directories(${PROJECT_SOURCE_DIR}/../build/install/lib)
+target_include_directories(demo PRIVATE ${PROJECT_BINARY_DIR}/../../drsdk/interface/inc)
+target_include_directories(demo PRIVATE ${THIRDPARTY_ROOT_DIR}/qcustomplot)
+
+target_link_directories(demo PRIVATE ${PROJECT_SOURCE_DIR}/../build/install/lib)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     target_link_libraries(demo Qt::Widgets Qt::PrintSupport drsdk ssl)
@@ -50,3 +51,6 @@ else()
 endif()
 
 target_include_directories(demo PRIVATE "${CMAKE_BINARY_DIR}/demo_autogen/include_Debug")
+
+INSTALL(TARGETS demo
+    RUNTIME DESTINATION bin/${CMAKE_BUILD_TYPE})

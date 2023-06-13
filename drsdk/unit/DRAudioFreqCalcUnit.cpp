@@ -2,6 +2,7 @@
 #include "DRAudioPipeline.h"
 #include "DRUtils.h"
 #include "DRMsgDef.h"
+#include "tracy/Tracy.hpp"
 extern "C" {
 #include "libavutil/opt.h"
 }
@@ -31,6 +32,8 @@ namespace drsdk {
 
 	DRResult DRAudioFreqCalcUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> pipeline)
 	{
+		ZoneScopedN("audioFreq");
+
 		auto audioPipeline = std::dynamic_pointer_cast<DRAudioPipeline>(pipeline);
 		auto& srcSample = audioPipeline->sample;
 		if (!m_pSwrCtx) {
@@ -62,13 +65,14 @@ namespace drsdk {
 		if (m_bufferQueue->getEnqueueSampleNum() > FFT_NUMBER) {
 			auto buffer = m_fftInBuffer.get();
 			m_bufferQueue->deququeBuffer(reinterpret_cast<void**>(&buffer), FFT_NUMBER);
+
 			fftw_execute(m_fftPlan);
 
 			auto freqMsg = std::make_shared<DRMsgAudioFreqCbInfo>();
 			freqMsg->fftData.resize(FFT_NUMBER / 2);
 
 			for (int i = 0; i < FFT_NUMBER / 2; ++i) {
-				freqMsg->fftData[i] = 2 * std::sqrt(std::pow(m_fftOutBuffer[i][0], 2) + std::pow(m_fftOutBuffer[i][1], 2)) / FFT_NUMBER;
+				freqMsg->fftData[i] = 20 * std::log(2 * std::sqrt(std::pow(m_fftOutBuffer[i][0], 2) + std::pow(m_fftOutBuffer[i][1], 2)));
 			}
 
 			if (auto context = m_graphContext.lock()) {

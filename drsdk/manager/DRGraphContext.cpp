@@ -28,7 +28,6 @@ namespace drsdk
 
 		DRGLThreadInitParam glInitParam{};
 		glInitParam.threadName = "gl render thread";
-		glInitParam.hWnd = param.hWnd;
 		glInitParam.glContext = m_glContext;
 		m_pRenderThread = std::make_shared<DRGLThread>(&glInitParam);
 		m_pRenderThread->start();
@@ -46,6 +45,8 @@ namespace drsdk
 		m_pAudioSampleAllocater = std::dynamic_pointer_cast<IDRBaseSampleAllocator>(sampleAlloc);
 
 		m_pCurrentGraph = param.parentGraph;
+
+		m_hWnd = param.hWnd;
 	}
 
 	DRGraphContext::~DRGraphContext()
@@ -74,6 +75,12 @@ namespace drsdk
 
 	void DRGraphContext::runSync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
 	{
+		if (isRenderTask && m_pRenderThread) {
+			m_pRenderThread->runSync(param, task);
+		}
+		else if (!isRenderTask && m_pTaskThread) {
+			m_pTaskThread->runSync(param, task);
+		}
 	}
 
 	void DRGraphContext::runAsync(const std::string& taskName, std::any param, std::function<void(std::any)> task)
@@ -104,6 +111,14 @@ namespace drsdk
 	void DRGraphContext::stop()
 	{
 		m_bStop = true;
+
+		m_pCurrentGraph->stop();
+
+		if (m_pRenderThread && m_pVideoFrameTexAllocater) {
+			m_pRenderThread->runSync(nullptr, [this](std::any) {
+				m_pVideoFrameTexAllocater->clearVideoFrames();
+				});
+		}
 
 		if (m_pTaskThread) {
 			m_pTaskThread->stop();
@@ -159,6 +174,11 @@ namespace drsdk
 	void DRGraphContext::addListener(std::shared_ptr<IDRListener> listener)
 	{
 		m_listeners.push_back(listener);
+	}
+
+	void* DRGraphContext::getHwnd() const
+	{
+		return m_hWnd;
 	}
 
 	void DRGraphContext::_infoGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)

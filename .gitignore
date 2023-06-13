@@ -1,5 +1,7 @@
 build/
 ./drsdk/install/
+install/
+CMakeFiles/
 
 # Compiled Object files
 *.slo
@@ -56,3 +58,5 @@ Makefile
 !thirdparty/libpng/windows/bin/*
 !thirdparty/libpng/windows/lib/*
 !thirdparty/fftw/Windows/lib/*
+!thirdparty/tracy/Windows/lib/Debug/*
+!thirdparty/tracy/Windows/lib/Release/*

@@ -17,7 +17,6 @@ namespace drsdk
 {
 	struct DRGLThreadInitParam : public IDRBaseThreadInitParam
 	{
-		void* hWnd = nullptr;
 		std::shared_ptr<DROpenGLContext> glContext = nullptr;
 	};
 

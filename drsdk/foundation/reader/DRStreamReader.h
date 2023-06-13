@@ -24,6 +24,8 @@ namespace drsdk
 
 		virtual DRResult getSeekFrame(int64_t timestamp, std::shared_ptr<IDRVideoFrame>& frame) override;
 
+		void setHwnd(void* hWnd) { m_hWnd = hWnd; }
+
 	private:
 		virtual DRResult getOrCreateDecoder(bool bEnableHWDecoder = false);
 
@@ -32,6 +34,7 @@ namespace drsdk
 	private:
 		std::shared_ptr<IDRBaseDemuxer> m_pDemuxer = nullptr;
 		std::shared_ptr<IDRBaseVideoDecoder> m_pDecoder = nullptr;
+		void* m_hWnd = nullptr;
 	};
 }
 

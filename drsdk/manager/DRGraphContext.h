@@ -57,6 +57,8 @@ namespace drsdk
 
 		void addListener(std::shared_ptr<IDRListener> listener);
 
+		void* getHwnd() const;
+
 	private:
 		void processMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg);
 
@@ -77,6 +79,8 @@ namespace drsdk
 		DRGraph* m_pCurrentGraph = nullptr;
 		std::shared_ptr<DROpenGLContext> m_glContext = nullptr;
 		std::list<std::shared_ptr<IDRListener>> m_listeners;
+
+		void* m_hWnd = nullptr;
 	};
 }
 

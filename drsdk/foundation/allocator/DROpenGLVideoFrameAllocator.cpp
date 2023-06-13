@@ -11,7 +11,7 @@ namespace drsdk
 
 	DROpenGLVideoFrameAllocator::~DROpenGLVideoFrameAllocator()
 	{
-		for (auto iter : m_texPool) {
+		for (auto& iter : m_texPool) {
 			glDeleteBuffers(1, &iter.texId);
 		}
 		m_texPool.clear();
@@ -38,6 +38,16 @@ namespace drsdk
 			m_texPool.emplace_back(reqInfo);
 		}
 		glFrame->setTextureId(-1);
+
+		return DRR_OK;
+	}
+
+	DRResult DROpenGLVideoFrameAllocator::clearVideoFrames()
+	{
+		for (auto& iter : m_texPool) {
+			glDeleteBuffers(1, &iter.texId);
+		}
+		m_texPool.clear();
 
 		return DRR_OK;
 	}

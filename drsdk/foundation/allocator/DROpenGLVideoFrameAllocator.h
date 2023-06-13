@@ -33,6 +33,8 @@ namespace drsdk
 
 		virtual DRResult deallocVideoFrameBuffer(IDRVideoFrame* frame) override;
 
+		virtual DRResult clearVideoFrames() override;
+
 	private:
 		unsigned int createOpenGLTexture(DRPixelFormat pixfmt, DRSizei size, const uint8_t* buffer);
 

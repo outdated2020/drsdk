@@ -45,7 +45,7 @@ namespace drsdk
 			return m_nEnqueueSize;
 		}
 
-		void clearBuffer() {
+		void clearVideoFrames() {
 			memset(m_buffer.get(), 0, m_nEnqueueSize);
 			m_nEnqueueSize = 0;
 		}

@@ -86,6 +86,13 @@ namespace drsdk
 			m_syncCv.wait(lk);
 		}
 
+		virtual void clear() {
+			std::lock_guard<decltype(m_taskMtx)> locker(m_taskMtx);
+			while (!m_taskQueue.empty()) {
+				m_taskQueue.pop();
+			}
+		}
+
 		virtual void stop() = 0;
 
 	protected:

@@ -32,7 +32,9 @@ DRResult DRVideoReaderUnit::processInputFrame(std::shared_ptr<IDRBasePipeline> p
 	}
 
 	if (!m_pReader) {
-		m_pReader = std::make_shared<DRStreamReader>();
+		auto reader = std::make_shared<DRStreamReader>();
+		reader->setHwnd(m_graphContext.lock()->getHwnd());
+		m_pReader = reader;
 		m_pReader->open(videoPipeline->clips[0]);
 	}
 

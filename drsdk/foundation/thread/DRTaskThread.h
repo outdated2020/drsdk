@@ -33,6 +33,9 @@ namespace drsdk
 
 		virtual void stop() {
 			m_bStop = true;
+
+			clear();
+
 			m_cv.notify_all();
 
 			for (auto& thread_ : m_threads) {

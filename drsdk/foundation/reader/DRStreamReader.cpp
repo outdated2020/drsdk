@@ -65,13 +65,19 @@ namespace drsdk
 
 		//auto demuxer = pkt->getDemuxer();
 
+		VideoDecoderInitParam param;
+		param.codecpar = m_pDemuxer->getDecodeParam(DRMEDIA_VIDEO);
+		param.m_hWnd = m_hWnd;
+
 		if (bEnableHWDecoder) {
 			m_pDecoder = std::make_shared<DRFFmpegHwVideoDecoder>("decoder_1");
-			m_pDecoder->init(m_pDemuxer->getDecodeParam(DRMEDIA_VIDEO), DRDECODE_VIDEO_TYPE_CUDA);
+			param.decoderType = DRDECODE_VIDEO_TYPE_DX11;
+			m_pDecoder->init(param);
 		}
 		else {
 			m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
-			m_pDecoder->init(m_pDemuxer->getDecodeParam(DRMEDIA_VIDEO), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
+			param.decoderType = DRDECODE_VIDEO_TYPE_FFMPEG_SW;
+			m_pDecoder->init(param);
 		}
 		//m_pDecoder = std::make_shared<DRFFmpegSwVideoDecoder>("decoder_1");
 		//m_pDecoder->init(demuxer->getDecodeParam(pkt->streamIndex()), DRDECODE_VIDEO_TYPE_FFMPEG_SW);
