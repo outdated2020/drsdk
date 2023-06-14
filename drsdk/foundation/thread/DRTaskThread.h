@@ -34,7 +34,7 @@ namespace drsdk
 		virtual void stop() {
 			m_bStop = true;
 
-			clear();
+			//clear();
 
 			m_cv.notify_all();
 

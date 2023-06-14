@@ -92,6 +92,10 @@ namespace drsdk
 
 	void DRGraphContext::runAsync(const DRTaskType taskType, std::any param, std::function<void(std::any)> task)
 	{
+		if (m_bStop) {
+			return;
+		}
+
 		switch (taskType)
 		{
 		case DRTaskType_VideoDecode:
@@ -114,18 +118,29 @@ namespace drsdk
 
 		m_pCurrentGraph->stop();
 
-		if (m_pRenderThread && m_pVideoFrameTexAllocater) {
-			m_pRenderThread->runSync(nullptr, [this](std::any) {
-				m_pVideoFrameTexAllocater->clearVideoFrames();
-				});
-		}
-
 		if (m_pTaskThread) {
+			m_pTaskThread->clear();
 			m_pTaskThread->stop();
 		}
 
 		if (m_pRenderThread) {
+
+			m_pRenderThread->clear();
+
+			if (m_pVideoFrameTexAllocater) {
+				m_pRenderThread->runSync(nullptr, [this](std::any) {
+					m_pVideoFrameTexAllocater->clearVideoFrames();
+					});
+			}
+
+			m_glContext = nullptr;
+
 			m_pRenderThread->stop();
+		}
+
+		if (m_pAudioPlayThread) {
+			m_pAudioPlayThread->clear();
+			m_pAudioPlayThread->stop();
 		}
 	}
 
