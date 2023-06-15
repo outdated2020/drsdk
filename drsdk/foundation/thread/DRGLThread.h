@@ -28,9 +28,6 @@ namespace drsdk
 			m_glContext = glThreadParam->glContext;
 		};
 		~DRGLThread() {
-#ifdef WIN32
-			m_glContext->stop();
-#endif // WIN32
 			stop();
 		};
 
@@ -65,7 +62,25 @@ namespace drsdk
 		}
 
 		virtual void stop() override {
-			m_bStop = true;
+			if (m_bStop) {
+				return;
+			}
+
+			auto block = [&](std::any) {
+				std::lock_guard<decltype(m_taskMtx)> locker(m_taskMtx);
+				while (!m_taskQueue.empty()) {
+					m_taskQueue.pop();
+				}
+#ifdef WIN32
+				m_glContext->stop();
+#endif // WIN32
+				m_glContext = nullptr;
+
+				m_bStop = true;
+			};
+
+			this->runSync(nullptr, block);
+
 			m_cv.notify_all();
 
 			if (m_thread.joinable()) {

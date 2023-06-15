@@ -27,6 +27,7 @@ DRGraph::DRGraph()
 DRGraph::~DRGraph()
 {
     stop();
+    m_pContext->pause();
     m_pContext->stop();
     m_pContext = nullptr;
 }

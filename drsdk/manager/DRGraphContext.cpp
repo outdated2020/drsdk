@@ -51,6 +51,8 @@ namespace drsdk
 
 	DRGraphContext::~DRGraphContext()
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		SAFE_STOP_AND_DELETE(m_pTaskThread);
 		SAFE_STOP_AND_DELETE(m_pRenderThread);
 		SAFE_STOP_AND_DELETE(m_pAudioPlayThread);
@@ -61,6 +63,8 @@ namespace drsdk
 
 	void DRGraphContext::runAsync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		if (m_bStop) {
 			return;
 		}
@@ -75,6 +79,8 @@ namespace drsdk
 
 	void DRGraphContext::runSync(std::any param, std::function<void(std::any)> task, bool isRenderTask)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		if (isRenderTask && m_pRenderThread) {
 			m_pRenderThread->runSync(param, task);
 		}
@@ -85,6 +91,8 @@ namespace drsdk
 
 	void DRGraphContext::runAsync(const std::string& taskName, std::any param, std::function<void(std::any)> task)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		if (m_pAudioPlayThread) {
 			m_pAudioPlayThread->runAsync(param, task);
 		}
@@ -92,6 +100,8 @@ namespace drsdk
 
 	void DRGraphContext::runAsync(const DRTaskType taskType, std::any param, std::function<void(std::any)> task)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		if (m_bStop) {
 			return;
 		}
@@ -112,20 +122,36 @@ namespace drsdk
 		}
 	}
 
+	void DRGraphContext::pause()
+	{
+		if (m_pTaskThread) {
+			m_pTaskThread->clear();
+		}
+
+		if (m_pRenderThread) {
+			m_pRenderThread->clear();
+		}
+
+		if (m_pAudioPlayThread) {
+			m_pAudioPlayThread->clear();
+		}
+	}
+
 	void DRGraphContext::stop()
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		m_bStop = true;
 
 		m_pCurrentGraph->stop();
 
 		if (m_pTaskThread) {
-			m_pTaskThread->clear();
 			m_pTaskThread->stop();
 		}
 
 		if (m_pRenderThread) {
 
-			m_pRenderThread->clear();
+			//m_pRenderThread->clear();
 
 			if (m_pVideoFrameTexAllocater) {
 				m_pRenderThread->runSync(nullptr, [this](std::any) {
@@ -139,18 +165,21 @@ namespace drsdk
 		}
 
 		if (m_pAudioPlayThread) {
-			m_pAudioPlayThread->clear();
 			m_pAudioPlayThread->stop();
 		}
 	}
 
 	std::shared_ptr<IDRBaseAllocater> DRGraphContext::getVideoFrameAllocater(bool isTexAllocater)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		return isTexAllocater ? m_pVideoFrameTexAllocater : m_pVideoFrameMemAllocater;
 	}
 
 	void DRGraphContext::postMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		if (m_pTaskThread) {
 			m_pTaskThread->runAsync(std::make_pair(type, msg), [this](std::any args) {
 				if (args.has_value()) {
@@ -163,6 +192,8 @@ namespace drsdk
 
 	void DRGraphContext::processMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		using msgCallback = void (DRGraphContext::*)(std::shared_ptr<DRMsgBaseCbInfo>);
 		
 		static std::map<DRMessageType, msgCallback> msgMap = { 
@@ -178,21 +209,28 @@ namespace drsdk
 
 	std::shared_ptr<IDRBaseSampleAllocator> DRGraphContext::getAudioSampleAllocater()
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		return m_pAudioSampleAllocater;
 	}
 
-	std::shared_ptr<DROpenGLContext> DRGraphContext::getGLContext() const
+	std::shared_ptr<DROpenGLContext> DRGraphContext::getGLContext()
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		return m_glContext;
 	}
 
 	void DRGraphContext::addListener(std::shared_ptr<IDRListener> listener)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
+
 		m_listeners.push_back(listener);
 	}
 
-	void* DRGraphContext::getHwnd() const
+	void* DRGraphContext::getHwnd()
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
 		return m_hWnd;
 	}
 
@@ -214,10 +252,12 @@ namespace drsdk
 
 	void DRGraphContext::_errorGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
 	}
 
 	void DRGraphContext::_notifyGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
+		std::lock_guard<std::mutex> locker(m_ctxMtx);
 	}
 
 }

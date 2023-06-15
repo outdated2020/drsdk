@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <map>
+#include <mutex>
 #include "DRBaseThread.h"
 #include "DRBaseAllocator.h"
 #include "DRBaseSampleAllocator.h"
@@ -10,6 +11,7 @@
 #include "DROpenGLContext.h"
 #include "DRBufferQueue.h"
 #include "DRListener.h"
+
 
 namespace drsdk
 {
@@ -43,6 +45,8 @@ namespace drsdk
 
 		void runAsync(const DRTaskType taskType, std::any param, std::function<void(std::any)> task);
 
+		void pause();
+
 		void stop();
 
 		std::shared_ptr<IDRBaseAllocater> getVideoFrameAllocater(bool isTexAllocater = false);
@@ -53,11 +57,11 @@ namespace drsdk
 
 		void postSyncMessage(const DRMsgBaseCbInfo& msg);
 
-		std::shared_ptr<DROpenGLContext> getGLContext() const;
+		std::shared_ptr<DROpenGLContext> getGLContext();
 
 		void addListener(std::shared_ptr<IDRListener> listener);
 
-		void* getHwnd() const;
+		void* getHwnd();
 
 	private:
 		void processMessage(DRMessageType type, std::shared_ptr<DRMsgBaseCbInfo> msg);
@@ -79,6 +83,7 @@ namespace drsdk
 		DRGraph* m_pCurrentGraph = nullptr;
 		std::shared_ptr<DROpenGLContext> m_glContext = nullptr;
 		std::list<std::shared_ptr<IDRListener>> m_listeners;
+		std::mutex m_ctxMtx;
 
 		void* m_hWnd = nullptr;
 	};

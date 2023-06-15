@@ -32,9 +32,20 @@ namespace drsdk
 		}
 
 		virtual void stop() {
-			m_bStop = true;
+			if (m_bStop) {
+				return;
+			}
 
-			//clear();
+			auto block = [&](std::any) {
+				std::lock_guard<decltype(m_taskMtx)> locker(m_taskMtx);
+				while (!m_taskQueue.empty()) {
+					m_taskQueue.pop();
+				}
+
+				m_bStop = true;
+			};
+
+			this->runSync(nullptr, block);
 
 			m_cv.notify_all();
 
