@@ -27,7 +27,7 @@ namespace drsdk
 	class DRGraph;
 	struct DRGraphContextInitParam {
 		void* hWnd;
-		DRGraph* parentGraph;
+		std::shared_ptr<DRGraph> parentGraph = nullptr;
 	};
 
 	class DRGraphContext
@@ -80,7 +80,7 @@ namespace drsdk
 		std::shared_ptr<IDRBaseAllocater> m_pVideoFrameTexAllocater = nullptr;
 		std::shared_ptr<IDRBaseSampleAllocator> m_pAudioSampleAllocater = nullptr;
 		std::atomic_bool m_bStop = { false };
-		DRGraph* m_pCurrentGraph = nullptr;
+		std::weak_ptr<DRGraph> m_pCurrentGraph;
 		std::shared_ptr<DROpenGLContext> m_glContext = nullptr;
 		std::list<std::shared_ptr<IDRListener>> m_listeners;
 		std::mutex m_ctxMtx;

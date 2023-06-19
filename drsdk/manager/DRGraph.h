@@ -39,7 +39,7 @@ namespace drsdk
 
 	};
 
-	class DRGraph
+	class DRGraph : public std::enable_shared_from_this<DRGraph>
 	{
 	public:
 		DRGraph();

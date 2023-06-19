@@ -31,10 +31,12 @@ namespace drsdk {
 	{
 		if (m_VBO) {
 			glDeleteBuffers(1, &m_VBO);
+			m_VBO = 0;
 		}
 
 		if (m_VAO) {
 			glDeleteBuffers(1, &m_VAO);
+			m_VAO = 0;
 		}
 	}
 

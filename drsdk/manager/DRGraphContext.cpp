@@ -44,7 +44,7 @@ namespace drsdk
 		auto sampleAlloc = std::make_shared<DRAudioSampleAllocator>();
 		m_pAudioSampleAllocater = std::dynamic_pointer_cast<IDRBaseSampleAllocator>(sampleAlloc);
 
-		m_pCurrentGraph = param.parentGraph;
+		//m_pCurrentGraph = param.parentGraph;
 
 		m_hWnd = param.hWnd;
 	}
@@ -143,7 +143,7 @@ namespace drsdk
 
 		m_bStop = true;
 
-		m_pCurrentGraph->stop();
+		//m_pCurrentGraph->stop();
 
 		if (m_pTaskThread) {
 			m_pTaskThread->stop();
@@ -237,7 +237,9 @@ namespace drsdk
 	void DRGraphContext::_infoGraph(std::shared_ptr<DRMsgBaseCbInfo> msg)
 	{
 		if (msg->type == DRMsgCbType::DRMsgCbType_VideoEof) {
-			m_pCurrentGraph->stop();
+			if (auto graph = m_pCurrentGraph.lock()) {
+				graph->stop();
+			}
 		}
 
 		if (msg->type == DRMsgCbType::DRMsgCbType_VideoDisplay) {

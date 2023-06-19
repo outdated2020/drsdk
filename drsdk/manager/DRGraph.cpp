@@ -37,7 +37,7 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
     m_hWin = config.hWnd;
 	DRGraphContextInitParam param;
 	param.hWnd = m_hWin;
-	param.parentGraph = this;
+	param.parentGraph = shared_from_this();
 	m_pContext = std::make_shared<DRGraphContext>(param);
 
     //make shared unit
@@ -143,6 +143,22 @@ DRResult DRGraph::pause()
 DRResult DRGraph::stop()
 {
     setState(DRGRAPH_STOP);
+
+    m_pContext->pause();
+
+    m_pContext->runSync(nullptr, [this](std::any) {
+        for (auto& unit : m_videoUnits) {
+            unit.second->stop();
+        }
+
+        for (auto& unit : m_videoGPUUnits) {
+            unit.second->stop();
+        }
+
+        for (auto& unit : m_audioUnits) {
+            unit.second->stop();
+        }
+        }, true);
 
     return DRResult();
 }
