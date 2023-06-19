@@ -94,6 +94,7 @@ namespace drsdk
 	DRResult DRRenderUnit::stop()
 	{
 		m_pRender = nullptr;
+		m_pDisplayRender = nullptr;
 		return DRResult();
 	}
 }
