@@ -9,6 +9,7 @@
 #include "DRAudioSampleAllocator.h"
 #include "DRLog.h"
 #include "DRMsgDef.h"
+#include "DROpenGLShaderFactory.h"
 
 #define SAFE_STOP_AND_DELETE(X) if(X){X->stop(); X = nullptr;}
 #define  SAFE_DELETE(X) if(X){X = nullptr;}
@@ -156,6 +157,7 @@ namespace drsdk
 			if (m_pVideoFrameTexAllocater) {
 				m_pRenderThread->runSync(nullptr, [this](std::any) {
 					m_pVideoFrameTexAllocater->clearVideoFrames();
+					DROpenGLShaderFactory::clear();
 					});
 			}
 

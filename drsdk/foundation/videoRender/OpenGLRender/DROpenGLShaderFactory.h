@@ -22,6 +22,8 @@ namespace drsdk
 	public:
 		static DRResult getOpenGLShader(const GLShaderContext& ctx, std::shared_ptr<DROpenGLShader> &shaderRender);
 
+		static DRResult clear();
+
 	private:
 		static DRResult createOpenGLShader(const GLShaderContext& ctx, std::shared_ptr<DROpenGLShader>& shaderRender);
 	};

@@ -35,6 +35,13 @@ namespace drsdk
 		return DRR_OK;
 	}
 
+	DRResult DROpenGLShaderFactory::clear()
+	{
+		g_mapShader.clear();
+
+		return DRR_OK;
+	}
+
 	DRResult DROpenGLShaderFactory::createOpenGLShader(const GLShaderContext& ctx, std::shared_ptr<DROpenGLShader>& shaderRender)
 	{
 		auto index = generateShaderIndex(ctx.pixfmt, ctx.nDepthBit, ctx.frmColSpace, ctx.frmColRange, ctx.canvasColSpace);
