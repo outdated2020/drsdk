@@ -11,6 +11,8 @@
 #include "DRAudioRenderUnit.h"
 #include "DRAudioFreqCalcUnit.h"
 
+#include "DRInputBaseNode.hpp"
+
 const std::string videoReaderUnitName = "video reader unit";
 const std::string videoRenderUnitName = "vidoe render unit";
 const std::string audioReaderUnitName = "audio reader unit";

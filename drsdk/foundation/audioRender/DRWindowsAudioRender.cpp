@@ -145,6 +145,9 @@ namespace drsdk
 		std::unique_lock<std::mutex> lk(m_queueMutex);
 
 		auto srcSample = pipeline->sample;
+		if (!srcSample) {
+			return DRR_OK;
+		}
 
 		if (srcSample->getSampleRate() == m_sampleRate && srcSample->getSampleChannel() == m_nChannel && srcSample->getSampleFormat() == m_smtFormat) {
 			

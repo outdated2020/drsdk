@@ -70,6 +70,7 @@ endif()
 include_directories(interface)
 include_directories(interface/inc)
 include_directories(unit)
+include_directories(node)
 include_directories(helper)
 include_directories(manager)
 include_directories(foundation)
@@ -164,6 +165,8 @@ set(DRSDK_SHADER_SRC_FILES
 
 aux_source_directory(unit DRSDK_UNIT_SRC_FILES)
 
+aux_source_directory(node DRSDK_NODE_SRC_FILES)
+
 set(DRSDK_DEMUXER_SRC_FILES
     foundation/demuxer/DRFFmpegDemuxer.cpp
 )
@@ -187,6 +190,7 @@ set(DRSDK_MANAGER_SRC_FILE
     manager/DRGraphContext.cpp
     manager/DROpenGLContext.cpp
     manager/DRPipelinePool.cpp
+    manager/DRD3D11Context.cpp
 )
 
 set(DRSDK_INTERFACE_FILES
@@ -245,6 +249,7 @@ set(DRSDK_FOUNDATION_SRC_FILES
 
 source_group("interface" FILES ${DRSDK_INTERFACE_SRC_FILES})
 source_group("unit" FILES ${DRSDK_UNIT_SRC_FILES})
+source_group("node" FILES ${DRSDK_NODE_SRC_FILES})
 source_group("demux" FILES ${DRSDK_DEMUX_SRC_FILES})
 source_group("net" FILES ${DRSDK_NET_SRC_FILES})
 source_group("manager" FILES ${DRSDK_MANAGER_SRC_FILE})
@@ -259,6 +264,7 @@ add_library(drsdk SHARED
     ${DRSDK_INTERFACE_SRC_FILES}
     ${DRSDK_READER_SRC_FILES}
     ${DRSDK_UNIT_SRC_FILES}
+    ${DRSDK_NODE_SRC_FILES}
     ${DRSDK_DEMUX_SRC_FILES}
     ${DRSDK_NET_SRC_FILES}
     ${DRSDK_DECODER_SRC_FILES}

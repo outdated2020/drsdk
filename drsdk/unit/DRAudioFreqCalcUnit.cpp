@@ -36,6 +36,9 @@ namespace drsdk {
 
 		auto audioPipeline = std::dynamic_pointer_cast<DRAudioPipeline>(pipeline);
 		auto& srcSample = audioPipeline->sample;
+		if (!srcSample) {
+			return DRR_OK;
+		}
 		if (!m_pSwrCtx) {
 			m_pSwrCtx = swr_alloc();
 			av_opt_set_int(m_pSwrCtx, "in_channel_layout", audioPipeline->sample->getLayout(), 0);

@@ -33,10 +33,7 @@ namespace drsdk
 
 		virtual void initThreadContext() {
 			tracy::SetThreadName("GL Render Thread");
-			
-			m_glContext->createGLContext();
-			m_glContext->makeCurrentGLContext();
-			m_glContext->loadGLInterface();
+			m_glContext->init();
 			m_glContext->setSwapIntervalEXT(false);
 			m_glContext->resize();
 			m_glContext->setColor(DRColor<float>(0.5F, 0.5F, 0.5F, 1.0F));

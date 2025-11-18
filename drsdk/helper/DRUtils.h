@@ -2,6 +2,7 @@
 #define DRSDK_UTILS
 
 #include "DRLog.h"
+#include "DRDecoderBasicDef.h"
 
 #ifdef WIN32
 #include "windows.h"
@@ -29,5 +30,9 @@
 		DebugBreak();	\
 	}
 #endif
+
+namespace drsdk {
+	DRSizei getWndSize(void* hWnd);
+}
 
 #endif //DRSDK_UTILS

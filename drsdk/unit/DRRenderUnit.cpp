@@ -44,10 +44,12 @@ namespace drsdk
 			m_pDisplayRender = std::make_shared<DROpenGLRGBARender>();
 		}
 
-		//std::shared_ptr<IDRVideoFrame> resultFrame = allocator->allocVideoFrameBuffer(DRPIXFMT_RGBA, videoPipeline->frame->getFrameSize(), nullptr);
-		std::shared_ptr<IDRVideoFrame> resultFrame = allocator->allocVideoFrameBuffer(DRPIXFMT_RGBA, DRSizei(1920, 1080), nullptr);
+		std::shared_ptr<IDRVideoFrame> resultFrame = allocator->allocVideoFrameBuffer(DRPIXFMT_RGBA, videoPipeline->frame->getFrameSize(), nullptr);
+		//std::shared_ptr<IDRVideoFrame> resultFrame = allocator->allocVideoFrameBuffer(DRPIXFMT_RGBA, DRSizei(1920, 1080), nullptr);
 
 		m_pRender->renderTextureEx(videoPipeline->frame, resultFrame, videoPipeline->pcontext);
+
+		videoPipeline->pcontext->getGLContext()->finish();
 
 		videoPipeline->pcontext->getGLContext()->resize();
 

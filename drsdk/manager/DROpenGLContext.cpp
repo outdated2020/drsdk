@@ -9,19 +9,38 @@
 namespace drsdk
 {
 	DROpenGLContext::DROpenGLContext(void* hWnd)
+		:IDRRenderContext(hWnd)
 	{
-		m_hWnd = hWnd;
 	}
 
 	DROpenGLContext::~DROpenGLContext()
 	{
 	}
 
-	bool DROpenGLContext::createGLContext()
+	bool DROpenGLContext::init()
 	{
+		createRenderContext();
+		makeCurrentContext();
+		loadGLInterface();
+
+		return true;
+	}
+
+	void DROpenGLContext::uninit()
+	{
+#ifdef WIN32
+		destoryGLContextWinImpl();
+#endif
+	}
+
+	bool DROpenGLContext::createRenderContext()
+	{
+		
 #ifdef WIN32
 		createGLContextWinImpl();
 #endif
+		loadGLInterface();
+
 		return false;
 	}
 
@@ -29,15 +48,15 @@ namespace drsdk
 	{
 		gladLoadGL();
 #ifdef WIN32
-		gladLoadWGL(::GetDC(static_cast<HWND>(m_hWnd)));
+		gladLoadWGL(::GetDC(static_cast<HWND>(getHwnd())));
 #endif
 		return true;
 	}
 
-	bool DROpenGLContext::makeCurrentGLContext()
+	bool DROpenGLContext::makeCurrentContext()
 	{
 #ifdef WIN32
-		return wglMakeCurrent(::GetDC(static_cast<HWND>(m_hWnd)), m_hGLRC);
+		return wglMakeCurrent(::GetDC(static_cast<HWND>(getHwnd())), m_hGLRC);
 #endif
 	}
 
@@ -70,15 +89,11 @@ namespace drsdk
 		int w = 0, h = 0;
 #ifdef WIN32
 		tagRECT Rect;
-		GetClientRect(static_cast<HWND>(m_hWnd), &Rect);
+		GetClientRect(static_cast<HWND>(getHwnd()), &Rect);
 		w = Rect.right - Rect.left;
 		h = Rect.bottom - Rect.top;
 #endif //WIN32
 		glViewport(x, y, w, h);
-	}
-
-	void DROpenGLContext::setColor(const DRColor<float>& color)
-	{
 	}
 
 	void DROpenGLContext::flush()
@@ -93,7 +108,9 @@ namespace drsdk
 
 	void DROpenGLContext::clearColor()
 	{
-		glClearColor(m_bkColor.R, m_bkColor.G, m_bkColor.B, m_bkColor.A);
+		auto color = getColor();
+
+		glClearColor(color.R, color.G, color.B, color.A);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	}
 
@@ -109,7 +126,7 @@ namespace drsdk
 #ifdef WIN32
 	void DROpenGLContext::createGLContextWinImpl()
 	{
-		m_hDC = ::GetDC(static_cast<HWND>(m_hWnd));
+		m_hDC = ::GetDC(static_cast<HWND>(getHwnd()));
 
 		PIXELFORMATDESCRIPTOR pixelDesc = { 0 };
 		pixelDesc.nSize = sizeof(PIXELFORMATDESCRIPTOR);
@@ -143,6 +160,11 @@ namespace drsdk
 		INT Format = ::ChoosePixelFormat(m_hDC, &pixelDesc);
 		auto bSuccess = ::SetPixelFormat(m_hDC, Format, &pixelDesc);
 		m_hGLRC = wglCreateContext(m_hDC);
+	}
+	void DROpenGLContext::destoryGLContextWinImpl()
+	{
+		wglDeleteContext(m_hGLRC);
+		m_hGLRC = nullptr;
 	}
 #endif
 

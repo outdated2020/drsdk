@@ -1,6 +1,7 @@
 #ifndef DRSDK_OPENGL_CONTEXT_H
 #define DRSDK_OPENGL_CONTEXT_H
 
+#include "IDRRenderContext.h"
 #include "DRBasicDef.h"
 #include "glad/glad.h"
 #include <vector>
@@ -26,46 +27,49 @@ namespace drsdk
 		unsigned int m_fbo = 0;
 	};
 
-	class DROpenGLContext
+	class DROpenGLContext : public IDRRenderContext
 	{
 	public:
 		DROpenGLContext(void* hWnd);
 
-		~DROpenGLContext();
+		virtual ~DROpenGLContext();
 
-		bool createGLContext();
+		bool init() override;
 
-		bool loadGLInterface();
+		void uninit() override;
 
-		bool makeCurrentGLContext();
+		bool makeCurrentContext() override;
 
-		void stop();
+		void stop() override;
 
-		void setSwapIntervalEXT(bool bOpen = false);
+		void setSwapIntervalEXT(bool bOpen = false) override;
 
-		void swapBuffer();
+		void swapBuffer() override;
 
-		void resize();
+		void resize() override;
 
-		void setColor(const DRColor<float>& color);
+		void flush() override;
 
-		void flush();
+		void finish() override;
 
-		void finish();
-
-		void clearColor();
+		void clearColor() override;
 
 		std::shared_ptr<DROpenGLFrameBuffer> getDefaultFrameBuffer();
 
+		
+
 	private:
+		bool createRenderContext();
+
+		bool loadGLInterface();
 #ifdef WIN32
 		void createGLContextWinImpl();
+
+		void destoryGLContextWinImpl();
 #endif //WIN32
 
 	private:
-		void* m_hWnd = nullptr;
 		std::shared_ptr<DROpenGLFrameBuffer> m_defaultFbo;
-		DRColor<float> m_bkColor = { 0.0f, 0.0f, 0.0f, 0.0f};
 
 #ifdef WIN32
 		HGLRC m_hGLRC = nullptr;
