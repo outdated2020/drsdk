@@ -9,7 +9,7 @@ namespace drsdk
 	class DRAudioSampleAllocator : public IDRBaseSampleAllocator
 	{
 	public:
-		std::shared_ptr<IDRAudioSample> allocAudioSampleBuffer(DRAudioSampleFormat format, int channelNum, int sampleRate, int sampleNum, int sampleLayout, uint8_t* buffer) override;
+		std::shared_ptr<IDRAudioSample> allocAudioSampleBuffer(DRAudioSampleFormat format, int channelNum, int sampleRate, int sampleNum, uint8_t* buffer) override;
 
 
 		DRResult deallocAudioSample(IDRAudioSample* sample) override;

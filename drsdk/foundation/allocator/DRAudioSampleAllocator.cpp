@@ -3,10 +3,9 @@
 #include "DRFFMpegAudioSample.h"
 
 namespace drsdk {
-	std::shared_ptr<IDRAudioSample> DRAudioSampleAllocator::allocAudioSampleBuffer(DRAudioSampleFormat format, int channelNum, int sampleRate, int sampleNum, int sampleLayout, uint8_t* buffer)
+	std::shared_ptr<IDRAudioSample> DRAudioSampleAllocator::allocAudioSampleBuffer(DRAudioSampleFormat format, int channelNum, int sampleRate, int sampleNum, uint8_t* buffer)
 	{
 		AVFrame* audioFrame = av_frame_alloc();
-		audioFrame->channels = channelNum;
 		audioFrame->sample_rate = sampleRate;
 		audioFrame->nb_samples = sampleNum;
 		audioFrame->format = static_cast<int>(convertFromDRAudioSampleFmt(format));
@@ -21,8 +20,9 @@ namespace drsdk {
 		else {
 			audioFrame->linesize[0] = sampleNum * channelNum * bytePerSample(format);
 		}
-
-		audioFrame->channel_layout = sampleLayout;
+		audioFrame->ch_layout.nb_channels = channelNum;
+		audioFrame->ch_layout.order = AV_CHANNEL_ORDER_NATIVE;
+		audioFrame->ch_layout.u.mask = 3;
 
 		auto ret = av_frame_get_buffer(audioFrame, 32);
 

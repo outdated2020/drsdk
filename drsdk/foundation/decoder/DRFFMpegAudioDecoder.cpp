@@ -24,7 +24,7 @@ namespace drsdk
 		}
 
 		if (m_pFFCodecCtx) {
-			avcodec_close(m_pFFCodecCtx);
+			//avcodec_close(m_pFFCodecCtx);
 			avcodec_free_context(&m_pFFCodecCtx);
 			m_pFFCodecCtx = nullptr;
 		}

@@ -35,7 +35,7 @@ namespace drsdk
 
 	private:
 		AVCodecContext* m_pFFCodecCtx = nullptr;
-		AVCodec* m_pFFCodec = nullptr;
+		const AVCodec* m_pFFCodec = nullptr;
 		AVPixelFormat m_hwPixFmt;
 		AVBufferRef* m_pHwDevBuf = nullptr;
 		//AVHWDeviceContext* m_pHwDevCtx = nullptr;

@@ -37,12 +37,13 @@ namespace drsdk {
 		auto audioPipeline = std::dynamic_pointer_cast<DRAudioPipeline>(pipeline);
 		auto& srcSample = audioPipeline->sample;
 		if (!m_pSwrCtx) {
+			AVChannelLayout src_ch_layout = AV_CHANNEL_LAYOUT_STEREO, dst_ch_layout = AV_CHANNEL_LAYOUT_SURROUND;
 			m_pSwrCtx = swr_alloc();
-			av_opt_set_int(m_pSwrCtx, "in_channel_layout", audioPipeline->sample->getLayout(), 0);
+			av_opt_set_chlayout(m_pSwrCtx, "in_chlayout", &src_ch_layout, 0);
 			av_opt_set_int(m_pSwrCtx, "in_sample_rate", audioPipeline->sample->getSampleRate(), 0);
 			av_opt_set_sample_fmt(m_pSwrCtx, "in_sample_fmt", convertFromDRAudioSampleFmt(audioPipeline->sample->getSampleFormat()), 0);
 
-			av_opt_set_int(m_pSwrCtx, "out_channel_layout", av_get_default_channel_layout(1), 0);
+			av_opt_set_chlayout(m_pSwrCtx, "out_chlayout", &src_ch_layout, 0);
 			av_opt_set_int(m_pSwrCtx, "out_sample_rate", 48000, 0);
 			av_opt_set_sample_fmt(m_pSwrCtx, "out_sample_fmt", AV_SAMPLE_FMT_DBL, 0);
 
@@ -51,7 +52,7 @@ namespace drsdk {
 		}
 
 		int sampleNum = av_rescale_rnd(swr_get_delay(m_pSwrCtx, srcSample->getSampleRate()) + srcSample->getSampleNum(), 48000, srcSample->getSampleRate(), AV_ROUND_UP);
-		auto dstSample = audioPipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(DRAUDIO_SAMPLE_DBL, 1, 48000, sampleNum, AV_CH_FRONT_CENTER, nullptr);
+		auto dstSample = audioPipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(DRAUDIO_SAMPLE_DBL, 1, 48000, sampleNum, nullptr);
 
 		DRAudioSampleData srcSampleData, dstSampleData;
 		srcSample->getSampleData(srcSampleData);

@@ -13,7 +13,7 @@ namespace drsdk {
 		IDRBaseSampleAllocator() {};
 		virtual ~IDRBaseSampleAllocator() {};
 
-		virtual std::shared_ptr<IDRAudioSample> allocAudioSampleBuffer(DRAudioSampleFormat format, int channelNum, int sampleRate, int sampleNum, int sampleLayout, uint8_t* buffer) = 0;
+		virtual std::shared_ptr<IDRAudioSample> allocAudioSampleBuffer(DRAudioSampleFormat format, int channelNum, int sampleRate, int sampleNum, uint8_t* buffer) = 0;
 
 		virtual DRResult deallocAudioSample(IDRAudioSample* sample) = 0;
 	};

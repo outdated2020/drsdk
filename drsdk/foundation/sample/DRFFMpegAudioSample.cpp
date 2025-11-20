@@ -29,7 +29,7 @@ namespace drsdk
 
 		RETURN_IF_NULL(m_pFFmpegFrame, DRR_INVALID_STATE);
 
-		for (auto plane = 0; plane < m_pFFmpegFrame->channels; ++plane) {
+		for (auto plane = 0; plane < m_pFFmpegFrame->ch_layout.nb_channels; ++plane) {
 			data.data[plane] = m_pFFmpegFrame->data[plane];
 			data.planeSize[plane] = m_pFFmpegFrame->linesize[plane];
 		}
@@ -55,14 +55,14 @@ namespace drsdk
 	{
 		RETURN_IF_NULL(m_pFFmpegFrame, -1);
 
-		return m_pFFmpegFrame->channels;
+		return m_pFFmpegFrame->ch_layout.nb_channels;
 	}
 
 	int DRFFMpegAudioSamples::getLayout() const
 	{
 		RETURN_IF_NULL(m_pFFmpegFrame, -1);
 
-		return m_pFFmpegFrame->channel_layout;
+		return m_pFFmpegFrame->ch_layout.order;
 	}
 
 	int64_t DRFFMpegAudioSamples::getSampleNum() const

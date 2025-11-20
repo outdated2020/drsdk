@@ -88,7 +88,7 @@ namespace drsdk
 			else if (stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
 				DRAudioStreamInfo info;
 				info.codecId = convertFromAVCodecId(stream->codecpar->codec_id);
-				info.channelNum = stream->codecpar->channels;
+				info.channelNum = stream->codecpar->ch_layout.nb_channels;
 				info.bitRate = stream->codecpar->format;
 				info.streamIndex = i;
 

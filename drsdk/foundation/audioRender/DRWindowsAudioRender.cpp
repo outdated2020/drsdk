@@ -167,7 +167,7 @@ namespace drsdk
 
 		int dstSampleNum = av_rescale_rnd(swr_get_delay(m_pSwrCtx, srcSampleRate) + srcSampleNum, m_sampleRate, srcSampleRate, AV_ROUND_UP);
 
-		auto dstSample = pipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(m_smtFormat, m_nChannel, m_sampleRate, dstSampleNum, av_get_default_channel_layout(m_nChannel), nullptr);
+		auto dstSample = pipeline->pcontext->getAudioSampleAllocater()->allocAudioSampleBuffer(m_smtFormat, m_nChannel, m_sampleRate, dstSampleNum, nullptr);
 
 		DRAudioSampleData dstSampleData;
 		dstSample->getSampleData(dstSampleData);
@@ -255,11 +255,12 @@ namespace drsdk
 			return false;
 		}
 
-		av_opt_set_int(m_pSwrCtx, "in_channel_layout", sampleLayout, 0);
+		AVChannelLayout src_ch_layout = AV_CHANNEL_LAYOUT_STEREO;
+		av_opt_set_chlayout(m_pSwrCtx, "in_chlayout", &src_ch_layout, 0);
 		av_opt_set_int(m_pSwrCtx, "in_sample_rate", sampleRate, 0);
 		av_opt_set_sample_fmt(m_pSwrCtx, "in_sample_fmt", convertFromDRAudioSampleFmt(format), 0);
 
-		av_opt_set_int(m_pSwrCtx, "out_channel_layout", av_get_default_channel_layout(m_nChannel), 0);
+		av_opt_set_chlayout(m_pSwrCtx, "out_chlayout", &src_ch_layout, 0);
 		av_opt_set_int(m_pSwrCtx, "out_sample_rate", m_sampleRate, 0);
 		av_opt_set_sample_fmt(m_pSwrCtx, "out_sample_fmt", AV_SAMPLE_FMT_FLT, 0);
 

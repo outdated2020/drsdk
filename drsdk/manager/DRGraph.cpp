@@ -63,14 +63,14 @@ DRResult DRGraph::createUnits(const DRUnitConfig& config)
 
     audioReaderUnit->connectUnit(audioRenderUnitName, std::dynamic_pointer_cast<IDRBaseUnit>(audioRenderUnit));
 
-    std::shared_ptr<IDRBaseUnit> audioFreqCalcUnit = std::make_shared<DRAudioFreqCalcUnit>(m_pContext);
-    audioFreqCalcUnit->init();
+    //std::shared_ptr<IDRBaseUnit> audioFreqCalcUnit = std::make_shared<DRAudioFreqCalcUnit>(m_pContext);
+    //audioFreqCalcUnit->init();
 
-    audioRenderUnit->connectUnit(audioFreqCalcUnitName, audioFreqCalcUnit);
+    //audioRenderUnit->connectUnit(audioFreqCalcUnitName, audioFreqCalcUnit);
 
 	m_audioUnits[audioReaderUnitName] = std::move(audioReaderUnit);
 	m_audioUnits[audioRenderUnitName] = std::move(audioRenderUnit);
-    m_audioUnits[audioFreqCalcUnitName] = std::move(audioFreqCalcUnit);
+    //m_audioUnits[audioFreqCalcUnitName] = std::move(audioFreqCalcUnit);
 
     return DRR_OK;
 }

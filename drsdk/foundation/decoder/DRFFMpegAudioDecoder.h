@@ -28,7 +28,7 @@ namespace drsdk
 
 	private:
 		AVCodecContext* m_pFFCodecCtx = nullptr;
-		AVCodec* m_pFFCodec = nullptr;
+		const AVCodec* m_pFFCodec = nullptr;
 	};
 }
 
